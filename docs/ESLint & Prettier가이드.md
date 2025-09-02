@@ -14,6 +14,7 @@
 ## 📦 설치 & 설정
 
 ### 1. 패키지 설치
+### (이미 패키지 설치를 해놨으므로 팀원들은 npm install만 하셔도 됩니다.)
 
 ```bash
 # 기본 패키지
@@ -165,5 +166,3 @@ npm run format && npm run lint:fix
 - [ ] IDE 설정 적용
 - [ ] 테스트 실행 (`npm run lint`, `npm run format`)
 - [ ] 기존 설정 파일 확인
-
-이 가이드를 통해 ESLint와 Prettier를 효율적으로 사용하고 코드 품질을 유지하세요!
