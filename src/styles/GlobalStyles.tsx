@@ -1,4 +1,4 @@
-import { Global, css } from '@emotion/react';
+import { Global, css } from '@emotion/react'
 
 const GlobalStyles = () => (
   <Global
@@ -68,6 +68,6 @@ const GlobalStyles = () => (
       }
     `}
   />
-);
+)
 
-export default GlobalStyles;
+export default GlobalStyles
