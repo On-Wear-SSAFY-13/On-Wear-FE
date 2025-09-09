@@ -1,0 +1,97 @@
+.clothes-image img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+.clothes-info {
+  display: grid;
+  row-gap: 16px;
+}
+
+.info-meta {
+  display: grid;
+  row-gap: 16px;
+}
+.info-row {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  column-gap: 16px;
+}
+.info-label {
+  color: #555;
+  font-weight: 600;
+}
+.info-text {
+  color: #111;
+}
+.info-price {
+  font-weight: 800;
+  font-size: 20px;
+}
+.info-link {
+  color: #0b57d0;
+  text-decoration: none;
+}
+.info-link:hover {
+  text-decoration: underline;
+}
+
+.info-divider {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.info-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.info-chip {
+  padding: 8px 12px;
+  font-size: 14px;
+  background: #f5f6f8;
+  border: 1px solid #e6e8ec;
+  border-radius: 999px;
+}
+
+.info-actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+}
+.info-btn {
+  border: 1px solid #d1d5db;
+  background: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.info-btn.outline:hover {
+  background: #f8fafc;
+}
+.info-btn.solid {
+  background: #111827;
+  color: #fff;
+  border-color: #111827;
+}
+.info-btn.solid:hover {
+  filter: brightness(0.95);
+}
+
+.cdp.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 좌측 1, 우측 1 비율 */
+  gap: 32px; /* 좌우 사이 간격 */
+  max-width: 1120px; /* 전체 폭 제한 */
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.cdp-left,
+.cdp-right {
+  align-self: start;
+}
