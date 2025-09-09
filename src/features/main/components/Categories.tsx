@@ -62,7 +62,7 @@ export default function Categories({
             type="button"
           >
             <div css={iconWrapperStyle(selected)}>
-              <img src={cat.imageUrl} alt={cat.label} css={imageStyle} />
+              {/* <img src={cat.imageUrl} alt={cat.label} css={imageStyle} /> */}
             </div>
             <span css={labelStyle}>{cat.label}</span>
           </button>
@@ -130,12 +130,12 @@ const iconWrapperStyle = (selected: boolean) => css`
   `}
 `
 
-const imageStyle = css`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-`
+// const imageStyle = css`
+//   width: 100%;
+//   height: 100%;
+//   object-fit: cover;
+//   border-radius: 50%;
+// `
 
 const labelStyle = css`
   font-weight: 800;
