@@ -24,7 +24,19 @@ export default function RecommendHead({
           />
           {isTooltipOpen && (
             <div css={tooltipStyle}>
-              취향과 찜한 상품을 분석해 맞춤 상품을 추천해드려요.
+              {nickname === '홍길동' ? (
+                <>
+                  <p css={fontStyle}>지금은 인기 상품을 보여드리고 있어요</p>
+                  <p css={fontStyle}>로그인 후 패션을 추천받을 수 있습니다.</p>
+                </>
+              ) : (
+                <>
+                  <p css={fontStyle}>
+                    {nickname}님의 취향과 찜한 상품을 분석해 맞춤 상품을
+                    추천해드려요.
+                  </p>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -62,9 +74,10 @@ const tooltipStyle = css`
   position: absolute;
   top: 50%;
   left: 100%;
-  margin-left: 5px;
+  margin: 5px;
   transform: translateY(-50%);
-  background: #e9ecef;
+  background: #88898aff;
+  color: white;
   border-radius: 10px;
   padding: 12px 16px;
   font-size: 13px;
@@ -75,4 +88,9 @@ const infoIconStyle = css`
   width: 25px;
   height: 25px;
   margin-top: 5px;
+  margin-left: 5px;
+`
+const fontStyle = css`
+  margin-left: 5px;
+  margin: 2px;
 `

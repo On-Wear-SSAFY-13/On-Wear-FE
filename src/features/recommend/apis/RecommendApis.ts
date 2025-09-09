@@ -18,4 +18,7 @@ export const getRecommendedProducts = (page: number, size: number = 10) => {
   return apiInstance.get(`/products/recommendation?page=${page}&size=${size}`)
 }
 
-//
+// 찜하기
+export const addToWishlist = (productId: number) => {
+  return apiInstance.post(`/products/like/${productId}`)
+}
