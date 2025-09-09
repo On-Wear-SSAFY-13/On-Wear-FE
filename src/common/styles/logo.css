@@ -1,0 +1,191 @@
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Archivo+SemiCondensed:ital,wght@0,700;0,800;1,700;1,800&display=swap');
+
+/* Reset */
+* {
+  border: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Design tokens */
+:root {
+  /* 색상 */
+  --hue: 223;
+  --bg: hsl(var(--hue), 90%, 50%); /* 원 배경(파란색) */
+  --front: #66bf2e; /* 앞면 텍스트 */
+  --back: hsl(var(--hue), 90%, 5%); /* 뒷면 텍스트 */
+  --trans-dur: 0.3s;
+
+  /* 3D/배치 */
+  --tread-radius: 2rem; /* CSS 변수로 변경 */
+  --fit: 0.46; /* 전체 스케일(세로 스트레치 여유) */
+  --nudge-x: 0.3em; /* 좌우 보정 (오른쪽으로) */
+  --nudge-y: -0.5em; /* 상하 보정 (위로) */
+  --perspective: 800px;
+
+  /* 폰트(세로로 길쭉하게) */
+  --ff:
+    'Archivo SemiCondensed', 'Noto Sans KR', system-ui, -apple-system, Segoe UI,
+    Roboto, Helvetica, Arial, sans-serif;
+  --fw: 800; /* 조금 두껍게 */
+  --fs: italic; /* 이탤릭 */
+  --skew: -8deg; /* 추가 기울기 */
+  --stretch-x: 1.05; /* 가로는 살짝만 */
+  --stretch-y: 1.18; /* ✅ 세로를 강조 */
+  --tracking: -0.015em; /* 자간(살짝 조밀) */
+
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.5rem);
+}
+
+/* 페이지 배경 */
+body {
+  background-color: #fff;
+  color: var(--back);
+  display: grid;
+  place-items: center;
+  font: 1em/1.5 var(--ff);
+  height: 100vh;
+}
+
+/* 원형 박스 (클리핑) */
+.tot {
+  position: relative;
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: var(--bg);
+  perspective: var(--perspective);
+}
+
+.tot__layer,
+.tot__tread {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: 50% 50%;
+}
+
+.tot__layer {
+  /* 폰트 적용 */
+  color: transparent;
+  direction: ltr;
+  font-family: var(--ff);
+  font-weight: var(--fw);
+  font-style: var(--fs);
+  letter-spacing: var(--tracking);
+
+  font-size: 1em; /* 필요 시 조절 */
+  line-height: 1;
+
+  /* front(+treadRadius) 상쇄 → front가 z=0(원 중심) */
+  transform: translate(-50%, -50%) translateZ(calc(-1 * var(--tread-radius)))
+    rotateX(45deg) rotateZ(25deg) scale(var(--fit)) translateX(var(--nudge-x))
+    translateY(var(--nudge-y)) /* ✅ 형태 스트레치 */ scaleX(var(--stretch-x))
+    scaleY(var(--stretch-y));
+
+  transform-style: preserve-3d;
+  z-index: 0;
+}
+
+.tot__tread {
+  animation: letter-tread-back 8s linear infinite;
+  backface-visibility: hidden;
+  color: var(--back);
+  overflow: hidden;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  transition: color var(--trans-dur);
+}
+
+.tot__tread-window:before {
+  content: attr(data-text);
+  display: block;
+  white-space: nowrap;
+  /* ✅ 앞/뒤 모두 동일한 형태 변형 유지 */
+  transform: rotateY(180deg) skewX(var(--skew)) scaleX(var(--stretch-x))
+    scaleY(var(--stretch-y));
+}
+
+/* 마지막 레이어 = 앞면 */
+.tot__layer:last-child .tot__tread {
+  animation-name: letter-tread-front;
+  color: var(--front);
+  z-index: 1;
+}
+
+.tot__layer:last-child .tot__tread-window:before {
+  transform: rotateY(0) skewX(var(--skew)) scaleX(var(--stretch-x))
+    scaleY(var(--stretch-y));
+}
+
+/* ===== Animations (CSS 변수로 변경) ===== */
+:root {
+  --tread-half: 8rem;
+  --tread-circle: calc(2 * 3.14159 * var(--tread-radius));
+  --tread-length: calc(var(--tread-half) * 4 + var(--tread-circle));
+}
+
+@keyframes letter-tread-back {
+  from {
+    transform: translate(-50%, -50%) translateX(0) rotateY(0)
+      translateZ(calc(-1 * var(--tread-radius)));
+  }
+  18.75% {
+    transform: translate(-50%, -50%) translateX(var(--tread-half)) rotateY(0)
+      translateZ(calc(-1 * var(--tread-radius)));
+  }
+  25% {
+    transform: translate(-50%, -50%) translateX(var(--tread-half))
+      rotateY(-180deg) translateZ(calc(-1 * var(--tread-radius)));
+  }
+  43.75% {
+    transform: translate(-50%, -50%) translateX(0) rotateY(-180deg)
+      translateZ(calc(-1 * var(--tread-radius)));
+  }
+  62.5% {
+    transform: translate(-50%, -50%) translateX(calc(-1 * var(--tread-half)))
+      rotateY(-180deg) translateZ(calc(-1 * var(--tread-radius)));
+  }
+  75% {
+    transform: translate(-50%, -50%) translateX(calc(-1 * var(--tread-half)))
+      rotateY(-360deg) translateZ(calc(-1 * var(--tread-radius)));
+  }
+  to {
+    transform: translate(-50%, -50%) translateX(0) rotateY(-360deg)
+      translateZ(calc(-1 * var(--tread-radius)));
+  }
+}
+
+@keyframes letter-tread-front {
+  from {
+    transform: translate(-50%, -50%) translateX(0) rotateY(0)
+      translateZ(var(--tread-radius));
+  }
+  18.75% {
+    transform: translate(-50%, -50%) translateX(calc(-1 * var(--tread-half)))
+      rotateY(0) translateZ(var(--tread-radius));
+  }
+  25% {
+    transform: translate(-50%, -50%) translateX(calc(-1 * var(--tread-half)))
+      rotateY(-180deg) translateZ(var(--tread-radius));
+  }
+  43.75% {
+    transform: translate(-50%, -50%) translateX(0) rotateY(-180deg)
+      translateZ(var(--tread-radius));
+  }
+  62.5% {
+    transform: translate(-50%, -50%) translateX(var(--tread-half))
+      rotateY(-180deg) translateZ(var(--tread-radius));
+  }
+  75% {
+    transform: translate(-50%, -50%) translateX(var(--tread-half))
+      rotateY(-360deg) translateZ(var(--tread-radius));
+  }
+  to {
+    transform: translate(-50%, -50%) translateX(0) rotateY(-360deg)
+      translateZ(var(--tread-radius));
+  }
+}

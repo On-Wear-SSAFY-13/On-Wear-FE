@@ -1,0 +1,82 @@
+/* ===== Layout ===== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+.inner {
+  width: 100%;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ===== Brand / Logo ===== */
+.brand {
+  display: inline-flex;
+  align-items: center;
+}
+.logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ===== Nav Links ===== */
+.nav-link {
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: #222;
+  text-decoration: none;
+  font-weight: 600;
+}
+.nav-link:hover {
+  background: #f5f6f7;
+}
+.nav-link.active {
+  background: #eef6ff;
+  color: #0a69c7;
+}
+
+/* ===== Actions (우측 버튼) ===== */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn {
+  border: 1px solid #ddd;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: #f7f7f8;
+}
+
+.primary-btn {
+  border: 1px solid #0ea5e9;
+  background: #0ea5e9;
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.primary-btn:hover {
+  background: #0284c7;
+}
