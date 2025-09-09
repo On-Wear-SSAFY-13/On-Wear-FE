@@ -43,13 +43,48 @@ export default function RecommendClothes() {
     fetchProducts()
   }, [fetchProducts])
 
-  // const toggleLike = async (productId: number) => {
+  // 찜 하기, 세션에 상품 정보 저장하기
+  // const toggleLike = async (product: Product) => {
   //   try {
-  //     const response = await addToWishlist(productId)
-  //     setProducts((prev) =>
-  //       prev.map((p) => (p.id === productId ? { ...p, liked: !p.liked } : p)),
-  //     )
-  //   } catch {}
+  //     const response = await addToWishlist(product.id)
+
+  //     if (response.status === 200) {
+  //       setProducts((prev) =>
+  //         prev.map((p) =>
+  //           p.id === product.id ? { ...p, liked: !p.liked } : p,
+  //         ),
+  //       )
+
+  //       // sessionStorage에 찜한 상품 목록 동기화
+  //       // likedProducts 배열안에 계속 저장, liked_products는 하나의 키
+  //       const likedProducts =
+  //         JSON.parse(sessionStorage.getItem('liked_products')) || []
+
+  //       const isAlreadyLiked = likedProducts.some(
+  //         (item) => item.id === product.id,
+  //       )
+
+  //       if (!isAlreadyLiked) {
+  //         // 찜 목록에 없는 경우: 추가
+  //         likedProducts.push({ ...product, liked: true })
+  //         sessionStorage.setItem(
+  //           'liked_products',
+  //           JSON.stringify(likedProducts),
+  //         )
+  //       } else {
+  //         // 찜 목록에 있는 경우: 제거
+  //         const updatedLikedProducts = likedProducts.filter(
+  //           (item) => item.id !== product.id,
+  //         )
+  //         sessionStorage.setItem(
+  //           'liked_products',
+  //           JSON.stringify(updatedLikedProducts),
+  //         )
+  //       }
+  //     }
+  //   } catch (error) {
+  //     console.error('찜하기/찜 취소 처리 중 오류 발생:', error)
+  //   }
   // }
 
   return (
@@ -70,7 +105,7 @@ export default function RecommendClothes() {
           <li key={p.id} css={cardStyle}>
             <div css={thumbnailStyle}>
               <img src={p.imageUrl} alt={p.name} css={imageStyle} />
-              <button onClick={() => toggleLike(p.id)} css={likeBtnStyle}>
+              <button onClick={() => toggleLike(p)} css={likeBtnStyle}>
                 <span css={likeIconStyle(p.liked)}>{p.liked ? '❤' : '♡'}</span>
               </button>
             </div>
