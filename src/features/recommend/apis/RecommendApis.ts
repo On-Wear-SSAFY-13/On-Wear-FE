@@ -1,0 +1,21 @@
+import apiInstance from '@/common/core/apiInstance'
+
+type UserMetrics = {
+  userId: string
+  timestamp: string
+  actionType: string
+  productId: number | null
+  searchTerm: string | null
+}
+
+// 사용자 지표 전송
+export const sendUserMetrics = (data: UserMetrics) => {
+  return apiInstance.post('/v1/recommend/save', data)
+}
+
+// 추천 상품 조회, size default 10
+export const getRecommendedProducts = (page: number, size: number = 10) => {
+  return apiInstance.get(`/products/recommendation?page=${page}&size=${size}`)
+}
+
+//
