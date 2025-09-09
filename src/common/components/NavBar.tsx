@@ -22,7 +22,7 @@ export function Navbar() {
             🔍︎
           </NavLink>
 
-          <NavLink to="/fitting" className={linkCls}>
+          <NavLink to="/fittingroom" className={linkCls}>
             Fitting
           </NavLink>
 

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from 'react'
-import '../styles/logo.css'
+import '../styles/logo.scss'
 
 /* 타입 정의 */
 type LogoContextType = { text: string }
@@ -16,8 +16,8 @@ const LogoProvider: React.FC<LogoProviderProps> = ({ children, value }) => {
 
 function Logo() {
   const duration = 8000 // in ms
-  const treadLength = 44.57 // from SCSS $treadLength
-  const treadFragments = 80
+  const treadLength = 8.913 // from SCSS $treadLength: 1.6rem * 4 + (2 * π * 0.4rem)
+  const treadFragments = 40
   const treadFragmentWidth = treadLength / treadFragments
   const backTreadArray: React.ReactNode[] = []
   const frontTreadArray: React.ReactNode[] = []

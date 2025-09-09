@@ -38,6 +38,7 @@
   color: #222;
   text-decoration: none;
   font-weight: 600;
+  font-size: 14px; /* 폰트 사이즈 추가 */
 }
 .nav-link:hover {
   background: #f5f6f7;
@@ -72,6 +73,7 @@
   padding: 6px 12px;
   border-radius: 10px;
   font-weight: 700;
+  font-size: 12px; /* 버튼 폰트 사이즈 추가 */
   cursor: pointer;
   display: flex;
   align-items: center;
