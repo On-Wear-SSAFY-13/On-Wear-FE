@@ -274,9 +274,8 @@ const FittingRoom: React.FC = () => {
 
 const FittingRoomContainer = styled.div`
   width: 100%; /* 전체 너비 사용 */
-  height: calc(100vh - 76px); /* 헤더 높이 제외 */
+  height: 100vh; /* 전체 뷰포트 높이 - GlobalStyles에서 body padding-top으로 헤더 오프셋 처리 */
   margin: 0;
-  padding-top: 76px; /* 헤더 높이만큼 내부 패딩 */
   background-color: #ffffff;
   border: none; /* 테두리 완전 제거 */
   border-radius: 0; /* 모서리 둥글기 제거 */
@@ -328,9 +327,9 @@ const ModelFrame = styled.div`
   position: relative;
   width: 100%;
   height: calc(
-    100vh - 152px - 200px
-  ); /* 헤더 패딩(76px + 76px)과 버튼을 위한 공간 확보 */
-  max-height: calc(100vh - 152px - 200px);
+    100vh - 200px
+  ); /* 버튼을 위한 공간 확보 (헤더는 GlobalStyles에서 처리) */
+  max-height: calc(100vh - 200px);
   background-color: #f8f8f8;
   border-radius: 20px;
   display: flex;
@@ -559,7 +558,7 @@ const ClothingGrid = styled.div`
   gap: 16px; /* 적절한 간격 */
   overflow-y: auto;
   flex: 1;
-  height: calc(100vh - 152px - 250px); /* 헤더 패딩(76px + 76px) 고려 */
+  height: calc(100vh - 250px); /* GlobalStyles에서 헤더 오프셋 처리 */
   max-height: 450px; /* 3행에 맞게 높이 조정 */
   padding: 16px;
   padding-right: 20px;

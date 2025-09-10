@@ -27,7 +27,7 @@ const pageStyle = css`
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 76px 0 48px 0; /* 헤더 높이만큼 상단 패딩 추가 */
+  padding: 0 0 48px 0; /* 하단 패딩만 유지 - 헤더는 GlobalStyles body padding-top으로 처리 */
 `
 // const containerStyle = css`
 //   overflow:auto;
