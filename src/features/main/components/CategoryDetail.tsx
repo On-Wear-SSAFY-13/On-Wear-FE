@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState } from 'react'
-import ClothesDetailModal from '@/features/clothes_detail/pages/ClothesDetailModal'
-import type { ClothesData } from '@/features/clothes_detail/types/clothes'
+import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type CategoryDetailProps = {
   category?: string

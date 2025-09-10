@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import ClothesImage from '@/features/clothes_detail/components/ClothesImage'
-import ClothesInfo from '@/features/clothes_detail/components/ClothesInfo'
-import type { ClothesData } from '@/features/clothes_detail/types/clothes'
+import ClothesImage from '@/common/clothes_detail/components/ClothesImage'
+import ClothesInfo from '@/common/clothes_detail/components/ClothesInfo'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type ClothesDetailModalProps = {
   open: boolean

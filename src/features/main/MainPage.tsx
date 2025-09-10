@@ -4,7 +4,7 @@ import MainMenu from '@/features/main/components/MainMenu'
 import Categories from '@/features/main/components/Categories'
 import CategoryDetail from './components/CategoryDetail'
 import sampleClothesImage from '@/common/assets/의류_예시이미지_1.webp'
-import type { ClothesData } from '@/features/clothes_detail/types/clothes'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 // API 연결 전 임시 데이터
 const tempClothesData: ClothesData[] = [
