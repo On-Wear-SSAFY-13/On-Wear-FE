@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import { useState } from 'react'
-import '../styles/navbar.css'
-import Logo from './Logo'
+import '@/common/styles/navbar.css'
+import Logo from '@/common/components/Logo'
 
 export function Navbar() {
   // 로그인 상태 (임시): 추후 전역 상태/Context/Recoil/Zustand로 교체 가능

@@ -1,11 +1,11 @@
 import React, { useState } from 'react'
 import styled from '@emotion/styled'
-import defaultMannequinImage from '../../../common/assets/default_mannequin2.png'
-import defaultMannequinImage1 from '../../../common/assets/default_mannequin.png'
-import defaultMannequinImage3 from '../../../common/assets/default_mannequin3.png'
-import defaultMannequinImage4 from '../../../common/assets/default_mannequin4.png'
-import clothingImage from '../../../common/assets/의류_예시이미지_1.webp'
-import codiImage from '../../../common/assets/코디_예시이미지_1.webp'
+import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
+import defaultMannequinImage1 from '@/common/assets/default_mannequin.png'
+import defaultMannequinImage3 from '@/common/assets/default_mannequin3.png'
+import defaultMannequinImage4 from '@/common/assets/default_mannequin4.png'
+import clothingImage from '@/common/assets/의류_예시이미지_1.webp'
+import codiImage from '@/common/assets/코디_예시이미지_1.webp'
 
 const FittingRoom: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'wishlist' | 'mycodi'>('wishlist')
@@ -274,8 +274,10 @@ const FittingRoom: React.FC = () => {
 
 const FittingRoomContainer = styled.div`
   width: 100%; /* 전체 너비 사용 */
-  height: calc(100vh - 80px); /* 헤더 높이 제외 */
+  height: calc(100vh - var(--header-height)); /* 헤더 높이 제외 */
   margin: 0;
+  margin-top: calc(-1 * var(--header-height)); /* body padding-top 상쇄 */
+  padding-top: var(--header-height); /* 헤더 높이만큼 내부 패딩 */
   background-color: #ffffff;
   border: none; /* 테두리 완전 제거 */
   border-radius: 0; /* 모서리 둥글기 제거 */
@@ -285,12 +287,12 @@ const FittingRoomContainer = styled.div`
   @media (max-width: 1200px) {
     width: 100%;
     height: auto;
-    min-height: calc(100vh - 80px);
+    min-height: calc(100vh - var(--header-height));
   }
 
   @media (max-width: 768px) {
     width: 100%;
-    height: calc(100vh - 80px);
+    height: calc(100vh - var(--header-height));
     min-height: auto;
   }
 `
@@ -298,13 +300,13 @@ const FittingRoomContainer = styled.div`
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 120px); /* 헤더와 여백을 고려한 높이 증가 */
+  height: 100%; /* 부모 컨테이너의 높이를 그대로 사용 */
   min-height: 800px; /* 최소 높이 설정 */
 
   @media (max-width: 768px) {
     flex-direction: column;
     height: auto;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--header-height));
   }
 `
 
@@ -326,8 +328,10 @@ const ModelSection = styled.div`
 const ModelFrame = styled.div`
   position: relative;
   width: 100%;
-  height: calc(100vh - 200px); /* 버튼을 위한 공간 확보 */
-  max-height: calc(100vh - 200px);
+  height: calc(
+    100vh - var(--header-height) - 200px
+  ); /* 헤더와 버튼을 위한 공간 확보 */
+  max-height: calc(100vh - var(--header-height) - 200px);
   background-color: #f8f8f8;
   border-radius: 20px;
   display: flex;
@@ -556,7 +560,7 @@ const ClothingGrid = styled.div`
   gap: 16px; /* 적절한 간격 */
   overflow-y: auto;
   flex: 1;
-  height: calc(100vh - 250px);
+  height: calc(100vh - var(--header-height) - 250px);
   max-height: 450px; /* 3행에 맞게 높이 조정 */
   padding: 16px;
   padding-right: 20px;

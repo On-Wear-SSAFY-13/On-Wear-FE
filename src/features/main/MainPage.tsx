@@ -2,7 +2,7 @@
 import { css } from '@emotion/react'
 import MainMenu from '@/features/main/components/MainMenu'
 import Categories from '@/features/main/components/Categories'
-import CategoryDetail from './components/CategoryDetail'
+import CategoryDetail from '@/features/main/components/CategoryDetail'
 
 export default function MainPage() {
   return (

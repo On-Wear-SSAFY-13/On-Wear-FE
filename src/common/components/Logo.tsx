@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from 'react'
-import '../styles/logo.scss'
+import '@/common/styles/logo.scss'
 
 /* 타입 정의 */
 type LogoContextType = { text: string }
