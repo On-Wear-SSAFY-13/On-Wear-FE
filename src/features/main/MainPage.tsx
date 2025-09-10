@@ -2,7 +2,7 @@
 import { css } from '@emotion/react'
 import MainMenu from '@/features/main/components/MainMenu'
 import Categories from '@/features/main/components/Categories'
-import CategoryDetail from './components/CategoryDetail'
+import CategoryDetail from '@/features/main/components/CategoryDetail'
 import sampleClothesImage from '@/common/assets/의류_예시이미지_1.webp'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
@@ -42,7 +42,7 @@ const pageStyle = css`
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 0 48px;
+  padding: 0 0 48px 0; /* 하단 패딩만 유지 - 헤더는 GlobalStyles body padding-top으로 처리 */
 `
 // const containerStyle = css`
 //   overflow:auto;
