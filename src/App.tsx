@@ -3,7 +3,6 @@ import MainPage from '@/features/main/MainPage'
 import GlobalStyles from '@/styles/GlobalStyles'
 import FittingRoom from '@/features/fitting/pages/FittingRoom'
 import RecommendPage from '@/features/recommend/RecommendPage'
-import ClothesDetail from '@/features/clothes_detail/pages/ClothesDetailPage'
 
 function App() {
   return (
@@ -14,7 +13,6 @@ function App() {
           <Route path="/main" element={<MainPage />} />
           <Route path="/fittingroom" element={<FittingRoom />} />
           <Route path="/recommend" element={<RecommendPage />} />
-          <Route path="/:clothesId/detail" element={<ClothesDetail />} />
         </Routes>
       </BrowserRouter>
     </>
