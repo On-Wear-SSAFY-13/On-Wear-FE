@@ -59,14 +59,8 @@ const GlobalStyles = () => (
         font-style: normal;
       }
 
-      /* Global CSS Variables */
-      :root {
-        --header-height: 76px; /* 헤더 고정 높이 */
-      }
-
       body {
         font-family: 'NanumSquare', sans-serif;
-        padding-top: var(--header-height); /* 헤더 높이만큼 상단 여백 추가 */
       }
 
       [lang='en'] {

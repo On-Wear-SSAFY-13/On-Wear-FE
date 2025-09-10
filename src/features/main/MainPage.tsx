@@ -27,7 +27,7 @@ const pageStyle = css`
   gap: 24px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 0 48px;
+  padding: 76px 0 48px 0; /* 헤더 높이만큼 상단 패딩 추가 */
 `
 // const containerStyle = css`
 //   overflow:auto;
