@@ -201,9 +201,9 @@ const dummyProducts = [
 export default function RecommendClothes() {
   const [page, setPage] = useState(0)
   const [products, setProducts] = useState<Product[]>(dummyProducts)
-  const [totalPages, _setTotalPages] = useState(1)
-  const [loading, _setLoading] = useState(false)
-  const [error, _setError] = useState<string | null>(null)
+  const [totalPages, setTotalPages] = useState(1)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const navigate = useNavigate()
   const pageSize = 10
 
