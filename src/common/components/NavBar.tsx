@@ -94,8 +94,6 @@ export function Navbar() {
         <Actions>
           <StyledNavLink to="/search">🔍︎</StyledNavLink>
 
-          <StyledNavLink to="/fittingroom">Fitting</StyledNavLink>
-
           {isLoggedIn && <StyledNavLink to="/mypage">MyPage</StyledNavLink>}
 
           {!isLoggedIn ? (

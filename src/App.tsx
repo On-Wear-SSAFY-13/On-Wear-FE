@@ -1,6 +1,6 @@
 import { Routes, Route } from 'react-router-dom'
 import MainPage from '@/features/main/MainPage'
-import FittingRoom from '@/features/fitting/pages/FittingRoom'
+import MyPage from '@/features/mypage/pages/MyPage'
 import RecommendPage from '@/features/recommend/RecommendPage'
 import Navbar from '@/common/components/NavBar'
 
@@ -10,7 +10,7 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/main" element={<MainPage />} />
-        <Route path="/fittingroom" element={<FittingRoom />} />
+        <Route path="/mypage" element={<MyPage />} />
         <Route path="/recommend" element={<RecommendPage />} />
       </Routes>
     </>
