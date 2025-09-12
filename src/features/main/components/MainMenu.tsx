@@ -9,8 +9,8 @@ type MenuItem = {
 
 const defaultMenus: MenuItem[] = [
   {
-    id: 'fittingroom',
-    label: 'Fitting Room',
+    id: 'HotItems',
+    label: 'Hot Items',
   },
   {
     id: 'mypage',
