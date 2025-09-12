@@ -197,7 +197,7 @@
 //     liked: true,
 //   },
 // ]
-// export default function RecommendClothes() {
+export default function RecommendClothes() {}
 //   const [page, setPage] = useState(0)
 //   const [products, setProducts] = useState<Product[]>(dummyProducts)
 //   const [totalPages, setTotalPages] = useState(1)
