@@ -11,8 +11,7 @@ import {
   ActionButtons,
   TabButtons,
   CategoryTabs,
-  ScrollPaginationGrid,
-  FixedNavigation,
+  HybridScrollGrid,
   UploadModal,
 } from '@/features/mypage/components'
 
@@ -21,7 +20,6 @@ const MyPage: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<
     '전체' | '상의' | '하의'
   >('전체')
-  const [currentPage, setCurrentPage] = useState(1)
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [mannequinImage, setMannequinImage] = useState<string>(
     defaultMannequinImage,
@@ -38,40 +36,27 @@ const MyPage: React.FC = () => {
     defaultMannequinImage4,
   ]
 
-  const itemsPerPage = 12
-
-  // 찜 목록 더미 데이터 (페이지네이션 테스트용)
+  // 찜 목록 더미 데이터
   const wishlistItems = Array.from({ length: 120 }, (_, index) => ({
     id: index + 1,
     image: clothingImage,
-    type: 'clothing',
+    type: index % 3 === 0 ? 'top' : index % 3 === 1 ? 'bottom' : 'clothing',
   }))
 
-  // 내 코디 목록 더미 데이터 (페이지네이션 테스트용)
+  // 내 코디 목록 더미 데이터
   const myCodiItems = Array.from({ length: 120 }, (_, index) => ({
     id: index + 1,
     image: index < savedCodiImages.length ? savedCodiImages[index] : codiImage,
-    type: 'codi',
+    type: index % 3 === 0 ? 'top' : index % 3 === 1 ? 'bottom' : 'codi',
   }))
-
-  const getTotalPages = () => {
-    const items = activeTab === 'wishlist' ? wishlistItems : myCodiItems
-    return Math.ceil(items.length / itemsPerPage)
-  }
 
   const handleTabClick = (tab: 'wishlist' | 'mycodi') => {
     setActiveTab(tab)
     setActiveCategory('전체') // 탭 변경 시 카테고리 초기화
-    setCurrentPage(1)
   }
 
   const handleCategoryClick = (category: '전체' | '상의' | '하의') => {
     setActiveCategory(category)
-    setCurrentPage(1)
-  }
-
-  const handleNavPageChange = (page: number) => {
-    setCurrentPage(page)
   }
 
   const handleUploadClick = () => {
@@ -133,7 +118,6 @@ const MyPage: React.FC = () => {
 
     // 내코디 목록 탭으로 자동 전환하여 사용자가 저장된 결과를 확인할 수 있도록 함
     setActiveTab('mycodi')
-    setCurrentPage(1)
 
     alert('코디가 저장되었습니다!')
   }
@@ -188,22 +172,12 @@ const MyPage: React.FC = () => {
             onCategoryClick={handleCategoryClick}
           />
 
-          <ScrollPaginationGrid
+          <HybridScrollGrid
+            items={activeTab === 'wishlist' ? wishlistItems : myCodiItems}
             activeTab={activeTab}
             activeCategory={activeCategory}
-            wishlistItems={wishlistItems}
-            myCodiItems={myCodiItems}
-            currentPage={currentPage}
-            onPageChange={handleNavPageChange}
           />
         </SidePanel>
-
-        {/* 고정 네비게이션 바 */}
-        <FixedNavigation
-          currentPage={currentPage}
-          totalPages={getTotalPages()}
-          onPageChange={handleNavPageChange}
-        />
       </MainContent>
 
       <UploadModal
