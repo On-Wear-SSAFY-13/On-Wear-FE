@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useMemo } from 'react'
+import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react'
 import styled from '@emotion/styled'
 import { gsap } from 'gsap'
 import { Observer } from 'gsap/Observer'
@@ -25,8 +25,10 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   className,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
+  const pageInfoRef = useRef<HTMLDivElement>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [isAnimating, setIsAnimating] = useState(false)
+  const pageInfoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const itemsPerPage = 12
 
   // 카테고리별 필터링
@@ -64,19 +66,51 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
 
   const totalPages = pages.length || 1
 
+  // PageInfo 자동 숨김 함수
+  const showPageInfoTemporarily = useCallback(() => {
+    const pageInfo = pageInfoRef.current
+    if (!pageInfo) return
+
+    // 이전 타이머가 있으면 클리어
+    if (pageInfoTimeoutRef.current) {
+      clearTimeout(pageInfoTimeoutRef.current)
+    }
+
+    // PageInfo 즉시 표시 (fadein)
+    gsap.to(pageInfo, {
+      autoAlpha: 1,
+      duration: 0.3,
+      ease: 'power2.out',
+    })
+
+    // 2초 후 fadeout 애니메이션으로 숨기기
+    pageInfoTimeoutRef.current = setTimeout(() => {
+      gsap.to(pageInfo, {
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: 'power2.inOut',
+      })
+    }, 2000)
+  }, [])
+
   // 페이지 이동 함수
   const goToPage = (pageNumber: number) => {
     if (isAnimating || pageNumber === currentPage) return
 
+    const previousPage = currentPage
     setIsAnimating(true)
+    // 즉시 페이지 상태 업데이트
+    setCurrentPage(pageNumber)
+    // PageInfo 임시 표시
+    showPageInfoTemporarily()
 
     const container = containerRef.current
     if (!container) return
 
-    // 모든 페이지 숨기기
+    // 이전 페이지 숨기기
     const allPages = container.querySelectorAll('.page-section')
     allPages.forEach((page, index) => {
-      if (index === currentPage - 1) {
+      if (index === previousPage - 1) {
         gsap.to(page, {
           autoAlpha: 0,
           duration: 0.5,
@@ -100,7 +134,6 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
           ease: 'power2.out',
           delay: 0.2,
           onComplete: () => {
-            setCurrentPage(pageNumber)
             setIsAnimating(false)
           },
         },
@@ -170,6 +203,24 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
     }
   }, [activeTab, activeCategory])
 
+  // PageInfo 초기 상태 설정
+  useEffect(() => {
+    const pageInfo = pageInfoRef.current
+    if (pageInfo) {
+      // 초기에는 보이도록 설정
+      gsap.set(pageInfo, { autoAlpha: 1 })
+    }
+  }, [])
+
+  // 컴포넌트 언마운트 시 타이머 정리
+  useEffect(() => {
+    return () => {
+      if (pageInfoTimeoutRef.current) {
+        clearTimeout(pageInfoTimeoutRef.current)
+      }
+    }
+  }, [])
+
   if (filteredItems.length === 0) {
     return (
       <EmptyState>
@@ -210,22 +261,19 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
       {/* 우측 페이지 네비게이션 */}
       {totalPages > 1 && (
         <PageSidebar>
-          <SidebarTitle>페이지</SidebarTitle>
           {Array.from({ length: totalPages }, (_, i) => (
-            <PageButton
+            <PageIndicatorBar
               key={i + 1}
               $isActive={currentPage === i + 1}
               onClick={() => goToPage(i + 1)}
               disabled={isAnimating}
-            >
-              {i + 1}
-            </PageButton>
+            />
           ))}
         </PageSidebar>
       )}
 
       {/* 하단 페이지 정보 */}
-      <PageInfo>
+      <PageInfo ref={pageInfoRef}>
         <PageText>
           {currentPage} / {totalPages} 페이지
         </PageText>
@@ -260,21 +308,21 @@ const PageSection = styled.div`
 const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  padding: 40px;
+  gap: 10px;
+  padding: 10px 5px 10px 0;
   max-width: 600px;
   width: 100%;
 
   @media (max-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
     gap: 16px;
-    padding: 30px;
+    padding: 30px 20px 30px 10px;
   }
 
   @media (max-width: 480px) {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    padding: 20px;
+    padding: 20px 15px 20px 5px;
   }
 `
 
@@ -328,68 +376,55 @@ const EmptySubMessage = styled.div`
 
 const PageSidebar = styled.div`
   position: absolute;
-  right: 16px;
+  right: 20px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 16px 8px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  padding: 12px 6px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
   z-index: 10;
 
   @media (max-width: 768px) {
-    right: 8px;
-    padding: 12px 6px;
+    right: 12px;
+    padding: 10px 5px;
     gap: 6px;
   }
 `
 
-const SidebarTitle = styled.div`
-  font-size: 11px;
-  font-weight: 600;
-  color: #666;
-  text-align: center;
-  margin-bottom: 4px;
-
-  @media (max-width: 768px) {
-    font-size: 10px;
-  }
-`
-
-const PageButton = styled.button<{ $isActive: boolean }>`
+const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
   width: 32px;
-  height: 32px;
-  border: 1px solid ${(props) => (props.$isActive ? '#007bff' : '#ddd')};
-  border-radius: 8px;
-  background: ${(props) => (props.$isActive ? '#007bff' : 'white')};
-  color: ${(props) => (props.$isActive ? 'white' : '#333')};
-  font-size: 12px;
-  font-weight: ${(props) => (props.$isActive ? '600' : '400')};
+  height: 4px;
+  border: none;
+  border-radius: 2px;
+  background: ${(props) =>
+    props.$isActive
+      ? 'linear-gradient(90deg, #007bff 0%, #0056b3 100%)'
+      : 'rgba(200, 200, 200, 0.6)'};
   cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transition: all 0.3s ease;
+  position: relative;
 
   &:hover:not(:disabled) {
-    background: ${(props) => (props.$isActive ? '#0056b3' : '#f8f9fa')};
-    border-color: ${(props) => (props.$isActive ? '#0056b3' : '#007bff')};
-    transform: ${(props) => (props.$isActive ? 'none' : 'scale(1.05)')};
+    background: ${(props) =>
+      props.$isActive
+        ? 'linear-gradient(90deg, #0056b3 0%, #004494 100%)'
+        : 'rgba(150, 150, 150, 0.8)'};
+    transform: scaleY(1.2);
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: 0.4;
     cursor: not-allowed;
   }
 
   @media (max-width: 768px) {
     width: 28px;
-    height: 28px;
-    font-size: 11px;
+    height: 3px;
   }
 `
 
