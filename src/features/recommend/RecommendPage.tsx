@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import RecommendHead from '@/features/recommend/components/RecommendHead'
-import RecommendClothes from '@/features/recommend/components/RecommendClothes'
+// import RecommendClothes from '@/features/recommend/components/RecommendClothes'
 
 export default function RecommendPage() {
   const nickname = '홍길동'
@@ -10,9 +10,7 @@ export default function RecommendPage() {
       <div css={headStyle}>
         <RecommendHead nickname={nickname} />
       </div>
-      <div css={bodyStyle}>
-        <RecommendClothes />
-      </div>
+      <div css={bodyStyle}>{/* <RecommendClothes /> */}</div>
     </div>
   )
 }
