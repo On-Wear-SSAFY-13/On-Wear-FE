@@ -68,6 +68,8 @@ const cardStyle = css`
 
 const thumbnailStyle = css`
   position: relative;
+  width: 180px;
+  height: 180px;
   aspect-ratio: 1 / 1;
   background: #f8f9fa;
 `
