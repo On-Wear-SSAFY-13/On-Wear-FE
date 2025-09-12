@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router-dom'
 import MainPage from '@/features/main/MainPage'
 import FittingRoom from '@/features/fitting/pages/FittingRoom'
 import RecommendPage from '@/features/recommend/RecommendPage'
-import Navbar from '@/common/components/NavBar'
+import Navbar from '@/common/navbar/NavBar'
 
 function App() {
   return (
