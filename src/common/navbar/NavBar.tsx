@@ -1,8 +1,8 @@
 import { NavLink } from 'react-router-dom'
-import { useState } from 'react'
 import styled from '@emotion/styled'
 import Logo from '@/common/navbar/Logo'
 import Google from '@/common/assets/Google__G__logo.svg'
+import { useAuthStore, startGoogleLogin } from '@/common/auth'
 
 // ========================================
 // Styled Components
@@ -174,17 +174,9 @@ const GoogleLoginButton = styled.button`
 `
 
 const LogoutButton = styled.button`
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  -webkit-appearance: none;
-  background-color: WHITE;
-  background-image: none;
+  background-color: white;
   border: 1px solid #747775;
-  -webkit-border-radius: 4px;
   border-radius: 4px;
-  -webkit-box-sizing: border-box;
-  box-sizing: border-box;
   color: #1f1f1f;
   cursor: pointer;
   font-family:
@@ -194,95 +186,26 @@ const LogoutButton = styled.button`
     -apple-system,
     sans-serif;
   font-size: 14px;
-  height: auto;
-  letter-spacing: 0.25px;
-  outline: none;
-  overflow: hidden;
-  padding: 6px 12px;
-  position: relative;
-  text-align: center;
-  -webkit-transition:
-    background-color 0.218s,
-    border-color 0.218s,
-    box-shadow 0.218s;
+  font-weight: 500;
+  height: 40px;
+  padding: 0 12px;
   transition:
-    background-color 0.218s,
-    border-color 0.218s,
-    box-shadow 0.218s;
-  vertical-align: middle;
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
   white-space: nowrap;
-  width: auto;
-  max-width: 400px;
-  min-width: min-content;
 
-  .gsi-material-button-content-wrapper {
-    -webkit-align-items: center;
-    align-items: center;
-    display: flex;
-    -webkit-flex-direction: row;
-    flex-direction: row;
-    -webkit-flex-wrap: nowrap;
-    flex-wrap: nowrap;
-    height: 100%;
-    justify-content: space-between;
-    position: relative;
-    width: 100%;
-  }
-
-  .gsi-material-button-contents {
-    -webkit-flex-grow: 1;
-    flex-grow: 1;
-    font-family:
-      'NanumSquareR',
-      'Noto Sans KR',
-      system-ui,
-      -apple-system,
-      sans-serif;
-    font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    vertical-align: top;
-  }
-
-  .gsi-material-button-state {
-    -webkit-transition: opacity 0.218s;
-    transition: opacity 0.218s;
-    bottom: 0;
-    left: 0;
-    opacity: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
+  &:hover {
+    background-color: #f5f6f7;
+    box-shadow:
+      0 1px 2px 0 rgba(60, 64, 67, 0.3),
+      0 1px 3px 1px rgba(60, 64, 67, 0.15);
   }
 
   &:disabled {
     cursor: default;
     background-color: #ffffff61;
     border-color: #1f1f1f1f;
-  }
-
-  &:disabled .gsi-material-button-contents {
-    opacity: 38%;
-  }
-
-  &:not(:disabled):active .gsi-material-button-state,
-  &:not(:disabled):focus .gsi-material-button-state {
-    background-color: #303030;
-    opacity: 12%;
-  }
-
-  &:not(:disabled):hover {
-    -webkit-box-shadow:
-      0 1px 2px 0 rgba(60, 64, 67, 0.3),
-      0 1px 3px 1px rgba(60, 64, 67, 0.15);
-    box-shadow:
-      0 1px 2px 0 rgba(60, 64, 67, 0.3),
-      0 1px 3px 1px rgba(60, 64, 67, 0.15);
-  }
-
-  &:not(:disabled):hover .gsi-material-button-state {
-    background-color: #303030;
-    opacity: 8%;
+    opacity: 0.38;
   }
 `
 
@@ -290,8 +213,8 @@ const LogoutButton = styled.button`
 // Component
 // ========================================
 export default function Navbar() {
-  // 로그인 상태 (임시): 추후 전역 상태/Context/Recoil/Zustand로 교체 가능
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  // Zustand 스토어에서 인증 상태 가져오기
+  const { isLoggedIn, logout: storeLogout } = useAuthStore()
 
   return (
     <Header>
@@ -310,13 +233,7 @@ export default function Navbar() {
           {isLoggedIn && <StyledNavLink to="/mypage">MyPage</StyledNavLink>}
 
           {!isLoggedIn ? (
-            <GoogleLoginButton
-              type="button"
-              onClick={() => {
-                alert('로그인 모달 오픈 예정')
-                setIsLoggedIn(true) // 로그인 성공했다고 가정
-              }}
-            >
+            <GoogleLoginButton type="button" onClick={startGoogleLogin}>
               <div className="gsi-material-button-content-wrapper">
                 <div className="gsi-material-button-icon">
                   <img
@@ -332,15 +249,11 @@ export default function Navbar() {
           ) : (
             <LogoutButton
               type="button"
-              onClick={() => {
-                alert('로그아웃 처리')
-                setIsLoggedIn(false)
+              onClick={async () => {
+                await storeLogout()
               }}
             >
-              <div className="gsi-material-button-content-wrapper">
-                <div className="gsi-material-button-contents">LOGOUT</div>
-                <div className="gsi-material-button-state"></div>
-              </div>
+              LOGOUT
             </LogoutButton>
           )}
         </Actions>
