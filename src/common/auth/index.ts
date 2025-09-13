@@ -3,8 +3,8 @@
 // ========================================
 
 // Store
-export { useAuthStore } from './store/authStore'
-export type { Member, AuthState, AuthActions } from './store/authStore'
+export { useAuthStore } from './stores/authStore'
+export type { Member, AuthState, AuthActions } from './stores/authStore'
 
 // API
 export {
@@ -12,7 +12,7 @@ export {
   parseAuthFromRedirect,
   logout,
   logoutApi,
-} from './api/auth'
+} from './apis/auth'
 
 // Components
 export { default as AuthCallback } from './components/AuthCallback'

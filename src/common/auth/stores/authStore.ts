@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { logoutApi } from '../api/auth'
+import { logoutApi } from '@/common/auth/apis/auth'
 
 // ========================================
 // 타입 정의

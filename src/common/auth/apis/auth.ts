@@ -1,3 +1,5 @@
+import apiInstance from '@/common/core/apiInstance'
+
 // ========================================
 // 구글 로그인 API
 // ========================================
@@ -63,19 +65,19 @@ interface ApiResponse {
  */
 export const logoutApi = async (accessToken: string): Promise<boolean> => {
   try {
-    const backendUrl =
-      import.meta.env.VITE_BACKEND_URL || 'https://j13e202.p.ssafy.io'
-    const response = await fetch(`${backendUrl}/api/auth/logout`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
+    const response = await apiInstance.post(
+      '/api/auth/logout',
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
       },
-    })
+    )
 
-    const data: ApiResponse = await response.json()
+    const data: ApiResponse = response.data
 
-    if (response.ok && data.success) {
+    if (data.success) {
       return true
     } else {
       console.error('로그아웃 API 오류:', data.message)

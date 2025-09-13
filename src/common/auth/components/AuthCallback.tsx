@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useAuthStore } from '@/common/auth/store/authStore'
+import { useAuthStore } from '@/common/auth/stores/authStore'
 
 // ========================================
 // 인증 콜백 처리 컴포넌트
