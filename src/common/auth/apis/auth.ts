@@ -1,18 +1,13 @@
 import apiInstance from '@/common/core/apiInstance'
 
-// ========================================
-// 구글 로그인 API
-// ========================================
-
 /**
  * 구글 로그인을 시작합니다.
  * 백엔드의 OAuth2 인증 엔드포인트로 리다이렉트합니다.
  */
 export const startGoogleLogin = () => {
-  // 백엔드 서버의 OAuth2 엔드포인트로 리다이렉트
   const backendUrl =
-    import.meta.env.VITE_BACKEND_URL || 'https://j13e202.p.ssafy.io'
-  const fullUrl = `${backendUrl}/api/oauth2/authorization/google`
+    import.meta.env.VITE_API_URL || 'https://j13e202.p.ssafy.io/api'
+  const fullUrl = `${backendUrl}/oauth2/authorization/google`
 
   // 부드러운 리다이렉트를 위해 replace 사용
   window.location.replace(fullUrl)
@@ -44,19 +39,12 @@ export const parseAuthFromRedirect = (url: string): boolean => {
   }
 }
 
-// ========================================
-// API 응답 타입 정의
-// ========================================
 interface ApiResponse {
   success?: boolean
   code: number
   message: string
   data?: unknown
 }
-
-// ========================================
-// 로그아웃 API
-// ========================================
 
 /**
  * 백엔드 로그아웃 API를 호출합니다.
@@ -66,7 +54,7 @@ interface ApiResponse {
 export const logoutApi = async (accessToken: string): Promise<boolean> => {
   try {
     const response = await apiInstance.post(
-      '/api/auth/logout',
+      '/auth/logout',
       {},
       {
         headers: {
@@ -94,7 +82,5 @@ export const logoutApi = async (accessToken: string): Promise<boolean> => {
  * 백엔드 API 호출 후 클라이언트 상태도 정리합니다.
  */
 export const logout = async () => {
-  // 현재는 클라이언트 사이드에서만 처리
-  // 추후 백엔드 API와 연동 시 사용
   console.log('로그아웃 처리')
 }

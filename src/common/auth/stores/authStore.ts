@@ -2,9 +2,6 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { logoutApi } from '@/common/auth/apis/auth'
 
-// ========================================
-// 타입 정의
-// ========================================
 export interface Member {
   memberId: number
   memberEmail: string
@@ -24,9 +21,6 @@ export interface AuthActions {
   setAuthFromRedirect: (url: string) => boolean
 }
 
-// ========================================
-// 초기 상태
-// ========================================
 const initialState: AuthState = {
   isLoggedIn: false,
   accessToken: null,
@@ -34,9 +28,6 @@ const initialState: AuthState = {
   grantType: null,
 }
 
-// ========================================
-// Zustand 스토어
-// ========================================
 export const useAuthStore = create<AuthState & AuthActions>()(
   persist(
     (set, get) => ({
@@ -56,31 +47,24 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       logout: async () => {
         const { accessToken } = get()
 
-        // 백엔드 로그아웃 API 호출 (토큰이 있는 경우)
         if (accessToken) {
           try {
             await logoutApi(accessToken)
           } catch (error) {
             console.error('백엔드 로그아웃 API 호출 실패:', error)
-            // 백엔드 호출 실패해도 클라이언트 상태는 정리
           }
         }
 
-        // 클라이언트 상태 정리
         set(initialState)
-        // localStorage에서도 제거
         localStorage.removeItem('auth-storage')
       },
 
       // 리다이렉트 URL에서 인증 정보 파싱
       setAuthFromRedirect: (url: string) => {
         try {
-          // 백엔드에서 redirect://j13e202.p.ssafy.io.com?grantType=Bearer&accessToken=... 형태로 리다이렉트
-          // 또는 일반 URL 형태로 리다이렉트
           let urlObj: URL
 
           if (url.startsWith('redirect://')) {
-            // redirect:// 프로토콜을 http://로 변환하여 URL 객체 생성
             const httpUrl = url.replace('redirect://', 'http://')
             urlObj = new URL(httpUrl)
           } else {
@@ -96,7 +80,6 @@ export const useAuthStore = create<AuthState & AuthActions>()(
           const memberName = params.get('memberName')
 
           if (grantType && accessToken) {
-            // memberId, memberEmail, memberName이 없는 경우 기본값 사용
             const member: Member = {
               memberId: memberId ? parseInt(memberId, 10) : 0,
               memberEmail: memberEmail || 'user@example.com',
@@ -114,7 +97,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
       },
     }),
     {
-      name: 'auth-storage', // localStorage 키
+      name: 'auth-storage',
       partialize: (state) => ({
         isLoggedIn: state.isLoggedIn,
         accessToken: state.accessToken,
