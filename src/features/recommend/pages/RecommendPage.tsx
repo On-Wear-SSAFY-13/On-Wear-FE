@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState } from 'react'
+// import { useState } from 'react'
 import RecommendHead from '@/features/recommend/components/RecommendHead'
 import RecommendBody from '@/features/recommend/components/RecommendBody'
 

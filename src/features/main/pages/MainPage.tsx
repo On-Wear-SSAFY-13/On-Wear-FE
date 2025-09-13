@@ -9,7 +9,7 @@ export default function MainPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
   const [isMenuVisible, setIsMenuVisible] = useState(true)
   const [isTransitioning, setIsTransitioning] = useState(false)
-  const [lastScrollY, setLastScrollY] = useState(0)
+  // const [lastScrollY, setLastScrollY] = useState(0)
 
   // 스크롤 이벤트 리스너
   useEffect(() => {

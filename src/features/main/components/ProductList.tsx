@@ -3,20 +3,19 @@ import { css } from '@emotion/react'
 import ProductCard from '@/common/components/ProductCard'
 import { useNavigate } from 'react-router-dom'
 import { addToWishlist } from '@/features/recommend/apis/RecommendApis'
-import { useState } from 'react'
 
-type ProductListProps = {
-  category: string
-}
+// type ProductListProps = {
+//   category: string
+// }
 
-type Product = {
-  id: number
-  name: string
-  brand: string
-  price: number
-  imageUrl: string
-  liked: boolean
-}
+// type Product = {
+//   id: number
+//   name: string
+//   brand: string
+//   price: number
+//   imageUrl: string
+//   liked: boolean
+// }
 
 const dummyProducts = [
   {
