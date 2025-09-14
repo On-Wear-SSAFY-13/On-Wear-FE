@@ -10,7 +10,7 @@ type PopularProduct = {
   productImageUrl: string
   productBrand: string
   productName: string
-  productPrice: number
+  productPrice: string
   liked: boolean | null
 }
 

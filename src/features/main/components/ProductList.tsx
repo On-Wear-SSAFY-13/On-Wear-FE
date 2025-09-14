@@ -209,7 +209,7 @@ const dummyProducts = [
     liked: false,
   },
   {
-    id: 20,
+    id: '20',
     category: 'top',
     name: '숏 슬리브 티셔츠',
     brand: 'Daily Fit',
