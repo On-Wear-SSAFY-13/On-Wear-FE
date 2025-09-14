@@ -37,7 +37,15 @@ const CategoryTabs: React.FC<CategoryTabsProps> = ({
 }
 
 const CategoryTabContainer = styled.div`
-  margin-bottom: 12px;
+  margin-bottom: 6px;
+
+  @media (max-width: 768px) {
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 480px) {
+    margin-bottom: 6px;
+  }
 `
 
 const CategoryTabButtons = styled.div`

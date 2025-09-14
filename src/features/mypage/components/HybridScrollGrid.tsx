@@ -226,8 +226,8 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
       <EmptyState>
         <EmptyMessage>
           {activeTab === 'wishlist'
-            ? '위시리스트가 비어있습니다'
-            : '마이코디가 비어있습니다'}
+            ? '찜 목록이 비어있습니다'
+            : '내 코디 목록이 비어있습니다'}
         </EmptyMessage>
         <EmptySubMessage>아이템을 추가해보세요!</EmptySubMessage>
       </EmptyState>
@@ -288,7 +288,7 @@ const HybridContainer = styled.div`
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  overflow: visible; /* PageInfo가 보이도록 변경 */
   background: #ffffff;
 `
 
@@ -381,29 +381,37 @@ const PageSidebar = styled.div`
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 6px;
+  gap: 10px;
+  padding: 16px 8px;
   background: rgba(255, 255, 255, 0.9);
-  border-radius: 20px;
+  border-radius: 24px;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
   z-index: 10;
 
   @media (max-width: 768px) {
     right: 12px;
+    padding: 12px 6px;
+    gap: 8px;
+    border-radius: 20px;
+  }
+
+  @media (max-width: 480px) {
+    right: 8px;
     padding: 10px 5px;
     gap: 6px;
+    border-radius: 16px;
   }
 `
 
 const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
-  width: 32px;
-  height: 4px;
+  width: 4px;
+  height: 32px;
   border: none;
   border-radius: 2px;
   background: ${(props) =>
     props.$isActive
-      ? 'linear-gradient(90deg, #007bff 0%, #0056b3 100%)'
+      ? 'linear-gradient(180deg, #007bff 0%, #0056b3 100%)'
       : 'rgba(200, 200, 200, 0.6)'};
   cursor: pointer;
   transition: all 0.3s ease;
@@ -412,9 +420,9 @@ const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
   &:hover:not(:disabled) {
     background: ${(props) =>
       props.$isActive
-        ? 'linear-gradient(90deg, #0056b3 0%, #004494 100%)'
+        ? 'linear-gradient(180deg, #0056b3 0%, #004494 100%)'
         : 'rgba(150, 150, 150, 0.8)'};
-    transform: scaleY(1.2);
+    transform: scaleX(1.2);
   }
 
   &:disabled {
@@ -423,14 +431,19 @@ const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
   }
 
   @media (max-width: 768px) {
-    width: 28px;
-    height: 3px;
+    width: 3px;
+    height: 28px;
+  }
+
+  @media (max-width: 480px) {
+    width: 3px;
+    height: 24px;
   }
 `
 
 const PageInfo = styled.div`
   position: absolute;
-  bottom: 20px;
+  bottom: -80px; /* 컨테이너 밖 위치 */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -442,10 +455,10 @@ const PageInfo = styled.div`
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
-  z-index: 10;
+  z-index: 1000; /* 더 높은 z-index */
 
   @media (max-width: 768px) {
-    bottom: 16px;
+    bottom: -70px;
     padding: 10px 16px;
   }
 `

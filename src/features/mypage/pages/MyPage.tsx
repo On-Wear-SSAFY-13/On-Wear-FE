@@ -195,7 +195,7 @@ const MyPage: React.FC = () => {
 
 const MyPageContainer = styled.div`
   width: 100%; /* 전체 너비 사용 */
-  height: 100vh; /* 전체 뷰포트 높이 - GlobalStyles에서 body padding-top으로 헤더 오프셋 처리 */
+  height: calc(100vh - 76px); /* 헤더 높이를 뺀 전체 뷰포트 높이 */
   margin: 0;
   background-color: #ffffff;
   border: none; /* 테두리 완전 제거 */
@@ -205,14 +205,12 @@ const MyPageContainer = styled.div`
 
   @media (max-width: 1200px) {
     width: 100%;
-    height: auto;
-    min-height: calc(100vh - 76px);
+    height: calc(100vh - 76px);
   }
 
   @media (max-width: 768px) {
     width: 100%;
     height: calc(100vh - 76px);
-    min-height: auto;
   }
 `
 
@@ -220,12 +218,10 @@ const MainContent = styled.div`
   display: flex;
   width: 100%;
   height: 100%; /* 부모 컨테이너의 높이를 그대로 사용 */
-  min-height: 800px; /* 최소 높이 설정 */
 
   @media (max-width: 768px) {
     flex-direction: column;
-    height: auto;
-    min-height: calc(100vh - 76px);
+    height: 100%;
   }
 `
 
@@ -233,13 +229,13 @@ const ModelSection = styled.div`
   width: 48%;
   display: flex;
   flex-direction: column;
-  padding: 20px;
-  gap: 16px;
+  padding: 12px 20px;
+  gap: 12px;
   position: relative;
 
   @media (max-width: 768px) {
     width: 100%;
-    padding: 16px;
+    padding: 10px 16px;
     align-items: center;
   }
 `
@@ -248,7 +244,7 @@ const SidePanel = styled.div`
   width: 52%;
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: 12px 20px 100px 20px; /* 하단에 PageInfo를 위한 공간 추가 */
   background-color: #ffffff;
   position: relative;
 
@@ -256,15 +252,15 @@ const SidePanel = styled.div`
     content: '';
     position: absolute;
     left: 0;
-    top: 20px;
-    bottom: 20px;
+    top: 12px;
+    bottom: 100px; /* PageInfo 공간 제외 */
     width: 1px;
     background-color: #d0d0d0;
   }
 
   @media (max-width: 768px) {
     width: 100%;
-    padding: 16px;
+    padding: 10px 16px 90px 16px; /* 모바일에서도 하단 공간 확보 */
 
     &::before {
       left: 20px;

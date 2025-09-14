@@ -9,6 +9,10 @@ type MenuItem = {
 
 const defaultMenus: MenuItem[] = [
   {
+    id: 'HotItems',
+    label: 'Hot Items',
+  },
+  {
     id: 'mypage',
     label: 'My Page',
   },
@@ -42,7 +46,7 @@ const containerStyle = css`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px;
-  padding: 24px 32px;
+  padding: 60px 24px 70px;
 `
 
 const cardStyle = css`
