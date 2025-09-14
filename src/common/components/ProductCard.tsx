@@ -1,20 +1,21 @@
 /** @jsxImportSource @emotion/react */
 import React from 'react'
 import { css } from '@emotion/react'
+import { useAuthStore } from '@/common/auth'
 
 export type Product = {
-  id: number
+  id: string
   name: string
   brand: string
-  price: number
+  price: string
   imageUrl: string
-  liked: boolean
+  liked: boolean | null
 }
 
 type ProductCardProps = {
   product: Product
-  onToggleLike?: (id: number) => void
-  onClick?: (id: number) => void
+  onToggleLike?: (id: string) => void
+  onClick?: (id: string) => void
 }
 
 export default function ProductCard({
@@ -23,6 +24,7 @@ export default function ProductCard({
   onClick,
 }: ProductCardProps) {
   const { id, imageUrl, name, brand, price, liked } = product
+  const { member } = useAuthStore()
 
   const handleToggleLike: React.MouseEventHandler<HTMLButtonElement> = (e) => {
     e.stopPropagation()
@@ -38,14 +40,18 @@ export default function ProductCard({
       <div css={thumbnailStyle} onClick={handleClick}>
         <img src={imageUrl} alt={name} css={imageStyle} />
         <button onClick={handleToggleLike} css={likeBtnStyle} aria-label="like">
-          <span css={likeIconStyle(liked)}>{liked ? '❤️' : '♡'}</span>
+          {member ? (
+            <span css={likeIconStyle(liked || false)}>
+              {liked ? '❤️' : '♡'}
+            </span>
+          ) : null}
         </button>
       </div>
 
       <div css={cardBodyStyle}>
         <div css={brandStyle}>{brand}</div>
         <div css={nameStyle}>{name}</div>
-        <div css={priceStyle}>{price.toLocaleString()}원</div>
+        <div css={priceStyle}>{price}원</div>
       </div>
     </li>
   )
