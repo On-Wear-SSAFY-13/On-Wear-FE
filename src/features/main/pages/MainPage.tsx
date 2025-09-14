@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import MainMenu from '@/features/main/components/MainMenu'
 import Categories from '@/features/main/components/Categories'
 import ProductList from '@/features/main/components/ProductList'
@@ -27,7 +27,7 @@ export default function MainPage() {
 
     window.addEventListener('wheel', handleWheel, { passive: true })
     return () => window.removeEventListener('wheel', handleWheel)
-  }, [activeCategory])
+  }, [activeCategory, handleBackToMain])
 
   const handleCategorySelect = (category: string) => {
     if (isTransitioning) return // 중복 클릭 방지
@@ -42,7 +42,7 @@ export default function MainPage() {
     }, 300)
   }
 
-  const handleBackToMain = () => {
+  const handleBackToMain = useCallback(() => {
     if (isTransitioning) return
 
     setIsTransitioning(true)
@@ -53,7 +53,7 @@ export default function MainPage() {
       setIsMenuVisible(true)
       setIsTransitioning(false)
     }, 300)
-  }
+  }, [isTransitioning])
 
   return (
     <main css={pageStyle}>

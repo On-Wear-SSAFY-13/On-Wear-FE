@@ -16,6 +16,9 @@ interface HybridScrollGridProps {
   activeTab: 'wishlist' | 'mycodi'
   activeCategory: '전체' | '상의' | '하의'
   className?: string
+  isLoading?: boolean
+  error?: string | null
+  onRetry?: () => void
 }
 
 const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
@@ -23,6 +26,9 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   activeTab,
   activeCategory,
   className,
+  isLoading = false,
+  error = null,
+  onRetry,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -43,10 +49,13 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
     })
   }, [items, activeCategory])
 
-  // 페이지별로 그룹화 (최대 10페이지)
+  // 페이지별로 그룹화 (클라이언트 사이드 페이지네이션)
   const pages = useMemo(() => {
     const pageGroups = []
-    const maxPages = 10
+
+    // API에서 받은 데이터가 적은 경우를 고려해서 더 유연하게 처리
+    const totalItems = filteredItems.length
+    const maxPages = Math.min(Math.ceil(totalItems / itemsPerPage) || 1, 10) // 최대 10페이지
 
     for (let i = 0; i < maxPages; i++) {
       const startIndex = i * itemsPerPage
@@ -94,63 +103,66 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   }, [])
 
   // 페이지 이동 함수
-  const goToPage = (pageNumber: number) => {
-    if (isAnimating || pageNumber === currentPage) return
+  const goToPage = useCallback(
+    (pageNumber: number) => {
+      if (isAnimating || pageNumber === currentPage) return
 
-    const previousPage = currentPage
-    setIsAnimating(true)
-    // 즉시 페이지 상태 업데이트
-    setCurrentPage(pageNumber)
-    // PageInfo 임시 표시
-    showPageInfoTemporarily()
+      const previousPage = currentPage
+      setIsAnimating(true)
+      // 즉시 페이지 상태 업데이트
+      setCurrentPage(pageNumber)
+      // PageInfo 임시 표시
+      showPageInfoTemporarily()
 
-    const container = containerRef.current
-    if (!container) return
+      const container = containerRef.current
+      if (!container) return
 
-    // 이전 페이지 숨기기
-    const allPages = container.querySelectorAll('.page-section')
-    allPages.forEach((page, index) => {
-      if (index === previousPage - 1) {
-        gsap.to(page, {
-          autoAlpha: 0,
-          duration: 0.5,
-          ease: 'power2.inOut',
-        })
-      }
-    })
+      // 이전 페이지 숨기기
+      const allPages = container.querySelectorAll('.page-section')
+      allPages.forEach((page, index) => {
+        if (index === previousPage - 1) {
+          gsap.to(page, {
+            autoAlpha: 0,
+            duration: 0.5,
+            ease: 'power2.inOut',
+          })
+        }
+      })
 
-    // 새 페이지 보이기
-    const targetPage = container.querySelector(
-      `.page-section:nth-child(${pageNumber})`,
-    )
-    if (targetPage) {
-      gsap.fromTo(
-        targetPage,
-        { autoAlpha: 0, y: 50 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power2.out',
-          delay: 0.2,
-          onComplete: () => {
-            setIsAnimating(false)
-          },
-        },
+      // 새 페이지 보이기
+      const targetPage = container.querySelector(
+        `.page-section:nth-child(${pageNumber})`,
       )
-    }
-  }
+      if (targetPage) {
+        gsap.fromTo(
+          targetPage,
+          { autoAlpha: 0, y: 50 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.8,
+            ease: 'power2.out',
+            delay: 0.2,
+            onComplete: () => {
+              setIsAnimating(false)
+            },
+          },
+        )
+      }
+    },
+    [isAnimating, currentPage, showPageInfoTemporarily],
+  )
 
   // 다음/이전 페이지로 이동
-  const nextPage = () => {
+  const nextPage = useCallback(() => {
     const next = currentPage >= totalPages ? 1 : currentPage + 1
     goToPage(next)
-  }
+  }, [currentPage, totalPages, goToPage])
 
-  const prevPage = () => {
+  const prevPage = useCallback(() => {
     const prev = currentPage <= 1 ? totalPages : currentPage - 1
     goToPage(prev)
-  }
+  }, [currentPage, totalPages, goToPage])
 
   // GSAP Observer로 스크롤 감지
   useEffect(() => {
@@ -167,7 +179,7 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
     })
 
     return () => observer.kill()
-  }, [currentPage, totalPages, isAnimating])
+  }, [currentPage, totalPages, isAnimating, prevPage, nextPage])
 
   // 초기 설정
   useEffect(() => {
@@ -201,7 +213,7 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
         })
       }
     }
-  }, [activeTab, activeCategory])
+  }, [activeTab, activeCategory, totalPages])
 
   // PageInfo 초기 상태 설정
   useEffect(() => {
@@ -221,6 +233,27 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
     }
   }, [])
 
+  // 로딩 상태 처리
+  if (isLoading) {
+    return (
+      <LoadingState>
+        <LoadingSpinner />
+        <LoadingMessage>찜목록을 불러오는 중...</LoadingMessage>
+      </LoadingState>
+    )
+  }
+
+  // 에러 상태 처리
+  if (error) {
+    return (
+      <ErrorState>
+        <ErrorMessage>{error}</ErrorMessage>
+        {onRetry && <RetryButton onClick={onRetry}>다시 시도</RetryButton>}
+      </ErrorState>
+    )
+  }
+
+  // 빈 상태 처리
   if (filteredItems.length === 0) {
     return (
       <EmptyState>
@@ -372,6 +405,78 @@ const EmptyMessage = styled.div`
 const EmptySubMessage = styled.div`
   font-size: 14px;
   color: #999;
+`
+
+const LoadingState = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px 20px;
+  text-align: center;
+`
+
+const LoadingSpinner = styled.div`
+  width: 40px;
+  height: 40px;
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+`
+
+const LoadingMessage = styled.div`
+  font-size: 16px;
+  color: #666;
+`
+
+const ErrorState = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px 20px;
+  text-align: center;
+`
+
+const ErrorMessage = styled.div`
+  font-size: 16px;
+  font-weight: 500;
+  color: #d32f2f;
+  margin-bottom: 16px;
+  line-height: 1.5;
+`
+
+const RetryButton = styled.button`
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #0056b3;
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
 `
 
 const PageSidebar = styled.div`

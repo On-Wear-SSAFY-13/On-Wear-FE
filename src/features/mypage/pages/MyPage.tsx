@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import styled from '@emotion/styled'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
 import defaultMannequinImage1 from '@/common/assets/default_mannequin.png'
@@ -14,12 +14,23 @@ import {
   HybridScrollGrid,
   UploadModal,
 } from '@/features/mypage/components'
+import { useWishlistStore } from '../stores/wishlistStore'
+import { type TabType, type CategoryType } from '../types'
 
 const MyPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'wishlist' | 'mycodi'>('wishlist')
-  const [activeCategory, setActiveCategory] = useState<
-    '전체' | '상의' | '하의'
-  >('전체')
+  // Wishlist store 연동
+  const {
+    wishlistItems: apiWishlistItems,
+    isLoading,
+    error,
+    activeCategory: storeActiveCategory,
+    fetchWishlist,
+    setCategory,
+    clearError,
+  } = useWishlistStore()
+
+  const [activeTab, setActiveTab] = useState<TabType>('wishlist')
+  const [activeCategory, setActiveCategory] = useState<CategoryType>('전체')
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [mannequinImage, setMannequinImage] = useState<string>(
     defaultMannequinImage,
@@ -36,27 +47,42 @@ const MyPage: React.FC = () => {
     defaultMannequinImage4,
   ]
 
-  // 찜 목록 더미 데이터
-  const wishlistItems = Array.from({ length: 120 }, (_, index) => ({
-    id: index + 1,
-    image: clothingImage,
-    type: index % 3 === 0 ? 'top' : index % 3 === 1 ? 'bottom' : 'clothing',
-  }))
-
-  // 내 코디 목록 더미 데이터
+  // 내 코디 목록 더미 데이터 (기존 유지)
   const myCodiItems = Array.from({ length: 120 }, (_, index) => ({
-    id: index + 1,
+    id: (index + 1).toString(),
     image: index < savedCodiImages.length ? savedCodiImages[index] : codiImage,
     type: index % 3 === 0 ? 'top' : index % 3 === 1 ? 'bottom' : 'codi',
   }))
 
-  const handleTabClick = (tab: 'wishlist' | 'mycodi') => {
+  // 컴포넌트 마운트 시 찜목록 데이터 가져오기
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
+
+  // 스토어의 activeCategory와 로컬 상태 동기화
+  useEffect(() => {
+    setActiveCategory(storeActiveCategory)
+  }, [storeActiveCategory])
+
+  const handleTabClick = (tab: TabType) => {
     setActiveTab(tab)
+
+    if (tab === 'wishlist') {
+      // 찜목록 탭 클릭 시 API 호출하여 최신 데이터 가져오기
+      fetchWishlist()
+      // 에러가 있다면 클리어
+      if (error) {
+        clearError()
+      }
+    }
+
     setActiveCategory('전체') // 탭 변경 시 카테고리 초기화
+    setCategory('전체') // 스토어 상태도 초기화
   }
 
-  const handleCategoryClick = (category: '전체' | '상의' | '하의') => {
+  const handleCategoryClick = (category: CategoryType) => {
     setActiveCategory(category)
+    setCategory(category) // 스토어 상태도 업데이트
   }
 
   const handleUploadClick = () => {
@@ -173,9 +199,12 @@ const MyPage: React.FC = () => {
           />
 
           <HybridScrollGrid
-            items={activeTab === 'wishlist' ? wishlistItems : myCodiItems}
+            items={activeTab === 'wishlist' ? apiWishlistItems : myCodiItems}
             activeTab={activeTab}
             activeCategory={activeCategory}
+            isLoading={activeTab === 'wishlist' ? isLoading : false}
+            error={activeTab === 'wishlist' ? error : null}
+            onRetry={activeTab === 'wishlist' ? fetchWishlist : undefined}
           />
         </SidePanel>
       </MainContent>
