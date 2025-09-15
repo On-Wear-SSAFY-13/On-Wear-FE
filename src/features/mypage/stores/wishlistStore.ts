@@ -1,11 +1,14 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { getWishlist, getErrorMessage } from '../apis'
+import {
+  getWishlist,
+  getErrorMessage,
+} from '@/features/mypage/apis/wishlistApi'
 import {
   type WishlistItem,
   type ClothingItem,
   type CategoryType,
-} from '../types'
+} from '@/features/mypage/types'
 
 // API 에러 타입 정의
 interface ApiError {

@@ -3,12 +3,12 @@ import { persist } from 'zustand/middleware'
 import {
   getCoordination,
   getCoordinationErrorMessage,
-} from '../apis/coordinationApi'
+} from '@/features/mypage/apis/coordinationApi'
 import {
   type CoordinationItem,
   type CodiClothingItem,
   type CategoryType,
-} from '../types'
+} from '@/features/mypage/types'
 
 // API 에러 타입 정의
 interface ApiError {

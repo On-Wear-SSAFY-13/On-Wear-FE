@@ -20,7 +20,7 @@ import {
   validateCoordinationData,
 } from '@/features/mypage/apis/saveCoordinationApi'
 
-const MyPage: React.FC = () => {
+const MyPage = () => {
   // Wishlist store 연동
   const {
     wishlistItems: apiWishlistItems,
