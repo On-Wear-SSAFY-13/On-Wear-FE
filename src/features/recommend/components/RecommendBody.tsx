@@ -14,7 +14,7 @@ type Product = {
   brand: string
   price: number
   imageUrl: string
-  liked: boolean | null
+  liked: boolean
 }
 
 export default function RecommendBody() {
