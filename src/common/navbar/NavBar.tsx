@@ -226,7 +226,7 @@ export default function Navbar() {
         <Actions>
           <StyledNavLink to="/search">🔍︎</StyledNavLink>
 
-          <StyledNavLink to="/ranking">Ranking</StyledNavLink>
+          <StyledNavLink to="/hotitems">Hot Items</StyledNavLink>
 
           <StyledNavLink to="/recommend">Recommend</StyledNavLink>
 
