@@ -5,11 +5,9 @@ import apiInstance from '@/common/core/apiInstance'
  * 백엔드의 OAuth2 인증 엔드포인트로 리다이렉트합니다.
  */
 export const startGoogleLogin = () => {
-  // 환경 변수에서 API URL 가져오기 (로컬/배포 자동 분기)
-  const backendUrl = import.meta.env.VITE_API_URL || 'http://localhost:8080/api'
+  const backendUrl =
+    import.meta.env.VITE_API_URL || 'https://j13e202.p.ssafy.io/api'
   const fullUrl = `${backendUrl}/oauth2/authorization/google`
-
-  console.log('구글 로그인 시작:', fullUrl) // 디버깅용
 
   // 부드러운 리다이렉트를 위해 replace 사용
   window.location.replace(fullUrl)
