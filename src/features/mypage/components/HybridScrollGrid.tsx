@@ -18,6 +18,9 @@ interface HybridScrollGridProps {
   isLoading?: boolean
   error?: string | null
   onRetry?: () => void
+  isSelectionMode?: boolean
+  selectedItems?: { upperId?: string; lowerId?: string }
+  onItemSelect?: (itemId: string, itemType: string) => void
 }
 
 const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
@@ -28,6 +31,9 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   isLoading = false,
   error = null,
   onRetry,
+  isSelectionMode = false,
+  selectedItems = {},
+  onItemSelect,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -283,6 +289,22 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
 
               return (
                 <ClothingItemCard key={`${item.id}-${pageIndex}-${itemIndex}`}>
+                  {/* 체크박스 (찜목록에서 선택 모드일 때만 표시) */}
+                  {activeTab === 'wishlist' && isSelectionMode && (
+                    <CheckboxContainer>
+                      <Checkbox
+                        type="checkbox"
+                        checked={
+                          (item.type === 'top' &&
+                            selectedItems.upperId === item.id) ||
+                          (item.type === 'bottom' &&
+                            selectedItems.lowerId === item.id)
+                        }
+                        onChange={() => onItemSelect?.(item.id, item.type)}
+                      />
+                    </CheckboxContainer>
+                  )}
+
                   {codiItem?.isFullCoordination ? (
                     // 전체 코디 (상의 + 하의): 이미지를 절반씩 나눠서 표시
                     <SplitCoordinationImage>
@@ -398,10 +420,11 @@ const ProductGrid = styled.div`
 `
 
 const ClothingItemCard = styled.div`
+  position: relative; /* 체크박스 위치를 위해 필요 */
   width: 100%;
   aspect-ratio: 85/125; /* 조금 더 큰 비율로 변경 */
   border-radius: 14px; /* 더 둥근 모서리 */
-  overflow: hidden;
+  overflow: visible; /* 체크박스가 잘리지 않도록 visible로 변경 */
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   background: #f8f8f8; /* 더 연한 배경색 */
@@ -422,6 +445,7 @@ const ClothingImage = styled.div`
   background-position: center;
   background-size: cover;
   border-radius: 13px;
+  overflow: hidden; /* 이미지만 overflow hidden으로 유지 */
 `
 
 // 전체 코디용 분할 이미지 컨테이너
@@ -662,6 +686,67 @@ const ItemsText = styled.div`
 
   @media (max-width: 768px) {
     font-size: 10px;
+  }
+`
+
+// 체크박스 관련 스타일
+const CheckboxContainer = styled.div`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 30; /* 더 높은 z-index로 확실히 위에 표시 */
+  background: rgba(255, 255, 255, 0.95); /* 더 불투명한 배경 */
+  border: 2px solid rgba(0, 123, 255, 0.3); /* 파란색 테두리 추가 */
+  border-radius: 50%;
+  width: 28px; /* 크기 증가 */
+  height: 28px; /* 크기 증가 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2); /* 더 뚜렷한 그림자 */
+  transition: all 0.2s ease; /* 부드러운 전환 효과 */
+  pointer-events: auto; /* 클릭 이벤트 확실히 받도록 */
+
+  &:hover {
+    background: rgba(255, 255, 255, 1);
+    border-color: rgba(0, 123, 255, 0.6);
+    transform: scale(1.1);
+  }
+`
+
+const Checkbox = styled.input`
+  width: 18px; /* 크기 증가 */
+  height: 18px; /* 크기 증가 */
+  cursor: pointer;
+  accent-color: #007bff;
+  border: 2px solid #007bff; /* 테두리 추가 */
+  border-radius: 3px; /* 약간 둥근 모서리 */
+  appearance: none; /* 기본 스타일 제거 */
+  position: relative;
+  background: white;
+  transition: all 0.2s ease;
+
+  /* 체크된 상태 스타일 */
+  &:checked {
+    background: #007bff;
+    border-color: #007bff;
+  }
+
+  /* 체크 표시 추가 */
+  &:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  &:hover {
+    border-color: #0056b3;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
   }
 `
 

@@ -15,6 +15,10 @@ import {
 import { useWishlistStore } from '@/features/mypage/stores/wishlistStore'
 import { useCoordinationStore } from '@/features/mypage/stores/coordinationStore'
 import { type TabType, type CategoryType } from '@/features/mypage/types'
+import {
+  saveCoordination,
+  validateCoordinationData,
+} from '@/features/mypage/apis/saveCoordinationApi'
 
 const MyPage: React.FC = () => {
   // Wishlist store 연동
@@ -46,6 +50,14 @@ const MyPage: React.FC = () => {
   const [isDragOver, setIsDragOver] = useState(false)
   const [currentAvatarIndex, setCurrentAvatarIndex] = useState(0)
 
+  // 코디 선택 관련 상태
+  const [isSelectionMode, setIsSelectionMode] = useState(false)
+  const [selectedItems, setSelectedItems] = useState<{
+    upperId?: string
+    lowerId?: string
+  }>({})
+  const [isSaving, setIsSaving] = useState(false)
+
   // 아바타 이미지 배열
   const avatarImages = [
     defaultMannequinImage,
@@ -67,6 +79,12 @@ const MyPage: React.FC = () => {
 
   const handleTabClick = (tab: TabType) => {
     setActiveTab(tab)
+
+    // 탭 변경 시 선택 모드 종료
+    if (isSelectionMode) {
+      setIsSelectionMode(false)
+      setSelectedItems({})
+    }
 
     if (tab === 'wishlist') {
       // 찜목록 탭 클릭 시 API 호출하여 최신 데이터 가져오기
@@ -114,7 +132,6 @@ const MyPage: React.FC = () => {
       reader.onload = (e) => {
         const imageUrl = e.target?.result as string
         setMannequinImage(imageUrl)
-        console.log('업로드된 파일:', file)
       }
       reader.readAsDataURL(file)
       setShowUploadModal(false)
@@ -143,12 +160,77 @@ const MyPage: React.FC = () => {
     }
   }
 
-  const handleSaveClick = () => {
-    // 내코디 목록 탭으로 자동 전환
-    setActiveTab('mycodi')
-
-    alert('코디가 저장되었습니다!')
+  // 코디 선택 모드 진입
+  const handleSelectClick = () => {
+    // 찜목록 탭이 아니면 찜목록으로 전환
+    if (activeTab !== 'wishlist') {
+      setActiveTab('wishlist')
+    }
+    setIsSelectionMode(true)
+    setSelectedItems({}) // 선택 초기화
   }
+
+  // 아이템 선택 처리 (상의/하의 각각 1개씩만 선택 가능)
+  const handleItemSelect = (itemId: string, itemType: string) => {
+    setSelectedItems((prev) => {
+      if (itemType === 'top') {
+        // 상의 선택: 이미 선택된 상의라면 해제, 아니면 선택
+        return {
+          ...prev,
+          upperId: prev.upperId === itemId ? undefined : itemId,
+        }
+      } else if (itemType === 'bottom') {
+        // 하의 선택: 이미 선택된 하의라면 해제, 아니면 선택
+        return {
+          ...prev,
+          lowerId: prev.lowerId === itemId ? undefined : itemId,
+        }
+      }
+      return prev
+    })
+  }
+
+  // 코디 저장 처리
+  const handleSaveClick = async () => {
+    if (isSaving) return
+
+    // 유효성 검사
+    const validation = validateCoordinationData(selectedItems)
+    if (!validation.isValid) {
+      alert(validation.message)
+      return
+    }
+
+    try {
+      setIsSaving(true)
+
+      // API 호출
+      const result = await saveCoordination(selectedItems)
+
+      if (result.success) {
+        alert(result.message || '코디가 저장되었습니다!')
+
+        // 저장 후 처리
+        setIsSelectionMode(false) // 선택 모드 종료
+        setSelectedItems({}) // 선택 초기화
+        setActiveTab('mycodi') // 내코디 탭으로 전환
+
+        // 내코디 목록 새로고침
+        fetchCoordination()
+      }
+    } catch (error) {
+      console.error('코디 저장 실패:', error)
+      const errorMessage =
+        error instanceof Error ? error.message : '코디 저장에 실패했습니다'
+      alert(errorMessage)
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  // 저장 가능 여부 확인
+  const canSave =
+    Boolean(selectedItems.upperId || selectedItems.lowerId) && !isSaving
 
   // 모델 뷰어 핸들러들
   const handleLeftArrow = () => {
@@ -189,6 +271,9 @@ const MyPage: React.FC = () => {
           <ActionButtons
             onUploadClick={handleUploadClick}
             onSaveClick={handleSaveClick}
+            onSelectClick={handleSelectClick}
+            isSelectionMode={isSelectionMode}
+            canSave={canSave}
           />
         </ModelSection>
 
@@ -220,6 +305,9 @@ const MyPage: React.FC = () => {
               onRetry={
                 activeTab === 'wishlist' ? fetchWishlist : fetchCoordination
               }
+              isSelectionMode={isSelectionMode}
+              selectedItems={selectedItems}
+              onItemSelect={handleItemSelect}
             />
           </GridContainer>
         </SidePanel>

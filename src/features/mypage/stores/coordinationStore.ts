@@ -47,34 +47,34 @@ const transformCoordinationData = (
 
     if (hasUpper && hasLower) {
       // 전체 코디 - 상/하의 모두 있는 경우
-      const fullCodiItem = {
+      const fullCodiItem: CodiClothingItem = {
         id: `${item.coordinationId}-full`,
-        image: item.upperImageUrl,
+        image: item.upperImageUrl || '',
         type: 'full',
-        upperImage: item.upperImageUrl,
-        lowerImage: item.lowerImageUrl,
+        upperImage: item.upperImageUrl || '',
+        lowerImage: item.lowerImageUrl || '',
         coordinationId: item.coordinationId,
         isFullCoordination: true,
       }
       result.push(fullCodiItem)
     } else if (hasUpper) {
       // 상의만 있는 경우
-      const upperItem = {
+      const upperItem: CodiClothingItem = {
         id: `${item.coordinationId}-upper`,
-        image: item.upperImageUrl,
+        image: item.upperImageUrl || '',
         type: 'top',
-        upperImage: item.upperImageUrl,
+        upperImage: item.upperImageUrl || '',
         coordinationId: item.coordinationId,
         isFullCoordination: false,
       }
       result.push(upperItem)
     } else if (hasLower) {
       // 하의만 있는 경우
-      const lowerItem = {
+      const lowerItem: CodiClothingItem = {
         id: `${item.coordinationId}-lower`,
-        image: item.lowerImageUrl,
+        image: item.lowerImageUrl || '',
         type: 'bottom',
-        lowerImage: item.lowerImageUrl,
+        lowerImage: item.lowerImageUrl || '',
         coordinationId: item.coordinationId,
         isFullCoordination: false,
       }
