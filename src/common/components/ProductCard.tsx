@@ -7,7 +7,7 @@ export type Product = {
   id: string
   name: string
   brand: string
-  price: string
+  price: number
   imageUrl: string
   liked: boolean | null
 }
@@ -39,13 +39,17 @@ export default function ProductCard({
     <li css={cardStyle}>
       <div css={thumbnailStyle} onClick={handleClick}>
         <img src={imageUrl} alt={name} css={imageStyle} />
-        <button onClick={handleToggleLike} css={likeBtnStyle} aria-label="like">
-          {member ? (
-            <span css={likeIconStyle(liked || false)}>
+        {member ? (
+          <button
+            onClick={handleToggleLike}
+            css={likeBtnStyle}
+            aria-label="like"
+          >
+            <span css={likeIconStyle(liked || false)} aria-label="like">
               {liked ? '❤️' : '♡'}
             </span>
-          ) : null}
-        </button>
+          </button>
+        ) : null}
       </div>
 
       <div css={cardBodyStyle}>

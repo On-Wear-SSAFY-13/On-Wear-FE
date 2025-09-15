@@ -10,7 +10,7 @@ type PopularProduct = {
   productImageUrl: string
   productBrand: string
   productName: string
-  productPrice: string
+  productPrice: number
   liked: boolean | null
 }
 
@@ -51,10 +51,11 @@ export default function IsHotItemsBody() {
 
     try {
       const response = await getPopularProducts(category, page, pageSize)
-      console.log(response)
-      const productsInfo = response.data.content
+      const productsInfo = response.data.data.popularClothes.content
       setProducts(productsInfo)
-      setTotalPages(response.data.totalPages)
+
+      const totalPages = response.data.data.popularClothes.totalPages
+      setTotalPages(totalPages)
     } catch (err) {
       setError('인기 상품을 불러오지 못했어요.')
       console.error('Error fetching popular products:', err)
