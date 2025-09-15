@@ -5,14 +5,13 @@ import { Observer } from 'gsap/Observer'
 
 gsap.registerPlugin(Observer)
 
-interface ClothingItem {
-  id: number
-  image: string
-  type: string
-}
+import {
+  type ClothingItem,
+  type CodiClothingItem,
+} from '@/features/mypage/types'
 
 interface HybridScrollGridProps {
-  items: ClothingItem[]
+  items: ClothingItem[] | CodiClothingItem[]
   activeTab: 'wishlist' | 'mycodi'
   activeCategory: '전체' | '상의' | '하의'
   className?: string
@@ -35,19 +34,20 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   const [currentPage, setCurrentPage] = useState(1)
   const [isAnimating, setIsAnimating] = useState(false)
   const pageInfoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const itemsPerPage = 12
+  const itemsPerPage = 8
 
   // 카테고리별 필터링
   const filteredItems = useMemo(() => {
     if (activeCategory === '전체') {
       return items
     }
+
     return items.filter((item) => {
       if (activeCategory === '상의') return item.type === 'top'
       if (activeCategory === '하의') return item.type === 'bottom'
-      return true
+      return false
     })
-  }, [items, activeCategory])
+  }, [items, activeCategory, activeTab])
 
   // 페이지별로 그룹화 (클라이언트 사이드 페이지네이션)
   const pages = useMemo(() => {
@@ -275,18 +275,48 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
           className="page-section"
         >
           <ProductGrid>
-            {pageItems.map((item, itemIndex) => (
-              <ClothingItemCard key={`${item.id}-${pageIndex}-${itemIndex}`}>
-                <ClothingImage
-                  style={{
-                    backgroundImage: `url(${item.image})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat',
-                  }}
-                />
-              </ClothingItemCard>
-            ))}
+            {pageItems.map((item, itemIndex) => {
+              // 코디 아이템인지 확인 (TypeScript 타입 가드)
+              const isCodiItem =
+                'coordinationId' in item && item.coordinationId !== undefined
+              const codiItem = isCodiItem ? (item as CodiClothingItem) : null
+
+              return (
+                <ClothingItemCard key={`${item.id}-${pageIndex}-${itemIndex}`}>
+                  {codiItem?.isFullCoordination ? (
+                    // 전체 코디 (상의 + 하의): 이미지를 절반씩 나눠서 표시
+                    <SplitCoordinationImage>
+                      <UpperHalf
+                        style={{
+                          backgroundImage: `url(${codiItem.upperImage})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center bottom', // 상의 이미지의 하단 부분 표시
+                          backgroundRepeat: 'no-repeat',
+                        }}
+                      />
+                      <LowerHalf
+                        style={{
+                          backgroundImage: `url(${codiItem.lowerImage})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center top', // 하의 이미지의 상단 부분 표시
+                          backgroundRepeat: 'no-repeat',
+                        }}
+                      />
+                    </SplitCoordinationImage>
+                  ) : (
+                    // 단일 상품 또는 찜목록: 기존과 동일한 방식
+                    <ClothingImage
+                      style={{
+                        backgroundImage: `url(${item.image})`,
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        backgroundRepeat: 'no-repeat',
+                      }}
+                    />
+                  )}
+                </ClothingItemCard>
+              )
+            })}
           </ProductGrid>
         </PageSection>
       ))}
@@ -320,9 +350,9 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
 const HybridContainer = styled.div`
   position: relative;
   width: 100%;
-  height: 100%;
+  height: 100%; /* 부모 GridContainer의 전체 높이 사용 */
   overflow: visible; /* PageInfo가 보이도록 변경 */
-  background: #ffffff;
+  background: transparent; /* 부모 GridContainer의 배경색 사용 */
 `
 
 const PageSection = styled.div`
@@ -341,36 +371,45 @@ const PageSection = styled.div`
 const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  padding: 10px 5px 10px 0;
-  max-width: 600px;
+  grid-template-rows: repeat(2, 1fr); /* 2행으로 고정 (8개 상품) */
+  gap: 15px; /* 간격 증가 */
+  padding: 100px 10px 50px 0; /* 상하 패딩을 50px로 동일하게 */
+  max-width: 650px; /* 최대 너비 증가 */
   width: 100%;
+  height: auto;
+  align-items: center;
+  justify-items: center;
 
   @media (max-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
-    padding: 30px 20px 30px 10px;
+    grid-template-rows: repeat(3, 1fr); /* 3x3 그리드로 조정 */
+    gap: 18px;
+    padding: 45px 20px 45px 10px; /* 상하 패딩을 45px로 동일하게 */
+    max-width: 550px;
   }
 
   @media (max-width: 480px) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 20px 15px 20px 5px;
+    grid-template-rows: repeat(4, 1fr); /* 2x4 그리드로 조정 */
+    gap: 16px;
+    padding: 35px 15px 35px 5px; /* 상하 패딩을 35px로 동일하게 */
+    max-width: 400px;
   }
 `
 
 const ClothingItemCard = styled.div`
   width: 100%;
-  aspect-ratio: 82/120;
-  border-radius: 13px;
+  aspect-ratio: 85/125; /* 조금 더 큰 비율로 변경 */
+  border-radius: 14px; /* 더 둥근 모서리 */
   overflow: hidden;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  background: #f5f5f5;
+  background: #f8f8f8; /* 더 연한 배경색 */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); /* 기본 그림자 추가 */
 
   &:hover {
-    transform: scale(1.05) translateY(-4px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+    transform: scale(1.03) translateY(-2px); /* 덜 강한 호버 효과 */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12); /* 부드러운 그림자 */
   }
 `
 
@@ -383,6 +422,45 @@ const ClothingImage = styled.div`
   background-position: center;
   background-size: cover;
   border-radius: 13px;
+`
+
+// 전체 코디용 분할 이미지 컨테이너
+const SplitCoordinationImage = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  overflow: hidden;
+`
+
+// 상의 이미지 (상단 절반)
+const UpperHalf = styled.div`
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+`
+
+// 하의 이미지 (하단 절반)
+const LowerHalf = styled.div`
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
 `
 
 const EmptyState = styled.div`

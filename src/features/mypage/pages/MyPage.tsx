@@ -4,8 +4,6 @@ import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
 import defaultMannequinImage1 from '@/common/assets/default_mannequin.png'
 import defaultMannequinImage3 from '@/common/assets/default_mannequin3.png'
 import defaultMannequinImage4 from '@/common/assets/default_mannequin4.png'
-import clothingImage from '@/common/assets/의류_예시이미지_1.webp'
-import codiImage from '@/common/assets/코디_예시이미지_1.webp'
 import {
   ModelViewer,
   ActionButtons,
@@ -14,20 +12,30 @@ import {
   HybridScrollGrid,
   UploadModal,
 } from '@/features/mypage/components'
-import { useWishlistStore } from '../stores/wishlistStore'
-import { type TabType, type CategoryType } from '../types'
+import { useWishlistStore } from '@/features/mypage/stores/wishlistStore'
+import { useCoordinationStore } from '@/features/mypage/stores/coordinationStore'
+import { type TabType, type CategoryType } from '@/features/mypage/types'
 
 const MyPage: React.FC = () => {
   // Wishlist store 연동
   const {
     wishlistItems: apiWishlistItems,
-    isLoading,
-    error,
+    isLoading: wishlistLoading,
+    error: wishlistError,
     activeCategory: storeActiveCategory,
     fetchWishlist,
     setCategory,
-    clearError,
+    clearError: clearWishlistError,
   } = useWishlistStore()
+
+  // Coordination store 연동
+  const {
+    coordinationItems: apiCoordinationItems,
+    isLoading: coordinationLoading,
+    error: coordinationError,
+    fetchCoordination,
+    clearError: clearCoordinationError,
+  } = useCoordinationStore()
 
   const [activeTab, setActiveTab] = useState<TabType>('wishlist')
   const [activeCategory, setActiveCategory] = useState<CategoryType>('전체')
@@ -37,7 +45,6 @@ const MyPage: React.FC = () => {
   )
   const [isDragOver, setIsDragOver] = useState(false)
   const [currentAvatarIndex, setCurrentAvatarIndex] = useState(0)
-  const [savedCodiImages, setSavedCodiImages] = useState<string[]>([])
 
   // 아바타 이미지 배열
   const avatarImages = [
@@ -47,17 +54,11 @@ const MyPage: React.FC = () => {
     defaultMannequinImage4,
   ]
 
-  // 내 코디 목록 더미 데이터 (기존 유지)
-  const myCodiItems = Array.from({ length: 120 }, (_, index) => ({
-    id: (index + 1).toString(),
-    image: index < savedCodiImages.length ? savedCodiImages[index] : codiImage,
-    type: index % 3 === 0 ? 'top' : index % 3 === 1 ? 'bottom' : 'codi',
-  }))
-
-  // 컴포넌트 마운트 시 찜목록 데이터 가져오기
+  // 컴포넌트 마운트 시 데이터 가져오기
   useEffect(() => {
     fetchWishlist()
-  }, [fetchWishlist])
+    fetchCoordination()
+  }, [fetchWishlist, fetchCoordination])
 
   // 스토어의 activeCategory와 로컬 상태 동기화
   useEffect(() => {
@@ -71,8 +72,15 @@ const MyPage: React.FC = () => {
       // 찜목록 탭 클릭 시 API 호출하여 최신 데이터 가져오기
       fetchWishlist()
       // 에러가 있다면 클리어
-      if (error) {
-        clearError()
+      if (wishlistError) {
+        clearWishlistError()
+      }
+    } else if (tab === 'mycodi') {
+      // 내코디 탭 클릭 시 API 호출하여 최신 데이터 가져오기
+      fetchCoordination()
+      // 에러가 있다면 클리어
+      if (coordinationError) {
+        clearCoordinationError()
       }
     }
 
@@ -136,13 +144,7 @@ const MyPage: React.FC = () => {
   }
 
   const handleSaveClick = () => {
-    // 현재 마네킹 이미지를 저장된 코디 목록에 추가
-    setSavedCodiImages((prev) => {
-      const newImages = [mannequinImage, ...prev]
-      return newImages.slice(0, 10) // 최대 10개까지만 저장
-    })
-
-    // 내코디 목록 탭으로 자동 전환하여 사용자가 저장된 결과를 확인할 수 있도록 함
+    // 내코디 목록 탭으로 자동 전환
     setActiveTab('mycodi')
 
     alert('코디가 저장되었습니다!')
@@ -191,21 +193,35 @@ const MyPage: React.FC = () => {
         </ModelSection>
 
         <SidePanel>
-          <TabButtons activeTab={activeTab} onTabClick={handleTabClick} />
+          <TabsContainer>
+            <TabButtons activeTab={activeTab} onTabClick={handleTabClick} />
 
-          <CategoryTabs
-            activeCategory={activeCategory}
-            onCategoryClick={handleCategoryClick}
-          />
+            <CategoryTabs
+              activeCategory={activeCategory}
+              onCategoryClick={handleCategoryClick}
+            />
+          </TabsContainer>
 
-          <HybridScrollGrid
-            items={activeTab === 'wishlist' ? apiWishlistItems : myCodiItems}
-            activeTab={activeTab}
-            activeCategory={activeCategory}
-            isLoading={activeTab === 'wishlist' ? isLoading : false}
-            error={activeTab === 'wishlist' ? error : null}
-            onRetry={activeTab === 'wishlist' ? fetchWishlist : undefined}
-          />
+          <GridContainer>
+            <HybridScrollGrid
+              items={
+                activeTab === 'wishlist'
+                  ? apiWishlistItems
+                  : apiCoordinationItems
+              }
+              activeTab={activeTab}
+              activeCategory={activeCategory}
+              isLoading={
+                activeTab === 'wishlist' ? wishlistLoading : coordinationLoading
+              }
+              error={
+                activeTab === 'wishlist' ? wishlistError : coordinationError
+              }
+              onRetry={
+                activeTab === 'wishlist' ? fetchWishlist : fetchCoordination
+              }
+            />
+          </GridContainer>
         </SidePanel>
       </MainContent>
 
@@ -299,6 +315,30 @@ const SidePanel = styled.div`
       height: 1px;
       width: auto;
     }
+  }
+`
+
+const TabsContainer = styled.div`
+  flex-shrink: 0; /* 탭 영역이 줄어들지 않도록 고정 */
+  z-index: 10; /* 상품 영역보다 위에 표시 */
+  background-color: #ffffff;
+  padding-bottom: 6px; /* 그리드와의 간격 */
+`
+
+const GridContainer = styled.div`
+  flex: 1; /* 남은 공간을 모두 차지 */
+  position: relative;
+  overflow: visible; /* PageInfo 표시를 위해 visible로 변경 */
+  min-height: 0; /* flexbox에서 필요한 설정 */
+  padding: 0; /* 패딩 제거 */
+  padding-bottom: 100px; /* PageInfo를 위한 하단 공간 확보 */
+  background-color: transparent; /* 배경색 제거 */
+  margin-top: 12px; /* 더 넉넉한 상단 간격 */
+
+  @media (max-width: 768px) {
+    padding: 0;
+    padding-bottom: 90px; /* 모바일에서 약간 줄임 */
+    margin-top: 10px; /* 모바일에서도 간격 증가 */
   }
 `
 

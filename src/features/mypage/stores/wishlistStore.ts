@@ -43,19 +43,28 @@ const transformWishlistData = (items: WishlistItem[]): ClothingItem[] => {
 
 // 카테고리를 타입으로 매핑
 const mapCategoryToType = (category: string): string => {
+  // 새로운 형식: lower/upper 접두사 방식
+  if (category.toLowerCase().startsWith('lower')) {
+    return 'bottom' // 하의
+  }
+  if (category.toLowerCase().startsWith('upper')) {
+    return 'top' // 상의
+  }
+
+  // 기존 형식 호환성 유지
   switch (category) {
     case '상의':
       return 'top'
     case '하의':
       return 'bottom'
     default:
-      return 'clothing' // 기타 카테고리
+      return 'other' // 기타 카테고리 (전체에만 표시)
   }
 }
 
 export const useWishlistStore = create<WishlistState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       // 초기 상태
       wishlistItems: [],
       rawWishlistData: [],
