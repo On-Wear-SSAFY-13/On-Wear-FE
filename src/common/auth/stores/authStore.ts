@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { logoutApi } from '@/common/auth/apis/auth'
+import { logoutApi } from '@/common/auth/apis/authApi'
 import { extractUserInfoFromToken } from '@/common/auth/utils/jwtDecoder'
 
 export interface Member {

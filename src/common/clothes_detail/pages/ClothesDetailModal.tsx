@@ -7,7 +7,7 @@ import ClothesInfo from '@/common/clothes_detail/components/ClothesInfo'
 import {
   getProductDetail,
   toggleProductLike,
-} from '@/common/clothes_detail/apis/clothesDetail'
+} from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type ClothesDetailModalProps = {

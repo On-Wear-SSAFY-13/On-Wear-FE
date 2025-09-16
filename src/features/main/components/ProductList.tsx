@@ -5,7 +5,7 @@ import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal
 import { useState, useCallback, useEffect } from 'react'
 import { getPopularProducts } from '@/features/main/apis/mainApi'
 import { addToWishlist } from '@/features/main/apis/mainApi'
-import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetail'
+import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type PopularProduct = {

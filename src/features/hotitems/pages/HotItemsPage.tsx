@@ -6,8 +6,8 @@ import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal
 import {
   getPopularProducts,
   type PopularProduct,
-} from '@/features/hotitems/apis/hotitems'
-import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetail'
+} from '@/features/hotitems/apis/hotitemsApi'
+import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type CategoryType = 'upper' | 'lower'
