@@ -20,7 +20,7 @@ type PopularProduct = {
   productPrice: number
   productImageUrl: string
   productUrl: string
-  styleList: Array<string>
+  styleList: Array<string> | null
   liked: boolean
 }
 
@@ -48,41 +48,77 @@ export default function ProductList({ category }: { category: string }) {
   const [error, setError] = useState<string | null>(null)
   const { member } = useAuthStore()
 
-  // 인기 상품 불러오기
-  const fetchProducts = useCallback(async () => {
-    try {
-      const response = await getPopularProducts(category, 0, 10)
-      const productsInfo = response.data?.data?.popularClothes?.content || []
-      const likedIds = new Set(wishlist.map((item) => item.productId))
-      const productsWithLikes = productsInfo.map((product: PopularProduct) => ({
-        ...product,
-        liked: likedIds.has(product.productId),
-      }))
-      setProducts(productsWithLikes)
-    } catch (err) {
-      console.error('Error fetching popular products:', err)
-    }
-  }, [category, setProducts])
-
-  // 찜 목록 조회
-  const fetchWishlist = useCallback(async () => {
-    try {
-      const response = await getWishlist()
-      const wishlistProducts = response.data.data
-      setWishlist(wishlistProducts)
-    } catch (err) {
-      setError('찜 목록을 불러오지 못했어요.')
-      console.error('Error fetching wishlist products:', err)
-    }
-  }, [])
-
   useEffect(() => {
-    fetchProducts()
-  }, [fetchProducts])
+    const loadData = async () => {
+      try {
+        // 찜 목록을 먼저 불러오기
+        const wishlistResponse = await getWishlist()
+        const wishlistProducts = wishlistResponse.data.data
+        setWishlist(wishlistProducts)
 
-  useEffect(() => {
-    fetchWishlist()
-  }, [fetchWishlist])
+        // 찜 목록을 불러온 후에 상품 목록을 불러오기
+        const popularProductsResponse = await getPopularProducts(
+          category,
+          0,
+          10,
+        )
+        const productsInfo =
+          popularProductsResponse.data?.data?.popularClothes?.content || []
+
+        // 찜 목록을 기반으로 liked 상태를 업데이트
+        const likedIds = new Set(
+          wishlistProducts.map((item: PopularProduct) => item.productId),
+        )
+        const productsWithLikes = productsInfo.map(
+          (product: PopularProduct) => ({
+            ...product,
+            liked: likedIds.has(product.productId),
+          }),
+        )
+        setProducts(productsWithLikes)
+      } catch (err) {
+        console.error('데이터 로딩 중 오류:', err)
+        setError('데이터를 불러오는 데 실패했습니다.')
+      }
+    }
+
+    loadData()
+  }, [category]) // `wishlist` 상태를 제거하고 `category`만 의존성 배열에 둡니다.
+  // // 찜 목록 조회
+  // const fetchWishlist = useCallback(async () => {
+  //   try {
+  //     const response = await getWishlist()
+  //     const wishlistProducts = response.data.data
+  //     setWishlist(wishlistProducts)
+  //   } catch (err) {
+  //     setError('찜 목록을 불러오지 못했어요.')
+  //     console.error('Error fetching wishlist products:', err)
+  //   }
+  // }, [])
+
+  // // 인기 상품 불러오기
+  // const fetchProducts = useCallback(async () => {
+  //   try {
+  //     const response = await getPopularProducts(category, 0, 10)
+  //     const productsInfo = response.data?.data?.popularClothes?.content || []
+  //     const likedIds = new Set(wishlist.map((item) => item.productId))
+  //     const productsWithLikes = productsInfo.map((product: PopularProduct) => ({
+  //       ...product,
+  //       liked: likedIds.has(product.productId),
+  //     }))
+  //     setProducts(productsWithLikes)
+  //   } catch (err) {
+  //     console.error('Error fetching popular products:', err)
+  //   }
+  // }, [category, wishlist])
+
+  // useEffect(() => {
+  //   fetchProducts()
+  // }, [fetchProducts])
+
+  // useEffect(() => {
+  //   fetchWishlist()
+  // }, [fetchWishlist])
 
   const handleProductClick = async (productId: string) => {
     try {
@@ -167,7 +203,7 @@ export default function ProductList({ category }: { category: string }) {
             key={p.productId}
             product={p}
             onClick={handleProductClick}
-            onToggleLike={onToggleLike(p.productId)}
+            onToggleLike={onToggleLike}
           />
         ))}
       </ul>

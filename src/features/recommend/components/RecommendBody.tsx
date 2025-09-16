@@ -48,6 +48,18 @@ export default function RecommendBody() {
   const pageSize = 10
   const member_id = member ? member.memberId : 0
 
+  // 찜 목록 조회
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const response = await getWishlist()
+      const wishlistProducts = response.data.data
+      setWishlist(wishlistProducts)
+    } catch (err) {
+      setError('찜 목록을 불러오지 못했어요.')
+      console.error('Error fetching wishlist products:', err)
+    }
+  }, [])
+
   // 인기 상품 불러오기
   const fetchProducts = useCallback(async () => {
     setLoading(true)
@@ -72,18 +84,6 @@ export default function RecommendBody() {
       setLoading(false)
     }
   }, [page])
-
-  // 찜 목록 조회
-  const fetchWishlist = useCallback(async () => {
-    try {
-      const response = await getWishlist()
-      const wishlistProducts = response.data.data
-      setWishlist(wishlistProducts)
-    } catch (err) {
-      setError('찜 목록을 불러오지 못했어요.')
-      console.error('Error fetching wishlist products:', err)
-    }
-  }, [])
 
   useEffect(() => {
     fetchProducts()

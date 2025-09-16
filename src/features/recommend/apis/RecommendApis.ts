@@ -29,11 +29,18 @@ export const getPopularProducts = (
 export const getRecommendedProducts = (
   page: number,
   size: number = 10,
-  member_id: number,
+  member_id?: number,
 ) => {
-  return fastApi.get(
-    `/recommend?page=${page}&size=${size}&member_id=${member_id}`,
-  )
+  const params = new URLSearchParams({
+    page: page.toString(),
+    size: size.toString(),
+  })
+
+  if (member_id !== undefined) {
+    params.append('member_id', member_id.toString())
+  }
+
+  return fastApi.get(`/recommend?${params.toString()}`)
 }
 
 // 찜하기

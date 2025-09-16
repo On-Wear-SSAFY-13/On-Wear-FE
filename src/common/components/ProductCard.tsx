@@ -10,7 +10,7 @@ export type Product = {
   productPrice: number
   productImageUrl: string
   productUrl: string
-  styleList: Array<string>
+  styleList: Array<string> | null
   liked: boolean
 }
 
@@ -31,7 +31,7 @@ export default function ProductCard({
     productName,
     productBrand,
     productPrice,
-    styleList,
+    styleList = [],
   } = product
   const { member } = useAuthStore()
 
