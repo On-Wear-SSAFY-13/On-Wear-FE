@@ -1,22 +1,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import {
-  getCoordination,
-  getCoordinationErrorMessage,
-} from '@/features/mypage/apis/coordinationApi'
+import { getCoordination } from '@/features/mypage/apis/coordinationApi'
 import {
   type CoordinationItem,
   type CodiClothingItem,
   type CategoryType,
 } from '@/features/mypage/types'
-
-// API 에러 타입 정의
-interface ApiError {
-  code: number
-  message: string
-  data: null
-  isApiError: boolean
-}
 
 interface CoordinationState {
   // 데이터 상태
@@ -120,16 +109,17 @@ export const useCoordinationStore = create<CoordinationState>()(
             }
           }
         } catch (error: unknown) {
+          console.error('코디 목록 조회 실패:', error)
+
+          // Axios 에러에서 백엔드 메시지 추출 또는 기본 메시지 사용
           let errorMessage = '내 코디 목록을 불러올 수 없습니다.'
 
-          if (error && typeof error === 'object' && 'isApiError' in error) {
-            const apiError = error as ApiError
-            if (apiError.isApiError) {
-              errorMessage = getCoordinationErrorMessage(apiError.code)
-
-              if (apiError.code === -10502) {
-                // 토큰 만료 시 처리 로직
-              }
+          if (error && typeof error === 'object' && 'response' in error) {
+            const axiosError = error as {
+              response?: { data?: { message?: string } }
+            }
+            if (axiosError.response?.data?.message) {
+              errorMessage = axiosError.response.data.message
             }
           }
 

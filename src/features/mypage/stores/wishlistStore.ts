@@ -1,22 +1,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import {
-  getWishlist,
-  getErrorMessage,
-} from '@/features/mypage/apis/wishlistApi'
+import { getWishlist } from '@/features/mypage/apis/wishlistApi'
 import {
   type WishlistItem,
   type ClothingItem,
   type CategoryType,
 } from '@/features/mypage/types'
-
-// API 에러 타입 정의
-interface ApiError {
-  code: number
-  message: string
-  data: null
-  isApiError: boolean
-}
 
 interface WishlistState {
   // 데이터 상태
@@ -101,19 +90,15 @@ export const useWishlistStore = create<WishlistState>()(
         } catch (error: unknown) {
           console.error('찜목록 조회 실패:', error)
 
+          // Axios 에러에서 백엔드 메시지 추출 또는 기본 메시지 사용
           let errorMessage = '찜목록을 불러올 수 없습니다.'
 
-          // 에러가 ApiError 타입인지 확인
-          if (error && typeof error === 'object' && 'isApiError' in error) {
-            const apiError = error as ApiError
-            if (apiError.isApiError) {
-              errorMessage = getErrorMessage(apiError.code)
-
-              // 토큰 관련 에러인 경우 로그인 페이지로 리다이렉트
-              if (apiError.code === -10502) {
-                // 여기서 로그아웃 처리 및 리다이렉트를 수행할 수 있습니다
-                // 예: authStore.logout() 등
-              }
+          if (error && typeof error === 'object' && 'response' in error) {
+            const axiosError = error as {
+              response?: { data?: { message?: string } }
+            }
+            if (axiosError.response?.data?.message) {
+              errorMessage = axiosError.response.data.message
             }
           }
 

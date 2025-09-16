@@ -1,28 +1,8 @@
-import apiInstance, {
-  handleApiError,
-  getCommonErrorMessage,
-} from '@/common/core/apiInstance'
-
-// 코디 저장 API 요청 타입
-export interface SaveCoordinationRequest {
-  upperId?: string
-  lowerId?: string
-}
-
-// 코디 저장 API 응답 타입
-export interface SaveCoordinationResponse {
-  success: true
-  code: 201
-  message: string
-}
-
-// 코디 저장 API 에러 응답 타입
-export interface SaveCoordinationError {
-  success: false
-  code: number
-  message: string
-  data: null
-}
+import apiInstance from '@/common/core/apiInstance'
+import {
+  type SaveCoordinationRequest,
+  type SaveCoordinationResponse,
+} from '@/features/mypage/types'
 
 /**
  * 코디를 저장합니다
@@ -32,24 +12,11 @@ export interface SaveCoordinationError {
 export const saveCoordination = async (
   data: SaveCoordinationRequest,
 ): Promise<SaveCoordinationResponse> => {
-  try {
-    const response = await apiInstance.post<SaveCoordinationResponse>(
-      '/my/coordination',
-      data,
-    )
-    return response.data
-  } catch (error: unknown) {
-    return handleApiError(error)
-  }
-}
-
-// 에러 메시지를 사용자 친화적으로 변환
-export const getSaveCoordinationErrorMessage = (errorCode: number): string => {
-  const commonMessage = getCommonErrorMessage(errorCode)
-  if (commonMessage !== '알 수 없는 오류가 발생했습니다.') {
-    return commonMessage
-  }
-  return '코디 저장에 실패했습니다.'
+  const response = await apiInstance.post<SaveCoordinationResponse>(
+    '/my/coordination',
+    data,
+  )
+  return response.data
 }
 
 /**
