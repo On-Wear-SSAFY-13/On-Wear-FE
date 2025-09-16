@@ -1,4 +1,3 @@
-import React from 'react'
 import styled from '@emotion/styled'
 
 interface ActionButtonsProps {
@@ -9,13 +8,13 @@ interface ActionButtonsProps {
   canSave: boolean
 }
 
-const ActionButtons: React.FC<ActionButtonsProps> = ({
+const ActionButtons = ({
   onUploadClick,
   onSaveClick,
   onSelectClick,
   isSelectionMode,
   canSave,
-}) => {
+}: ActionButtonsProps) => {
   return (
     <ActionButtonsContainer>
       <UploadButton onClick={onUploadClick}>사진 업로드</UploadButton>

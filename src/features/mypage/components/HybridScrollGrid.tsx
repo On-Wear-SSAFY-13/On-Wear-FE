@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useMemo, useCallback } from 'react'
+import { useRef, useEffect, useState, useMemo, useCallback } from 'react'
 import styled from '@emotion/styled'
 import { gsap } from 'gsap'
 import { Observer } from 'gsap/Observer'
@@ -23,7 +23,7 @@ interface HybridScrollGridProps {
   onItemSelect?: (itemId: string, itemType: string) => void
 }
 
-const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
+const HybridScrollGrid = ({
   items,
   activeTab,
   activeCategory,
@@ -34,7 +34,7 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
   isSelectionMode = false,
   selectedItems = {},
   onItemSelect,
-}) => {
+}: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
   const [currentPage, setCurrentPage] = useState(1)
@@ -53,7 +53,7 @@ const HybridScrollGrid: React.FC<HybridScrollGridProps> = ({
       if (activeCategory === '하의') return item.type === 'bottom'
       return false
     })
-  }, [items, activeCategory, activeTab])
+  }, [items, activeCategory])
 
   // 페이지별로 그룹화 (클라이언트 사이드 페이지네이션)
   const pages = useMemo(() => {

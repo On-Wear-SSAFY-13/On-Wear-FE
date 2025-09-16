@@ -1,5 +1,7 @@
-import apiInstance from '@/common/core/apiInstance'
-import { AxiosError } from 'axios'
+import apiInstance, {
+  handleApiError,
+  getCommonErrorMessage,
+} from '@/common/core/apiInstance'
 
 // 코디 저장 API 요청 타입
 export interface SaveCoordinationRequest {
@@ -35,27 +37,19 @@ export const saveCoordination = async (
       '/my/coordination',
       data,
     )
-
     return response.data
-  } catch (error) {
-    console.error('코디 저장 API 에러:', error)
-
-    if (error instanceof AxiosError && error.response) {
-      const errorData = error.response.data as SaveCoordinationError
-      console.error('서버 에러 응답:', errorData)
-      throw new Error(errorData.message || '코디 저장에 실패했습니다')
-    }
-
-    if (error instanceof AxiosError && error.request) {
-      console.error('네트워크 에러:', error.message)
-      throw new Error('네트워크 연결을 확인해주세요')
-    }
-
-    const errorMessage =
-      error instanceof Error ? error.message : '알 수 없는 오류'
-    console.error('일반 에러:', errorMessage)
-    throw new Error(`코디 저장 중 오류가 발생했습니다: ${errorMessage}`)
+  } catch (error: unknown) {
+    return handleApiError(error)
   }
+}
+
+// 에러 메시지를 사용자 친화적으로 변환
+export const getSaveCoordinationErrorMessage = (errorCode: number): string => {
+  const commonMessage = getCommonErrorMessage(errorCode)
+  if (commonMessage !== '알 수 없는 오류가 발생했습니다.') {
+    return commonMessage
+  }
+  return '코디 저장에 실패했습니다.'
 }
 
 /**
