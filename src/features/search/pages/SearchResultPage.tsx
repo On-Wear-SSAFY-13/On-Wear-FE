@@ -6,16 +6,22 @@ import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
 import PriceFilter from '@/features/search/components/PriceFilter'
+import SortFilter, {
+  type SortOption,
+} from '@/features/search/components/SortFilter'
 import ProductCard from '@/common/components/ProductCard'
 import type { Product } from '@/common/components/ProductCard'
 
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const [filter, setFilter] = useState('price')
+  const [activeFilter, setActiveFilter] = useState<'price' | 'sort' | null>(
+    null,
+  )
   const [priceRanges, setPriceRanges] = useState<
     { min: number; max: number }[]
   >([])
+  const [sortOption, setSortOption] = useState<SortOption | null>(null)
   const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
     null,
   )
@@ -143,6 +149,10 @@ export default function SearchResultPage() {
     setPriceRanges(ranges)
   }
 
+  const handleSortChange = (sort: SortOption | null) => {
+    setSortOption(sort)
+  }
+
   // ClothesData를 Product 타입으로 변환
   const convertToProduct = (clothesData: ClothesData): Product => ({
     id: clothesData.id,
@@ -178,7 +188,7 @@ export default function SearchResultPage() {
     {
       id: '3',
       brand: 'Comfy Wear',
-      name: '오버사이즈 후드티',
+      name: '오버사이즈 니트',
       price: 55000,
       productUrl: 'https://example.com/3',
       tags: ['top'],
@@ -198,7 +208,7 @@ export default function SearchResultPage() {
     {
       id: '5',
       brand: 'Modern Fit',
-      name: '와이드 슬랙스',
+      name: '와이드 니트',
       price: 72000,
       productUrl: 'https://example.com/5',
       tags: ['pants'],
@@ -274,8 +284,27 @@ export default function SearchResultPage() {
         (range) => item.price >= range.min && item.price <= range.max,
       )
     })
+    .sort((a, b) => {
+      if (!sortOption) return 0
 
-  const filters = [{ key: 'price', label: '가격별' }]
+      switch (sortOption) {
+        case 'name-asc':
+          return a.name.localeCompare(b.name, 'ko')
+        case 'name-desc':
+          return b.name.localeCompare(a.name, 'ko')
+        case 'price-high':
+          return b.price - a.price
+        case 'price-low':
+          return a.price - b.price
+        default:
+          return 0
+      }
+    })
+
+  const filters = [
+    { key: 'price', label: '가격별' },
+    { key: 'sort', label: '정렬' },
+  ]
 
   const handleProductClick = (product: ClothesData) => {
     setSelectedProduct(product)
@@ -360,8 +389,14 @@ export default function SearchResultPage() {
         {filters.map((filterItem) => (
           <FilterTab
             key={filterItem.key}
-            isActive={filter === filterItem.key}
-            onClick={() => setFilter(filterItem.key)}
+            isActive={activeFilter === filterItem.key}
+            onClick={() =>
+              setActiveFilter(
+                activeFilter === filterItem.key
+                  ? null
+                  : (filterItem.key as 'price' | 'sort'),
+              )
+            }
           >
             {filterItem.label}
           </FilterTab>
@@ -369,8 +404,54 @@ export default function SearchResultPage() {
       </FilterTabs>
 
       {/* 가격 필터 */}
-      {filter === 'price' && (
+      {activeFilter === 'price' && (
         <PriceFilter onPriceRangesChange={handlePriceRangesChange} />
+      )}
+
+      {/* 정렬 필터 */}
+      {activeFilter === 'sort' && (
+        <SortFilter onSortChange={handleSortChange} />
+      )}
+
+      {/* 현재 적용된 필터 표시 */}
+      {(priceRanges.length > 0 || sortOption) && (
+        <ActiveFilters>
+          <FilterLabel>적용된 필터:</FilterLabel>
+          <FilterTags>
+            {priceRanges.map((range, index) => (
+              <FilterTag key={`price-${index}`}>
+                가격: {range.min.toLocaleString()}~{range.max.toLocaleString()}
+                원
+                <RemoveFilterButton
+                  onClick={() => {
+                    const newRanges = priceRanges.filter((_, i) => i !== index)
+                    setPriceRanges(newRanges)
+                    handlePriceRangesChange(newRanges)
+                  }}
+                >
+                  ×
+                </RemoveFilterButton>
+              </FilterTag>
+            ))}
+            {sortOption && (
+              <FilterTag>
+                정렬:{' '}
+                {(sortOption === 'name-asc' && '이름순 (가나다)') ||
+                  (sortOption === 'name-desc' && '이름순 (하파타)') ||
+                  (sortOption === 'price-high' && '고가순') ||
+                  (sortOption === 'price-low' && '저가순')}
+                <RemoveFilterButton
+                  onClick={() => {
+                    setSortOption(null)
+                    handleSortChange(null)
+                  }}
+                >
+                  ×
+                </RemoveFilterButton>
+              </FilterTag>
+            )}
+          </FilterTags>
+        </ActiveFilters>
       )}
 
       {/* 검색 결과 */}
@@ -587,4 +668,59 @@ const NoResultsText = styled.p`
   font-size: 16px;
   color: #666;
   margin: 0;
+`
+
+const ActiveFilters = styled.div`
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+`
+
+const FilterLabel = styled.span`
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  margin-bottom: 8px;
+  display: block;
+`
+
+const FilterTags = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+`
+
+const FilterTag = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #6c757d;
+  color: white;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+`
+
+const RemoveFilterButton = styled.button`
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
 `
