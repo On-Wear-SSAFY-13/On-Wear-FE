@@ -8,13 +8,14 @@ import RecommSearchList from '@/features/search/components/RecommSearchList'
 import PriceFilter from '@/features/search/components/PriceFilter'
 import ProductCard from '@/common/components/ProductCard'
 import type { Product } from '@/common/components/ProductCard'
-// import { dummyProducts } from '@/features/main/components/ProductList'
 
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [filter, setFilter] = useState('price')
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 99999 })
+  const [priceRanges, setPriceRanges] = useState<
+    { min: number; max: number }[]
+  >([])
   const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
     null,
   )
@@ -138,31 +139,13 @@ export default function SearchResultPage() {
     window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
   }
 
-  const handlePriceRangeChange = (range: { min: number; max: number }) => {
-    setPriceRange(range)
-  }
-
-  const handleTryOn = (product: ClothesData) => {
-    // 자동으로 찜하기 추가
-    if (!likedProducts.has(parseInt(product.id))) {
-      handleToggleLike(product.id)
-    }
-
-    // 마이페이지로 이동 (시착한 의류 정보와 함께)
-    navigate('/mypage', {
-      state: {
-        tryOnProduct: product,
-        fromTryOn: true,
-      },
-    })
-
-    // 모달 닫기
-    setIsModalOpen(false)
+  const handlePriceRangesChange = (ranges: { min: number; max: number }[]) => {
+    setPriceRanges(ranges)
   }
 
   // ClothesData를 Product 타입으로 변환
   const convertToProduct = (clothesData: ClothesData): Product => ({
-    id: parseInt(clothesData.id),
+    id: clothesData.id,
     name: clothesData.name,
     brand: clothesData.brand,
     price: clothesData.price,
@@ -280,9 +263,17 @@ export default function SearchResultPage() {
         item.name.toLowerCase().includes(query.toLowerCase()) ||
         item.brand.toLowerCase().includes(query.toLowerCase()),
     )
-    .filter(
-      (item) => item.price >= priceRange.min && item.price <= priceRange.max,
-    )
+    .filter((item) => {
+      // 가격 범위가 선택되지 않았으면 모든 상품 표시
+      if (priceRanges.length === 0) {
+        return true
+      }
+
+      // 선택된 가격 범위 중 하나라도 해당하면 표시
+      return priceRanges.some(
+        (range) => item.price >= range.min && item.price <= range.max,
+      )
+    })
 
   const filters = [{ key: 'price', label: '가격별' }]
 
@@ -379,7 +370,7 @@ export default function SearchResultPage() {
 
       {/* 가격 필터 */}
       {filter === 'price' && (
-        <PriceFilter onPriceRangeChange={handlePriceRangeChange} />
+        <PriceFilter onPriceRangesChange={handlePriceRangesChange} />
       )}
 
       {/* 검색 결과 */}
@@ -389,7 +380,7 @@ export default function SearchResultPage() {
             <ProductCard
               key={item.id}
               product={convertToProduct(item)}
-              onToggleLike={(id) => handleToggleLike(id.toString())}
+              onToggleLike={(id) => handleToggleLike(id)}
               onClick={() => handleProductClick(item)}
             />
           ))}
@@ -407,9 +398,6 @@ export default function SearchResultPage() {
           open={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           data={selectedProduct}
-          liked={likedProducts.has(parseInt(selectedProduct.id))}
-          onToggleLike={() => handleToggleLike(selectedProduct.id)}
-          onTryOn={() => handleTryOn(selectedProduct)}
         />
       )}
     </Container>

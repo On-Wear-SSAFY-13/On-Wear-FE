@@ -1,115 +1,144 @@
 import { useState } from 'react'
 import styled from '@emotion/styled'
 
-interface PriceFilterProps {
-  onPriceRangeChange: (range: { min: number; max: number }) => void
+interface PriceRange {
+  min: number
+  max: number
 }
 
-export default function PriceFilter({ onPriceRangeChange }: PriceFilterProps) {
-  const [selectedPriceRange, setSelectedPriceRange] = useState<string | null>(
-    null,
+interface PriceFilterProps {
+  onPriceRangesChange: (ranges: PriceRange[]) => void
+}
+
+export default function PriceFilter({ onPriceRangesChange }: PriceFilterProps) {
+  const [selectedPriceRanges, setSelectedPriceRanges] = useState<Set<string>>(
+    new Set(),
   )
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 99999 })
+  const [customPriceRange, setCustomPriceRange] = useState({
+    min: 0,
+    max: 99999,
+  })
+
+  const priceRangeMap: Record<string, PriceRange> = {
+    'under-30k': { min: 0, max: 30000 },
+    '30k-50k': { min: 30000, max: 50000 },
+    '50k-80k': { min: 50000, max: 80000 },
+    '80k-100k': { min: 80000, max: 100000 },
+    'over-100k': { min: 100000, max: 999999 },
+  }
 
   const handlePriceRangeSelect = (range: string) => {
-    setSelectedPriceRange(range)
+    const newSelectedRanges = new Set(selectedPriceRanges)
 
-    switch (range) {
-      case 'under-30k': {
-        const range1 = { min: 0, max: 30000 }
-        setPriceRange(range1)
-        onPriceRangeChange(range1)
-        break
+    if (range === 'custom') {
+      // 직접 입력을 선택하는 경우
+      if (newSelectedRanges.has('custom')) {
+        // 이미 선택되어 있으면 해제
+        newSelectedRanges.delete('custom')
+      } else {
+        // 다른 모든 선택을 해제하고 직접 입력만 선택
+        newSelectedRanges.clear()
+        newSelectedRanges.add('custom')
       }
-      case '30k-50k': {
-        const range2 = { min: 30000, max: 50000 }
-        setPriceRange(range2)
-        onPriceRangeChange(range2)
-        break
-      }
-      case '50k-80k': {
-        const range3 = { min: 50000, max: 80000 }
-        setPriceRange(range3)
-        onPriceRangeChange(range3)
-        break
-      }
-      case '80k-100k': {
-        const range4 = { min: 80000, max: 100000 }
-        setPriceRange(range4)
-        onPriceRangeChange(range4)
-        break
-      }
-      case 'over-100k': {
-        const range5 = { min: 100000, max: 999999 }
-        setPriceRange(range5)
-        onPriceRangeChange(range5)
-        break
-      }
-      case 'custom':
-        // 커스텀 범위는 사용자가 직접 입력
-        break
-      default: {
-        const defaultRange = { min: 0, max: 999999 }
-        setPriceRange(defaultRange)
-        onPriceRangeChange(defaultRange)
+    } else {
+      // 가격대를 선택하는 경우
+      if (newSelectedRanges.has(range)) {
+        // 이미 선택된 범위면 제거
+        newSelectedRanges.delete(range)
+      } else {
+        // 직접 입력이 선택되어 있으면 해제하고 가격대 선택
+        newSelectedRanges.delete('custom')
+        newSelectedRanges.add(range)
       }
     }
+
+    setSelectedPriceRanges(newSelectedRanges)
+
+    // 선택된 범위들을 PriceRange 배열로 변환
+    const selectedRanges: PriceRange[] = Array.from(newSelectedRanges)
+      .filter((rangeKey) => rangeKey !== 'custom')
+      .map((rangeKey) => priceRangeMap[rangeKey])
+
+    // 커스텀 범위가 선택되어 있으면 추가
+    if (newSelectedRanges.has('custom')) {
+      selectedRanges.push(customPriceRange)
+    }
+
+    onPriceRangesChange(selectedRanges)
   }
 
   const handleCustomPriceChange = (field: 'min' | 'max', value: number) => {
-    const newRange = { ...priceRange, [field]: value }
-    setPriceRange(newRange)
-    onPriceRangeChange(newRange)
+    let newRange = { ...customPriceRange, [field]: value }
+
+    // 최솟값이 최댓값을 넘지 않도록 검증
+    if (field === 'min' && value > customPriceRange.max) {
+      newRange = { min: value, max: value }
+    } else if (field === 'max' && value < customPriceRange.min) {
+      newRange = { min: customPriceRange.min, max: customPriceRange.min }
+    }
+
+    setCustomPriceRange(newRange)
+
+    // 커스텀 범위가 선택되어 있으면 업데이트된 범위를 포함하여 전달
+    if (selectedPriceRanges.has('custom')) {
+      const selectedRanges: PriceRange[] = Array.from(selectedPriceRanges)
+        .filter((rangeKey) => rangeKey !== 'custom')
+        .map((rangeKey) => priceRangeMap[rangeKey])
+      selectedRanges.push(newRange)
+      onPriceRangesChange(selectedRanges)
+    }
   }
 
   return (
     <PriceFilterContainer>
       <PriceButtons>
         <PriceButton
-          isActive={selectedPriceRange === 'under-30k'}
+          isActive={selectedPriceRanges.has('under-30k')}
           onClick={() => handlePriceRangeSelect('under-30k')}
         >
           ~3만원
         </PriceButton>
         <PriceButton
-          isActive={selectedPriceRange === '30k-50k'}
+          isActive={selectedPriceRanges.has('30k-50k')}
           onClick={() => handlePriceRangeSelect('30k-50k')}
         >
           3만원~5만원
         </PriceButton>
         <PriceButton
-          isActive={selectedPriceRange === '50k-80k'}
+          isActive={selectedPriceRanges.has('50k-80k')}
           onClick={() => handlePriceRangeSelect('50k-80k')}
         >
           5만원~8만원
         </PriceButton>
         <PriceButton
-          isActive={selectedPriceRange === '80k-100k'}
+          isActive={selectedPriceRanges.has('80k-100k')}
           onClick={() => handlePriceRangeSelect('80k-100k')}
         >
           8만원~10만원
         </PriceButton>
         <PriceButton
-          isActive={selectedPriceRange === 'over-100k'}
+          isActive={selectedPriceRanges.has('over-100k')}
           onClick={() => handlePriceRangeSelect('over-100k')}
         >
           10만원~
         </PriceButton>
         <PriceButton
-          isActive={selectedPriceRange === 'custom'}
+          isActive={selectedPriceRanges.has('custom')}
           onClick={() => handlePriceRangeSelect('custom')}
         >
           직접 입력
         </PriceButton>
       </PriceButtons>
 
-      {selectedPriceRange === 'custom' && (
+      {selectedPriceRanges.has('custom') && (
         <CustomPriceRange>
           <PriceLabel>가격 범위</PriceLabel>
           <PriceInput
             type="number"
             placeholder="최소"
-            value={priceRange.min || ''}
+            min="0"
+            max={customPriceRange.max}
+            value={customPriceRange.min || ''}
             onChange={(e) =>
               handleCustomPriceChange('min', parseInt(e.target.value) || 0)
             }
@@ -118,7 +147,8 @@ export default function PriceFilter({ onPriceRangeChange }: PriceFilterProps) {
           <PriceInput
             type="number"
             placeholder="최대"
-            value={priceRange.max === 99999 ? '' : priceRange.max}
+            min={customPriceRange.min}
+            value={customPriceRange.max === 99999 ? '' : customPriceRange.max}
             onChange={(e) =>
               handleCustomPriceChange('max', parseInt(e.target.value) || 99999)
             }
@@ -144,9 +174,9 @@ const PriceButtons = styled.div`
 
 const PriceButton = styled.button<{ isActive: boolean }>`
   padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#007bff' : '#e9ecef')};
+  border: 1px solid ${(props) => (props.isActive ? '#6c757d' : '#e9ecef')};
   border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#007bff' : 'white')};
+  background: ${(props) => (props.isActive ? '#6c757d' : 'white')};
   color: ${(props) => (props.isActive ? 'white' : '#666')};
   font-size: 14px;
   font-weight: 500;
@@ -154,9 +184,9 @@ const PriceButton = styled.button<{ isActive: boolean }>`
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #007bff;
-    color: ${(props) => (props.isActive ? 'white' : '#007bff')};
-    background: ${(props) => (props.isActive ? '#0056b3' : '#f8f9ff')};
+    border-color: #6c757d;
+    color: ${(props) => (props.isActive ? 'white' : '#6c757d')};
+    background: ${(props) => (props.isActive ? '#5a6268' : '#f8f9fa')};
   }
 `
 
@@ -182,8 +212,8 @@ const PriceInput = styled.input`
 
   &:focus {
     outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+    border-color: #6c757d;
+    box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.1);
   }
 `
 
