@@ -26,11 +26,22 @@ export const getPopularProducts = (
 }
 
 // (로그인 시)추천 상품 조회, size default 10
-export const getRecommendedProducts = (page: number, size: number = 10) => {
-  return fastApi.get(`/products/recommendation?page=${page}&size=${size}`)
+export const getRecommendedProducts = (
+  page: number,
+  size: number = 10,
+  member_id: number,
+) => {
+  return fastApi.get(
+    `/recommend?page=${page}&size=${size}&member_id=${member_id}`,
+  )
 }
 
 // 찜하기
 export const addToWishlist = (productId: string) => {
   return apiInstance.post(`/products/likes/${productId}`)
+}
+
+// 찜 목록 조회
+export const getWishlist = () => {
+  return apiInstance.get(`/my/likes`)
 }

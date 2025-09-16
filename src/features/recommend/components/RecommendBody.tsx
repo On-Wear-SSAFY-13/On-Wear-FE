@@ -6,25 +6,38 @@ import ProductCard from '@/common/components/ProductCard'
 import {
   addToWishlist,
   getRecommendedProducts,
+  getWishlist,
 } from '@/features/recommend/apis/RecommendApis'
+import { useAuthStore } from '@/common/auth'
 
 type Product = {
-  id: string
-  name: string
-  brand: string
-  price: number
-  imageUrl: string
+  productId: string
+  productName: string
+  productBrand: string
+  productPrice: number
+  productImageUrl: string
+  productUrl: string
+  styleList: Array<string>
   liked: boolean
 }
 
+type LikedProduct = {
+  productId: string
+  productUrl: string
+  productCategory: string
+}
+
 export default function RecommendBody() {
+  const { member } = useAuthStore()
   const [page, setPage] = useState(0)
   const [products, setProducts] = useState<Product[]>([])
+  const [wishlist, setWishlist] = useState<LikedProduct[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // const [totalPages, setTotalPages] = useState(0)/
   const navigate = useNavigate()
   const pageSize = 10
+  const member_id = member ? member.memberId : 0
 
   // 인기 상품 불러오기
   const fetchProducts = useCallback(async () => {
@@ -32,10 +45,16 @@ export default function RecommendBody() {
     setError(null)
 
     try {
-      const response = await getRecommendedProducts(page)
-      const data = response.data
+      const response = await getRecommendedProducts(page, pageSize, member_id)
+      const recommendedProducts = response.data.result.recommended_products
 
-      setProducts(data.recommendedClothes.content)
+      const likedIds = new Set(wishlist.map((item) => item.productId))
+      const productsWithLikes = recommendedProducts.map((product: Product) => ({
+        ...product,
+        liked: likedIds.has(product.productId),
+      }))
+
+      setProducts(productsWithLikes)
       // setTotalPages(data.recommendedClothes.totalPages)
     } catch (err) {
       setError('추천 상품을 불러오지 못했어요.')
@@ -45,9 +64,25 @@ export default function RecommendBody() {
     }
   }, [page])
 
+  // 찜 목록 조회
+  const fetchWishlist = useCallback(async () => {
+    try {
+      const response = await getWishlist()
+      const wishlistProducts = response.data.data
+      setWishlist(wishlistProducts)
+    } catch (err) {
+      setError('찜 목록을 불러오지 못했어요.')
+      console.error('Error fetching wishlist products:', err)
+    }
+  }, [])
+
   useEffect(() => {
     fetchProducts()
   }, [fetchProducts])
+
+  useEffect(() => {
+    fetchWishlist()
+  }, [fetchWishlist])
 
   // 찜하기, 찜한 상품 정보(id) 세션 저장
   const toggleLike = async (productId: string) => {
@@ -57,7 +92,9 @@ export default function RecommendBody() {
       if (response.status === 200) {
         // 하트 업데이트
         setProducts((prev) =>
-          prev.map((p) => (p.id === productId ? { ...p, liked: !p.liked } : p)),
+          prev.map((p) =>
+            p.productId === productId ? { ...p, liked: !p.liked } : p,
+          ),
         )
         // sessionStorage에 찜한 상품 id 목록 동기화
         const likedProductIds: string[] = JSON.parse(
@@ -119,7 +156,7 @@ export default function RecommendBody() {
       <ul css={gridStyle}>
         {displayedProducts.map((p) => (
           <ProductCard
-            key={p.id}
+            key={p.productId}
             product={p}
             onClick={handleProductClick}
             onToggleLike={toggleLike}
