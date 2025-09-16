@@ -1,4 +1,4 @@
-import apiInstance, { handleApiError } from '@/common/core/apiInstance'
+import apiInstance from '@/common/core/apiInstance'
 
 // 마네킹 정보 타입 (실제 API 스펙에 맞게 수정)
 export interface Mannequin {
@@ -20,23 +20,25 @@ export interface UpdateMannequinRequest {
   newMannequin: File
 }
 
-// 마네킹 이미지 변경 응답 타입
+// 마네킹 이미지 변경 응답 타입 (백엔드 API 스펙에 맞게 수정)
 export interface UpdateMannequinResponse {
   success: true
   code: 200
   message: string
   data: {
-    mannequinId: number
-    mannequinImageUrl: string
+    mannequinId: number // Integer: 마네킹 id
+    mannequinImageUrl: string // String: 새로운 마네킹 이미지
   }
 }
 
-// 마네킹 API 에러 응답 타입
-export interface MannequinApiError {
-  success: false
-  code: number
+// 마네킹 이미지 삭제 응답 타입
+export interface DeleteMannequinResponse {
+  success: true
+  code: 200
   message: string
-  data: null
+  data: {
+    defaultMannequinImageUrl: string // String: 삭제된 마네킹에 적용할 디폴트 마네킹 이미지
+  }
 }
 
 /**
@@ -45,110 +47,69 @@ export interface MannequinApiError {
  * Authorization: Bearer {JWT_ACCESS_TOKEN}
  */
 export const getMannequins = async (): Promise<GetMannequinsResponse> => {
-  try {
-    const response =
-      await apiInstance.get<GetMannequinsResponse>('/my/mannequins')
-    return response.data
-  } catch (error: unknown) {
-    return handleApiError(error)
-  }
+  const response =
+    await apiInstance.get<GetMannequinsResponse>('/my/mannequins')
+  return response.data
 }
 
 /**
  * 마네킹 이미지 변경 API
- * POST /my/mannequins (PUT에서 POST로 변경 시도)
+ * PUT /my/mannequins/{mannequinId}
  * Authorization: Bearer {JWT_ACCESS_TOKEN}
+ * Content-Type: multipart/form-data
+ * Accept: application/json
+ *
+ * Request Parameters:
+ * - mannequinId (integer): 변경하고자하는 마네킹 아이디 (URL path parameter)
+ * - image (File): 변경하는 이미지 파일 (FormData)
+ *
+ * Response Parameters:
+ * - mannequinId (Integer): 마네킹 id
+ * - mannequinImageUrl (String): 새로운 마네킹 이미지
  */
+
+export interface UpdateMannequinRequest {
+  mannequinId: number
+  image: File
+}
+
 export const updateMannequin = async (
   mannequinId: number,
   imageFile: File,
 ): Promise<UpdateMannequinResponse> => {
-  try {
-    const formData = new FormData()
-    formData.append('mannequinId', mannequinId.toString())
-    formData.append('newMannequin', imageFile)
-
-    console.log('마네킹 업데이트 요청:', {
-      mannequinId,
-      fileName: imageFile.name,
-      fileSize: imageFile.size,
-      fileType: imageFile.type,
-    })
-
-    const response = await apiInstance.post<UpdateMannequinResponse>(
-      '/my/mannequins',
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+  const formData = new FormData()
+  formData.append('image', imageFile)
+  const response = await apiInstance.put<UpdateMannequinResponse>(
+    `/my/mannequins/${mannequinId}`,
+    formData,
+    {
+      headers: {
+        Accept: '*/*',
+        'Content-Type': 'multipart/form-data',
       },
-    )
+    },
+  )
 
-    return response.data
-  } catch (error: unknown) {
-    console.error('POST /my/mannequins 실패, 대안 엔드포인트 시도 중...')
-    return updateMannequinAlternative(mannequinId, imageFile)
-  }
+  return response.data
 }
 
 /**
- * 마네킹 이미지 변경 API - 대안 엔드포인트
- * POST /my/mannequins/update 또는 PATCH 시도
+ * 마네킹 이미지 삭제 API
+ * PUT /my/mannequins/delete/{mannequinId}
+ * Authorization: Bearer {JWT_ACCESS_TOKEN}
+ *
+ * Path Parameters:
+ * - mannequinId (integer): 삭제하고자하는 마네킹 아이디 (URL path parameter)
+ *
+ * Response Parameters:
+ * - defaultMannequinImageUrl (String): 삭제된 마네킹에 적용할 디폴트 마네킹 이미지
  */
-export const updateMannequinAlternative = async (
+export const deleteMannequin = async (
   mannequinId: number,
-  imageFile: File,
-): Promise<UpdateMannequinResponse> => {
-  try {
-    const formData = new FormData()
-    formData.append('mannequinId', mannequinId.toString())
-    formData.append('newMannequin', imageFile)
+): Promise<DeleteMannequinResponse> => {
+  const response = await apiInstance.put<DeleteMannequinResponse>(
+    `/my/mannequins/delete/${mannequinId}`,
+  )
 
-    console.log('대안 엔드포인트 시도: POST /my/mannequins/update')
-
-    // 대안 1: /my/mannequins/update 엔드포인트 시도
-    const response = await apiInstance.post<UpdateMannequinResponse>(
-      '/my/mannequins/update',
-      formData,
-      {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      },
-    )
-
-    return response.data
-  } catch (error: unknown) {
-    console.error('대안 엔드포인트도 실패')
-    return handleApiError(error)
-  }
-}
-
-// 마네킹 조회 에러 메시지 변환
-export const getMannequinListErrorMessage = (errorCode: number): string => {
-  switch (errorCode) {
-    case -10502:
-      return '토큰 정보를 읽어올 수 없습니다. 다시 로그인해주세요.'
-    case -10402:
-      return '존재하지 않는 사용자입니다.'
-    default:
-      return '마네킹 목록을 불러올 수 없습니다.'
-  }
-}
-
-// 마네킹 이미지 변경 에러 메시지 변환
-export const getMannequinErrorMessage = (errorCode: number): string => {
-  switch (errorCode) {
-    case -10300:
-      return '존재하지 않는 마네킹입니다.'
-    case -10301:
-      return '본인 마네킹이 아닙니다.'
-    case -10502:
-      return '로그인 정보가 만료되었습니다. 다시 로그인해주세요.'
-    case -10402:
-      return '사용자 정보를 찾을 수 없습니다.'
-    default:
-      return '마네킹 이미지 변경에 실패했습니다.'
-  }
+  return response.data
 }

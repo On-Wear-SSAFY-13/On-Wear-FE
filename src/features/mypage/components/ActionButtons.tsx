@@ -2,26 +2,41 @@ import styled from '@emotion/styled'
 
 interface ActionButtonsProps {
   onUploadClick: () => void
+  onDeleteClick: () => void
   onSaveClick: () => void
   onSelectClick: () => void
   isSelectionMode: boolean
   canSave: boolean
   isUploading?: boolean
+  isDeleting?: boolean
 }
 
 const ActionButtons = ({
   onUploadClick,
+  onDeleteClick,
   onSaveClick,
   onSelectClick,
   isSelectionMode,
   canSave,
   isUploading = false,
+  isDeleting = false,
 }: ActionButtonsProps) => {
   return (
     <ActionButtonsContainer>
-      <UploadButton onClick={onUploadClick} disabled={isUploading}>
-        {isUploading ? '업로드 중...' : '사진 업로드'}
-      </UploadButton>
+      <ButtonGroup>
+        <UploadButton
+          onClick={onUploadClick}
+          disabled={isUploading || isDeleting}
+        >
+          {isUploading ? '변경 중...' : '마네킹 이미지 변경'}
+        </UploadButton>
+        <DeleteButton
+          onClick={onDeleteClick}
+          disabled={isDeleting || isUploading}
+        >
+          {isDeleting ? '삭제 중...' : '이미지 삭제'}
+        </DeleteButton>
+      </ButtonGroup>
       {isSelectionMode ? (
         <SaveButton onClick={onSaveClick} disabled={!canSave}>
           코디 저장
@@ -37,15 +52,22 @@ const ActionButtonsContainer = styled.div`
   display: flex;
   gap: 17px;
   justify-content: center;
+  align-items: center;
   margin-top: 16px;
   padding: 12px 0;
-  position: sticky; /* 고정 위치로 항상 보이게 */
+  position: sticky;
   bottom: 20px;
   z-index: 10;
 `
 
+const ButtonGroup = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+`
+
 const UploadButton = styled.button<{ disabled?: boolean }>`
-  width: 96px;
+  width: 130px;
   height: 32px;
   background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#404040')};
   color: #ffffff;
@@ -53,11 +75,30 @@ const UploadButton = styled.button<{ disabled?: boolean }>`
   border-radius: 4px;
   font-family: 'Signika Negative', sans-serif;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 13px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
+  white-space: nowrap;
 
   &:hover {
     background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#333333')};
+  }
+`
+
+const DeleteButton = styled.button<{ disabled?: boolean }>`
+  width: 96px;
+  height: 32px;
+  background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#dc3545')};
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-family: 'Signika Negative', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
+  white-space: nowrap;
+
+  &:hover {
+    background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#c82333')};
   }
 `
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import styled from '@emotion/styled'
+import { AxiosError } from 'axios'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
 import {
   ModelViewer,
@@ -18,9 +19,8 @@ import {
 } from '@/features/mypage/apis/saveCoordinationApi'
 import {
   updateMannequin,
+  deleteMannequin,
   getMannequins,
-  getMannequinErrorMessage,
-  getMannequinListErrorMessage,
   type Mannequin,
 } from '@/features/mypage/apis/mannequinApi'
 import { useAuthStore } from '@/common/auth/stores/authStore'
@@ -65,8 +65,9 @@ const MyPage = () => {
   }>({})
   const [isSaving, setIsSaving] = useState(false)
 
-  // 마네킹 업로드 관련 상태
+  // 마네킹 업로드/삭제 관련 상태
   const [isUploading, setIsUploading] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   // 마네킹 목록 및 현재 선택된 마네킹 (고정 4개)
   const [mannequins, setMannequins] = useState<Mannequin[]>([])
@@ -96,28 +97,18 @@ const MyPage = () => {
       const result = await getMannequins()
 
       if (result.success) {
-        console.log('마네킹 목록 조회 성공:', result.data)
-        setMannequins(result.data) // 직접 배열로 설정
+        setMannequins(result.data)
 
         // 첫 번째 마네킹을 기본 선택 및 이미지 설정
         if (result.data.length > 0) {
           setSelectedMannequinIndex(0)
-          // 현재 선택된 마네킹의 이미지로 설정 (기본 이미지가 아닌 경우)
           if (result.data[0].mannequinImageUrl !== 'default_mannequin_image') {
             setMannequinImage(result.data[0].mannequinImageUrl)
           }
-          console.log('첫 번째 마네킹 선택:', result.data[0])
         }
       }
     } catch (error) {
       console.error('마네킹 목록 조회 실패:', error)
-
-      // API 에러 처리
-      if (error && typeof error === 'object' && 'code' in error) {
-        const errorCode = (error as { code: number }).code
-        const errorMessage = getMannequinListErrorMessage(errorCode)
-        console.error('마네킹 조회 에러:', errorMessage)
-      }
     }
   }
 
@@ -173,6 +164,59 @@ const MyPage = () => {
     setShowUploadModal(true)
   }
 
+  const handleDeleteClick = async () => {
+    if (!isLoggedIn || !member) {
+      alert('로그인이 필요합니다.')
+      return
+    }
+
+    if (isDeleting || isUploading) return
+
+    // 현재 선택된 마네킹이 기본 이미지인지 확인
+    const selectedMannequin = mannequins[selectedMannequinIndex]
+    if (
+      !selectedMannequin ||
+      selectedMannequin.mannequinImageUrl === 'default_mannequin_image'
+    ) {
+      alert('삭제할 마네킹 이미지가 없습니다.')
+      return
+    }
+
+    const confirmed = confirm('마네킹 이미지를 삭제하시겠습니까?')
+    if (!confirmed) return
+
+    try {
+      setIsDeleting(true)
+
+      // 삭제 API 호출
+      const result = await deleteMannequin(selectedMannequin.mannequinId)
+
+      // 마네킹 목록 데이터를 'default_mannequin_image'로 업데이트
+      const updatedMannequins = [...mannequins]
+      updatedMannequins[selectedMannequinIndex] = {
+        ...updatedMannequins[selectedMannequinIndex],
+        mannequinImageUrl: 'default_mannequin_image',
+      }
+      setMannequins(updatedMannequins)
+
+      // updateMannequinImage 함수를 사용하여 UI 업데이트
+      updateMannequinImage(selectedMannequinIndex)
+
+      alert('마네킹 이미지가 삭제되었습니다.')
+    } catch (error) {
+      console.error('마네킹 이미지 삭제 실패:', error)
+      if (error instanceof AxiosError) {
+        alert(
+          `마네킹 이미지 삭제에 실패했습니다: ${error.response?.data?.message || error.message}`,
+        )
+      } else {
+        alert('마네킹 이미지 삭제에 실패했습니다.')
+      }
+    } finally {
+      setIsDeleting(false)
+    }
+  }
+
   const handleUploadModalClose = () => {
     setShowUploadModal(false)
   }
@@ -184,51 +228,42 @@ const MyPage = () => {
     }
   }
 
-  // 이미지 압축 함수
-  const compressImage = (
-    file: File,
-    maxWidth = 800,
-    quality = 0.8,
-  ): Promise<File> => {
-    return new Promise((resolve) => {
-      const canvas = document.createElement('canvas')
-      const ctx = canvas.getContext('2d')!
-      const img = new Image()
-
-      img.onload = () => {
-        // 비율 유지하면서 크기 조정
-        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height)
-        canvas.width = img.width * ratio
-        canvas.height = img.height * ratio
-
-        // 이미지 그리기
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-
-        // 압축된 파일로 변환
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              const compressedFile = new File([blob], file.name, {
-                type: 'image/jpeg',
-                lastModified: Date.now(),
-              })
-              resolve(compressedFile)
-            } else {
-              resolve(file)
-            }
-          },
-          'image/jpeg',
-          quality,
-        )
+  // 파일 유효성 검사 함수
+  const validateFile = (file: File): { isValid: boolean; message?: string } => {
+    // 파일 크기 검사 (10MB 제한)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.size > maxSize) {
+      return {
+        isValid: false,
+        message:
+          '파일 크기가 10MB를 초과합니다. 더 작은 이미지를 사용해주세요.',
       }
+    }
 
-      img.src = URL.createObjectURL(file)
-    })
+    // 파일 확장자 검사 (.gif 차단, 이미지 파일만 허용)
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+
+    if (!allowedTypes.includes(file.type)) {
+      return {
+        isValid: false,
+        message:
+          '지원하지 않는 파일 형식입니다. JPG, PNG, WEBP 파일만 업로드해주세요.',
+      }
+    }
+
+    return { isValid: true }
   }
 
   const processUploadedFile = async (file: File) => {
-    if (!file || !file.type.startsWith('image/')) {
-      alert('이미지 파일만 업로드할 수 있습니다.')
+    if (!file) {
+      alert('파일이 선택되지 않았습니다.')
+      return
+    }
+
+    // 파일 유효성 검사
+    const validation = validateFile(file)
+    if (!validation.isValid) {
+      alert(validation.message)
       return
     }
 
@@ -242,20 +277,6 @@ const MyPage = () => {
     try {
       setIsUploading(true)
 
-      // 파일 크기 체크 (5MB 이상이면 압축)
-      let processedFile = file
-      if (file.size > 5 * 1024 * 1024) {
-        console.log('파일 크기가 5MB 이상이므로 압축합니다.')
-        processedFile = await compressImage(file)
-        console.log(`압축 완료: ${file.size} -> ${processedFile.size} bytes`)
-      }
-
-      // 최종 크기 체크 (10MB 제한)
-      if (processedFile.size > 10 * 1024 * 1024) {
-        alert('파일 크기가 너무 큽니다. 10MB 이하의 이미지를 업로드해주세요.')
-        return
-      }
-
       // 현재 선택된 마네킹 ID 확인
       if (mannequins.length === 0) {
         alert('마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.')
@@ -264,15 +285,9 @@ const MyPage = () => {
 
       const selectedMannequin = mannequins[selectedMannequinIndex]
       const mannequinId = selectedMannequin.mannequinId
-      console.log(
-        '선택된 마네킹 ID:',
-        mannequinId,
-        '인덱스:',
-        selectedMannequinIndex,
-      )
 
       // API 호출로 마네킹 이미지 변경
-      const result = await updateMannequin(mannequinId, processedFile)
+      const result = await updateMannequin(mannequinId, file)
 
       if (result.success) {
         // 성공 시 업로드된 이미지 URL로 마네킹 이미지 업데이트
@@ -288,28 +303,42 @@ const MyPage = () => {
 
         alert('마네킹 이미지가 성공적으로 변경되었습니다!')
         setShowUploadModal(false)
-        console.log('마네킹 업데이트 완료:', result.data)
       }
     } catch (error: unknown) {
       console.error('마네킹 이미지 변경 실패:', error)
 
-      // API 에러 처리
-      if (error && typeof error === 'object' && 'code' in error) {
-        const errorCode = (error as { code: number }).code
-        let errorMessage = getMannequinErrorMessage(errorCode)
+      let errorMessage = '마네킹 이미지 변경에 실패했습니다.'
 
-        // 특별히 네트워크 에러인 경우 추가 정보 제공
-        if (errorCode === -10000) {
-          errorMessage +=
-            '\n\n가능한 원인:\n• 네트워크 연결 문제\n• 서버 접속 불가\n• 파일 크기 제한 초과 (서버 한도: 보통 1-5MB)'
+      // Axios 에러 처리
+      if (error instanceof AxiosError) {
+        const status = error.response?.status
+
+        if (status === 413) {
+          errorMessage =
+            '파일 크기가 너무 큽니다. 10MB 이하의 이미지를 사용해주세요.'
+        } else if (status === 405) {
+          errorMessage =
+            'API 메소드가 지원되지 않습니다.\n\n백엔드팀에 /my/mannequins 엔드포인트의 허용 메소드(PUT/POST/PATCH)를 확인해주세요.'
+        } else if (status === 400) {
+          // 400 Bad Request - 요청 형식 오류
+          const backendMessage =
+            error.response?.data?.message || '잘못된 요청입니다.'
+          errorMessage = `요청 형식 오류: ${backendMessage}\n\n가능한 원인:\n• 파일 형식 문제\n• 파라미터명 불일치\n• 필수값 누락`
+        } else if (status === 415) {
+          errorMessage =
+            '지원하지 않는 파일 형식입니다.\n\nPNG 또는 JPG 파일만 업로드해주세요.'
+        } else if (error.response?.data?.message) {
+          errorMessage = error.response.data.message
+        } else if (error.message === 'Network Error') {
+          errorMessage =
+            'CORS 또는 네트워크 오류가 발생했습니다.\n\n개발 중에는 백엔드 CORS 설정이 필요합니다.'
         }
-
-        alert(errorMessage)
-      } else {
-        alert(
-          '마네킹 이미지 변경에 실패했습니다.\n\n가능한 원인:\n• CORS 정책 문제 (서버 설정 필요)\n• 파일 크기가 서버 한도 초과\n• 네트워크 연결 문제',
-        )
+      } else if (error && typeof error === 'object' && 'code' in error) {
+        const errorCode = (error as { code: number }).code
+        errorMessage = `에러 코드: ${errorCode}`
       }
+
+      alert(errorMessage)
     } finally {
       setIsUploading(false)
     }
@@ -437,7 +466,6 @@ const MyPage = () => {
     } else {
       setMannequinImage(defaultMannequinImage)
     }
-    console.log('마네킹 선택 변경:', index, mannequins[index])
   }
 
   return (
@@ -454,11 +482,13 @@ const MyPage = () => {
           />
           <ActionButtons
             onUploadClick={handleUploadClick}
+            onDeleteClick={handleDeleteClick}
             onSaveClick={handleSaveClick}
             onSelectClick={handleSelectClick}
             isSelectionMode={isSelectionMode}
             canSave={canSave}
             isUploading={isUploading}
+            isDeleting={isDeleting}
           />
         </ModelSection>
 
