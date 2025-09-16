@@ -7,6 +7,7 @@ import {
   addToWishlist,
   getRecommendedProducts,
   getWishlist,
+  sendUserMetrics,
 } from '@/features/recommend/apis/RecommendApis'
 import { useAuthStore } from '@/common/auth'
 
@@ -25,6 +26,14 @@ type LikedProduct = {
   productId: string
   productUrl: string
   productCategory: string
+}
+
+type LikeActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike'
+  productId: string | null
+  searchTerm: string | null
 }
 
 export default function RecommendBody() {
@@ -85,44 +94,52 @@ export default function RecommendBody() {
   }, [fetchWishlist])
 
   // 찜하기, 찜한 상품 정보(id) 세션 저장
-  const toggleLike = async (productId: string) => {
-    try {
-      const response = await addToWishlist(productId)
+  const onToggleLike = async (id: string) => {
+    const response = await addToWishlist(id)
+    if (response.status === 200) {
+      // 하트 업데이트
+      setProducts((prev) =>
+        prev.map((p) => (p.productId === id ? { ...p, liked: !p.liked } : p)),
+      )
+    }
 
-      if (response.status === 200) {
-        // 하트 업데이트
-        setProducts((prev) =>
-          prev.map((p) =>
-            p.productId === productId ? { ...p, liked: !p.liked } : p,
-          ),
-        )
-        // sessionStorage에 찜한 상품 id 목록 동기화
-        const likedProductIds: string[] = JSON.parse(
-          sessionStorage.getItem('liked_products') || '[]',
-        )
+    const existingLogs: LikeActionLog[] = JSON.parse(
+      sessionStorage.getItem('liked_products') || '[]',
+    )
 
-        const isAlreadyLiked = likedProductIds.includes(productId)
+    // 해당 상품이 이미 찜 목록에 있는지 확인
+    const isAlreadyLiked = existingLogs.some((log) => log.productId === id)
 
-        if (!isAlreadyLiked) {
-          // 없으면 추가
-          likedProductIds.push(productId)
-          sessionStorage.setItem(
-            'liked_products',
-            JSON.stringify(likedProductIds),
-          )
-        } else {
-          // 있으면 제거
-          const updatedLikedProductIds = likedProductIds.filter(
-            (id) => id !== productId,
-          )
-          sessionStorage.setItem(
-            'liked_products',
-            JSON.stringify(updatedLikedProductIds),
-          )
-        }
+    const newLog: LikeActionLog = {
+      userId: member?.memberId || 0,
+      timestamp: new Date().toISOString(),
+      actionType: 'like',
+      productId: id,
+      searchTerm: null,
+    }
+
+    // filter로 새로운 배열 반환하기 때문에 사용
+    let updatedLogs: LikeActionLog[]
+
+    if (!isAlreadyLiked) {
+      updatedLogs = [...existingLogs, newLog]
+    } else {
+      updatedLogs = existingLogs.filter((log) => log.productId !== id)
+    }
+
+    // 로그를 세션 스토리지에 저장
+    sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+
+    // 찜한 상품이 5개 이상이면 서버에 저장
+    if (updatedLogs.length >= 5) {
+      try {
+        await sendUserMetrics(updatedLogs)
+        console.log('찜 목록이 5개가 되어 서버로 전송되었습니다.')
+        // 저장 후 세션 스토리지 비우기 등 추가 로직
+        sessionStorage.removeItem('liked_products')
+      } catch (error) {
+        console.error('서버 저장 중 오류 발생:', error)
       }
-    } catch (error) {
-      console.error('찜하기/찜 취소 처리 중 오류 발생:', error)
     }
   }
 
@@ -159,7 +176,7 @@ export default function RecommendBody() {
             key={p.productId}
             product={p}
             onClick={handleProductClick}
-            onToggleLike={toggleLike}
+            onToggleLike={onToggleLike}
           />
         ))}
       </ul>

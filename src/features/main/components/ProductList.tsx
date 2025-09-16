@@ -110,7 +110,7 @@ export default function ProductList({ category }: { category: string }) {
   }
 
   // 찜하기 및 취소하기, 세션 스토리지에 상품 id 저장하기
-  const onToggleLike = (id: string) => async () => {
+  const onToggleLike = async (id: string) => {
     const response = await addToWishlist(id)
     if (response.status === 200) {
       // 하트 업데이트

@@ -2,7 +2,7 @@ import fastApi from '@/common/core/apiFastInstance'
 import apiInstance from '@/common/core/apiInstance'
 
 type UserMetrics = {
-  userId: string
+  userId: number
   timestamp: string
   actionType: string
   productId: string | null
@@ -10,8 +10,8 @@ type UserMetrics = {
 }
 
 // 사용자 지표 전송
-export const sendUserMetrics = (data: UserMetrics) => {
-  return fastApi.post('/v1/recommend/save', data)
+export const sendUserMetrics = (data: UserMetrics[]) => {
+  return fastApi.post('/user/save', data)
 }
 
 // (비로그인 시)인기 상품 조회
