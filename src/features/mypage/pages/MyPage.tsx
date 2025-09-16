@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import styled from '@emotion/styled'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
-import defaultMannequinImage1 from '@/common/assets/default_mannequin.png'
-import defaultMannequinImage3 from '@/common/assets/default_mannequin3.png'
-import defaultMannequinImage4 from '@/common/assets/default_mannequin4.png'
 import {
   ModelViewer,
   ActionButtons,
@@ -19,8 +16,19 @@ import {
   saveCoordination,
   validateCoordinationData,
 } from '@/features/mypage/apis/saveCoordinationApi'
+import {
+  updateMannequin,
+  getMannequins,
+  getMannequinErrorMessage,
+  getMannequinListErrorMessage,
+  type Mannequin,
+} from '@/features/mypage/apis/mannequinApi'
+import { useAuthStore } from '@/common/auth/stores/authStore'
 
 const MyPage = () => {
+  // Auth store 연동
+  const { isLoggedIn, member } = useAuthStore()
+
   // Wishlist store 연동
   const {
     wishlistItems: apiWishlistItems,
@@ -48,7 +56,6 @@ const MyPage = () => {
     defaultMannequinImage,
   )
   const [isDragOver, setIsDragOver] = useState(false)
-  const [currentAvatarIndex, setCurrentAvatarIndex] = useState(0)
 
   // 코디 선택 관련 상태
   const [isSelectionMode, setIsSelectionMode] = useState(false)
@@ -58,19 +65,70 @@ const MyPage = () => {
   }>({})
   const [isSaving, setIsSaving] = useState(false)
 
-  // 아바타 이미지 배열
-  const avatarImages = [
-    defaultMannequinImage,
-    defaultMannequinImage1,
-    defaultMannequinImage3,
-    defaultMannequinImage4,
-  ]
+  // 마네킹 업로드 관련 상태
+  const [isUploading, setIsUploading] = useState(false)
 
-  // 컴포넌트 마운트 시 데이터 가져오기
+  // 마네킹 목록 및 현재 선택된 마네킹 (고정 4개)
+  const [mannequins, setMannequins] = useState<Mannequin[]>([])
+  const [selectedMannequinIndex, setSelectedMannequinIndex] = useState(0)
+
+  // 마네킹 이미지 표시용 배열 (4개 고정)
+  const getMannequinImages = () => {
+    const images = []
+    for (let i = 0; i < 4; i++) {
+      if (
+        mannequins[i] &&
+        mannequins[i].mannequinImageUrl !== 'default_mannequin_image'
+      ) {
+        images.push(mannequins[i].mannequinImageUrl)
+      } else {
+        images.push(defaultMannequinImage)
+      }
+    }
+    return images
+  }
+
+  // 마네킹 목록 가져오기 함수 (실제 API 스펙에 맞게 수정)
+  const fetchMannequins = async () => {
+    if (!isLoggedIn) return
+
+    try {
+      const result = await getMannequins()
+
+      if (result.success) {
+        console.log('마네킹 목록 조회 성공:', result.data)
+        setMannequins(result.data) // 직접 배열로 설정
+
+        // 첫 번째 마네킹을 기본 선택 및 이미지 설정
+        if (result.data.length > 0) {
+          setSelectedMannequinIndex(0)
+          // 현재 선택된 마네킹의 이미지로 설정 (기본 이미지가 아닌 경우)
+          if (result.data[0].mannequinImageUrl !== 'default_mannequin_image') {
+            setMannequinImage(result.data[0].mannequinImageUrl)
+          }
+          console.log('첫 번째 마네킹 선택:', result.data[0])
+        }
+      }
+    } catch (error) {
+      console.error('마네킹 목록 조회 실패:', error)
+
+      // API 에러 처리
+      if (error && typeof error === 'object' && 'code' in error) {
+        const errorCode = (error as { code: number }).code
+        const errorMessage = getMannequinListErrorMessage(errorCode)
+        console.error('마네킹 조회 에러:', errorMessage)
+      }
+    }
+  }
+
+  // 로그인된 경우에만 데이터 가져오기
   useEffect(() => {
-    fetchWishlist()
-    fetchCoordination()
-  }, [fetchWishlist, fetchCoordination])
+    if (isLoggedIn) {
+      fetchWishlist()
+      fetchCoordination()
+      fetchMannequins()
+    }
+  }, [isLoggedIn, fetchWishlist, fetchCoordination])
 
   // 스토어의 activeCategory와 로컬 상태 동기화
   useEffect(() => {
@@ -126,17 +184,134 @@ const MyPage = () => {
     }
   }
 
-  const processUploadedFile = (file: File) => {
-    if (file && file.type.startsWith('image/')) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const imageUrl = e.target?.result as string
-        setMannequinImage(imageUrl)
+  // 이미지 압축 함수
+  const compressImage = (
+    file: File,
+    maxWidth = 800,
+    quality = 0.8,
+  ): Promise<File> => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas')
+      const ctx = canvas.getContext('2d')!
+      const img = new Image()
+
+      img.onload = () => {
+        // 비율 유지하면서 크기 조정
+        const ratio = Math.min(maxWidth / img.width, maxWidth / img.height)
+        canvas.width = img.width * ratio
+        canvas.height = img.height * ratio
+
+        // 이미지 그리기
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+
+        // 압축된 파일로 변환
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              const compressedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              })
+              resolve(compressedFile)
+            } else {
+              resolve(file)
+            }
+          },
+          'image/jpeg',
+          quality,
+        )
       }
-      reader.readAsDataURL(file)
-      setShowUploadModal(false)
-    } else {
+
+      img.src = URL.createObjectURL(file)
+    })
+  }
+
+  const processUploadedFile = async (file: File) => {
+    if (!file || !file.type.startsWith('image/')) {
       alert('이미지 파일만 업로드할 수 있습니다.')
+      return
+    }
+
+    if (!isLoggedIn || !member) {
+      alert('로그인이 필요합니다.')
+      return
+    }
+
+    if (isUploading) return
+
+    try {
+      setIsUploading(true)
+
+      // 파일 크기 체크 (5MB 이상이면 압축)
+      let processedFile = file
+      if (file.size > 5 * 1024 * 1024) {
+        console.log('파일 크기가 5MB 이상이므로 압축합니다.')
+        processedFile = await compressImage(file)
+        console.log(`압축 완료: ${file.size} -> ${processedFile.size} bytes`)
+      }
+
+      // 최종 크기 체크 (10MB 제한)
+      if (processedFile.size > 10 * 1024 * 1024) {
+        alert('파일 크기가 너무 큽니다. 10MB 이하의 이미지를 업로드해주세요.')
+        return
+      }
+
+      // 현재 선택된 마네킹 ID 확인
+      if (mannequins.length === 0) {
+        alert('마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.')
+        return
+      }
+
+      const selectedMannequin = mannequins[selectedMannequinIndex]
+      const mannequinId = selectedMannequin.mannequinId
+      console.log(
+        '선택된 마네킹 ID:',
+        mannequinId,
+        '인덱스:',
+        selectedMannequinIndex,
+      )
+
+      // API 호출로 마네킹 이미지 변경
+      const result = await updateMannequin(mannequinId, processedFile)
+
+      if (result.success) {
+        // 성공 시 업로드된 이미지 URL로 마네킹 이미지 업데이트
+        setMannequinImage(result.data.mannequinImageUrl)
+
+        // 마네킹 목록 데이터도 업데이트
+        const updatedMannequins = [...mannequins]
+        updatedMannequins[selectedMannequinIndex] = {
+          ...updatedMannequins[selectedMannequinIndex],
+          mannequinImageUrl: result.data.mannequinImageUrl,
+        }
+        setMannequins(updatedMannequins)
+
+        alert('마네킹 이미지가 성공적으로 변경되었습니다!')
+        setShowUploadModal(false)
+        console.log('마네킹 업데이트 완료:', result.data)
+      }
+    } catch (error: unknown) {
+      console.error('마네킹 이미지 변경 실패:', error)
+
+      // API 에러 처리
+      if (error && typeof error === 'object' && 'code' in error) {
+        const errorCode = (error as { code: number }).code
+        let errorMessage = getMannequinErrorMessage(errorCode)
+
+        // 특별히 네트워크 에러인 경우 추가 정보 제공
+        if (errorCode === -10000) {
+          errorMessage +=
+            '\n\n가능한 원인:\n• 네트워크 연결 문제\n• 서버 접속 불가\n• 파일 크기 제한 초과 (서버 한도: 보통 1-5MB)'
+        }
+
+        alert(errorMessage)
+      } else {
+        alert(
+          '마네킹 이미지 변경에 실패했습니다.\n\n가능한 원인:\n• CORS 정책 문제 (서버 설정 필요)\n• 파일 크기가 서버 한도 초과\n• 네트워크 연결 문제',
+        )
+      }
+    } finally {
+      setIsUploading(false)
     }
   }
 
@@ -232,28 +407,37 @@ const MyPage = () => {
   const canSave =
     Boolean(selectedItems.upperId || selectedItems.lowerId) && !isSaving
 
-  // 모델 뷰어 핸들러들
+  // 마네킹 선택 핸들러들
   const handleLeftArrow = () => {
     const newIndex =
-      currentAvatarIndex === 0
-        ? avatarImages.length - 1
-        : currentAvatarIndex - 1
-    setCurrentAvatarIndex(newIndex)
-    setMannequinImage(avatarImages[newIndex])
+      selectedMannequinIndex === 0 ? 3 : selectedMannequinIndex - 1
+    setSelectedMannequinIndex(newIndex)
+    updateMannequinImage(newIndex)
   }
 
   const handleRightArrow = () => {
     const newIndex =
-      currentAvatarIndex === avatarImages.length - 1
-        ? 0
-        : currentAvatarIndex + 1
-    setCurrentAvatarIndex(newIndex)
-    setMannequinImage(avatarImages[newIndex])
+      selectedMannequinIndex === 3 ? 0 : selectedMannequinIndex + 1
+    setSelectedMannequinIndex(newIndex)
+    updateMannequinImage(newIndex)
   }
 
   const handleThumbnailClick = (index: number) => {
-    setCurrentAvatarIndex(index)
-    setMannequinImage(avatarImages[index])
+    setSelectedMannequinIndex(index)
+    updateMannequinImage(index)
+  }
+
+  // 마네킹 이미지 업데이트 함수
+  const updateMannequinImage = (index: number) => {
+    if (
+      mannequins[index] &&
+      mannequins[index].mannequinImageUrl !== 'default_mannequin_image'
+    ) {
+      setMannequinImage(mannequins[index].mannequinImageUrl)
+    } else {
+      setMannequinImage(defaultMannequinImage)
+    }
+    console.log('마네킹 선택 변경:', index, mannequins[index])
   }
 
   return (
@@ -262,8 +446,8 @@ const MyPage = () => {
         <ModelSection>
           <ModelViewer
             mannequinImage={mannequinImage}
-            currentAvatarIndex={currentAvatarIndex}
-            avatarImages={avatarImages}
+            currentAvatarIndex={selectedMannequinIndex}
+            avatarImages={getMannequinImages()}
             onLeftArrow={handleLeftArrow}
             onRightArrow={handleRightArrow}
             onThumbnailClick={handleThumbnailClick}
@@ -274,6 +458,7 @@ const MyPage = () => {
             onSelectClick={handleSelectClick}
             isSelectionMode={isSelectionMode}
             canSave={canSave}
+            isUploading={isUploading}
           />
         </ModelSection>
 

@@ -6,6 +6,7 @@ interface ActionButtonsProps {
   onSelectClick: () => void
   isSelectionMode: boolean
   canSave: boolean
+  isUploading?: boolean
 }
 
 const ActionButtons = ({
@@ -14,10 +15,13 @@ const ActionButtons = ({
   onSelectClick,
   isSelectionMode,
   canSave,
+  isUploading = false,
 }: ActionButtonsProps) => {
   return (
     <ActionButtonsContainer>
-      <UploadButton onClick={onUploadClick}>사진 업로드</UploadButton>
+      <UploadButton onClick={onUploadClick} disabled={isUploading}>
+        {isUploading ? '업로드 중...' : '사진 업로드'}
+      </UploadButton>
       {isSelectionMode ? (
         <SaveButton onClick={onSaveClick} disabled={!canSave}>
           코디 저장
@@ -40,20 +44,20 @@ const ActionButtonsContainer = styled.div`
   z-index: 10;
 `
 
-const UploadButton = styled.button`
+const UploadButton = styled.button<{ disabled?: boolean }>`
   width: 96px;
   height: 32px;
-  background-color: #404040;
+  background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#404040')};
   color: #ffffff;
   border: none;
   border-radius: 4px;
   font-family: 'Signika Negative', sans-serif;
   font-weight: 600;
   font-size: 14px;
-  cursor: pointer;
+  cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
 
   &:hover {
-    background-color: #333333;
+    background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#333333')};
   }
 `
 
