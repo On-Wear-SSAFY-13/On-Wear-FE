@@ -5,6 +5,8 @@ import ProductCard from '@/common/components/ProductCard'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   getPopularProducts,
+  addToWishlist,
+  getLikedProducts,
   type PopularProduct,
 } from '@/features/hotitems/apis/hotItemsApi'
 import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
@@ -46,10 +48,21 @@ export default function HotItemsPage() {
     null,
   )
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [likedProducts, setLikedProducts] = useState<Set<string>>(new Set())
+  const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
 
   const currentCategories =
     selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
+
+  // 찜한 상품 목록 가져오기
+  const fetchLikedProducts = useCallback(async () => {
+    try {
+      const likedProducts = await getLikedProducts()
+      const likedIds = new Set(likedProducts.map((item) => item.productId))
+      setLikedProductIds(likedIds)
+    } catch (err) {
+      console.error('Error fetching liked products:', err)
+    }
+  }, [])
 
   const fetchProducts = useCallback(async () => {
     setLoading(true)
@@ -59,7 +72,13 @@ export default function HotItemsPage() {
       const categoryParam = `${selectedCategory}/${selectedSubCategory}`
       const response = await getPopularProducts(categoryParam, page, 12)
       if (response.success && response.data) {
-        setProducts(response.data.popularClothes.content)
+        // 상품 목록에 찜한 상태 추가
+        const productsWithLikedStatus =
+          response.data.popularClothes.content.map((product) => ({
+            ...product,
+            isLiked: likedProductIds.has(product.productId),
+          }))
+        setProducts(productsWithLikedStatus)
         setTotalPages(response.data.popularClothes.totalPages)
       } else {
         setError(response.message || '상품을 불러오는데 실패했습니다.')
@@ -70,7 +89,12 @@ export default function HotItemsPage() {
     } finally {
       setLoading(false)
     }
-  }, [selectedCategory, selectedSubCategory, page])
+  }, [selectedCategory, selectedSubCategory, page, likedProductIds])
+
+  // 컴포넌트 마운트 시 찜한 상품 목록 가져오기
+  useEffect(() => {
+    fetchLikedProducts()
+  }, [fetchLikedProducts])
 
   useEffect(() => {
     fetchProducts()
@@ -120,16 +144,31 @@ export default function HotItemsPage() {
     setPage(newPage)
   }
 
-  const handleToggleLike = (productId: string) => {
-    setLikedProducts((prev) => {
-      const newSet = new Set(prev)
-      if (newSet.has(productId)) {
-        newSet.delete(productId)
-      } else {
-        newSet.add(productId)
+  const handleToggleLike = async (productId: string) => {
+    try {
+      const response = await addToWishlist(productId)
+      if (response.status === 200) {
+        // 찜한 상품 목록 업데이트
+        setLikedProductIds((prev) => {
+          const newSet = new Set(prev)
+          if (newSet.has(productId)) {
+            newSet.delete(productId)
+          } else {
+            newSet.add(productId)
+          }
+          return newSet
+        })
+
+        // 상품 목록의 하트 상태 업데이트
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
+          ),
+        )
       }
-      return newSet
-    })
+    } catch (error) {
+      console.error('찜하기/찜 취소 처리 중 오류 발생:', error)
+    }
   }
 
   return (
@@ -192,10 +231,10 @@ export default function HotItemsPage() {
                   brand: product.productBrand,
                   price: product.productPrice,
                   imageUrl: product.productImageUrl,
-                  liked: likedProducts.has(product.productId),
+                  liked: product.isLiked,
                 }}
                 onClick={handleProductClick}
-                onToggleLike={() => handleToggleLike(product.productId)}
+                onToggleLike={handleToggleLike}
               />
             ))}
           </div>
