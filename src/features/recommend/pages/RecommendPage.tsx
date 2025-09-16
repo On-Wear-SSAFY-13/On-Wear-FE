@@ -3,16 +3,32 @@ import { css } from '@emotion/react'
 // import { useState } from 'react'
 import RecommendHead from '@/features/recommend/components/RecommendHead'
 import RecommendBody from '@/features/recommend/components/RecommendBody'
+import IsHotItemsBody from '@/features/recommend/components/IsHotItemsBody'
+import { useAuthStore } from '@/common/auth'
 
 export default function RecommendPage() {
-  const nickname = '홍길동'
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn)
+  const member = useAuthStore((state) => state.member)
+  const updateUserInfoFromToken = useAuthStore(
+    (state) => state.updateUserInfoFromToken,
+  )
+
+  // 사용자 정보가 기본값인 경우 JWT에서 업데이트
+  if (
+    isLoggedIn &&
+    member &&
+    (member.memberName === 'User' || member.memberEmail === 'user@example.com')
+  ) {
+    updateUserInfoFromToken()
+  }
+
   return (
     <div>
       <div css={headStyle}>
-        <RecommendHead nickname={nickname} />
+        <RecommendHead member={member} />
       </div>
       <div css={bodyStyle}>
-        <RecommendBody />
+        {isLoggedIn && member ? <RecommendBody /> : <IsHotItemsBody />}
       </div>
     </div>
   )
