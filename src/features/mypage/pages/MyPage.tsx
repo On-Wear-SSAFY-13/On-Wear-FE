@@ -23,6 +23,7 @@ import {
   getMannequins,
   type Mannequin,
 } from '@/features/mypage/apis/mannequinApi'
+import { tryOnClothes, type TryOnRequest } from '@/features/mypage/apis/tryOn'
 import { useAuthStore } from '@/common/auth/stores/authStore'
 
 const MyPage = () => {
@@ -43,6 +44,7 @@ const MyPage = () => {
   // Coordination store 연동
   const {
     coordinationItems: apiCoordinationItems,
+    rawCoordinationData,
     isLoading: coordinationLoading,
     error: coordinationError,
     fetchCoordination,
@@ -64,6 +66,9 @@ const MyPage = () => {
     lowerId?: string
   }>({})
   const [isSaving, setIsSaving] = useState(false)
+
+  // 시착하기 관련 상태
+  const [isTryingOn, setIsTryingOn] = useState(false)
 
   // 마네킹 업로드/삭제 관련 상태
   const [isUploading, setIsUploading] = useState(false)
@@ -199,8 +204,8 @@ const MyPage = () => {
       }
       setMannequins(updatedMannequins)
 
-      // updateMannequinImage 함수를 사용하여 UI 업데이트
-      updateMannequinImage(selectedMannequinIndex)
+      // 즉시 디폴트 마네킹 이미지로 UI 업데이트
+      setMannequinImage(defaultMannequinImage)
 
       alert('마네킹 이미지가 삭제되었습니다.')
     } catch (error) {
@@ -364,6 +369,165 @@ const MyPage = () => {
     }
   }
 
+  // 시착하기 함수
+  const handleTryOn = async (itemId: string, itemType: string) => {
+    if (isTryingOn) return
+
+    try {
+      setIsTryingOn(true)
+
+      // 현재 선택된 마네킹 정보 가져오기
+      const selectedMannequin = mannequins[selectedMannequinIndex]
+      if (!selectedMannequin) {
+        alert('마네킹을 선택해주세요.')
+        return
+      }
+
+      // 시착하기 요청 데이터 준비
+      let tryOnData: TryOnRequest
+
+      if (itemType === 'full') {
+        // 전체 코디인 경우: coordinationId에서 실제 upperId, lowerId 찾기
+        const coordinationId = parseInt(itemId.replace('-full', ''))
+        const rawData = apiCoordinationItems.find(
+          (item) =>
+            item.coordinationId === coordinationId && item.isFullCoordination,
+        )
+
+        if (!rawData) {
+          alert('코디 정보를 찾을 수 없습니다.')
+          return
+        }
+
+        // rawCoordinationData에서 실제 ID 정보 가져오기
+        const originalData = rawCoordinationData.find(
+          (data) => data.coordinationId === coordinationId,
+        )
+
+        if (!originalData?.upperId || !originalData?.lowerId) {
+          alert('전체 코디 정보가 불완전합니다.')
+          return
+        }
+
+        tryOnData = {
+          mannequinId: selectedMannequin.mannequinId,
+          upperId: originalData.upperId,
+          lowerId: originalData.lowerId,
+        }
+      } else {
+        // 단일 아이템인 경우: 기존 로직
+        const actualItemId = itemId.includes('-')
+          ? itemId.split('-')[0]
+          : itemId
+        tryOnData = {
+          mannequinId: selectedMannequin.mannequinId,
+          ...(itemType === 'top'
+            ? { upperId: actualItemId }
+            : { lowerId: actualItemId }),
+        }
+      }
+
+      // 디버깅: 전송할 데이터 확인
+      console.log('🔍 시착하기 요청 데이터:', {
+        selectedMannequin,
+        itemId,
+        itemType,
+        tryOnData,
+      })
+
+      // 시착하기 API 호출
+      const response = await tryOnClothes(tryOnData)
+
+      // 🔍 디버깅: API 응답 전체 구조 확인
+      console.log('🔍 API 응답 전체:', response)
+      console.log('🔍 응답 키들:', Object.keys(response))
+      console.log('🔍 data 객체:', response.data)
+      console.log(
+        '🔍 data 키들:',
+        response.data ? Object.keys(response.data) : 'data 없음',
+      )
+
+      // 마네킹 이미지 즉시 업데이트 - data 객체에서 찾기
+      const imageUrl =
+        response.data?.UnionImageUrl ||
+        response.data?.unionImageUrl ||
+        response.data?.imageUrl ||
+        response.data?.image_url ||
+        response.UnionImageUrl ||
+        response.unionImageUrl ||
+        response.imageUrl ||
+        response.image_url
+
+      if (!imageUrl) {
+        throw new Error(
+          'AI 이미지 URL을 받지 못했습니다. 서버 응답을 확인해주세요.',
+        )
+      }
+
+      // 캐시 방지를 위한 타임스탬프 추가
+      const cacheBustingUrl = `${imageUrl}?t=${Date.now()}`
+
+      console.log('🔍 시착 이미지 업데이트 시작:', {
+        이전_이미지: mannequinImage,
+        새_이미지: cacheBustingUrl,
+      })
+
+      setMannequinImage(cacheBustingUrl)
+
+      // 로컬 상태에서도 마네킹 이미지 업데이트
+      const updatedMannequins = [...mannequins]
+      updatedMannequins[selectedMannequinIndex] = {
+        ...updatedMannequins[selectedMannequinIndex],
+        mannequinImageUrl: cacheBustingUrl,
+      }
+      setMannequins(updatedMannequins)
+
+      // 추가: 즉시 강제 리렌더링으로 ModelImage까지 확실히 업데이트
+      setTimeout(() => {
+        console.log('🔍 강제 리렌더링 실행:', cacheBustingUrl)
+        setMannequinImage(cacheBustingUrl)
+        updateMannequinImage(selectedMannequinIndex)
+      }, 50)
+
+      // 추가: 더블 체크 - React 상태 업데이트 확실히 보장
+      setTimeout(() => {
+        console.log('🔍 더블 체크 실행:', cacheBustingUrl)
+        setMannequinImage(`${imageUrl}?t=${Date.now() + 1}`)
+      }, 200)
+
+      console.log('✅ 시착하기 성공 - 이미지 업데이트 완료:', {
+        originalImageUrl: imageUrl,
+        cacheBustingUrl: cacheBustingUrl,
+        mannequinIndex: selectedMannequinIndex,
+        fullResponse: response,
+      })
+    } catch (error) {
+      console.error('시착하기 실패:', error)
+
+      let errorMessage = '시착하기에 실패했습니다.'
+
+      if (error instanceof AxiosError && error.response) {
+        const status = error.response.status
+        if (status === 400) {
+          errorMessage = '잘못된 요청입니다. 상품 정보를 확인해주세요.'
+        } else if (status === 401) {
+          errorMessage = '로그인이 필요합니다.'
+        } else if (status === 404) {
+          errorMessage = '마네킹 또는 상품을 찾을 수 없습니다.'
+        } else if (status === 500) {
+          errorMessage =
+            'AI 서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message
+        }
+      }
+
+      alert(errorMessage)
+    } finally {
+      setIsTryingOn(false)
+    }
+  }
+
   // 코디 선택 모드 진입
   const handleSelectClick = () => {
     // 찜목록 탭이 아니면 찜목록으로 전환
@@ -523,6 +687,8 @@ const MyPage = () => {
               isSelectionMode={isSelectionMode}
               selectedItems={selectedItems}
               onItemSelect={handleItemSelect}
+              onTryOn={handleTryOn}
+              isTryingOn={isTryingOn}
             />
           </GridContainer>
         </SidePanel>

@@ -21,6 +21,8 @@ interface HybridScrollGridProps {
   isSelectionMode?: boolean
   selectedItems?: { upperId?: string; lowerId?: string }
   onItemSelect?: (itemId: string, itemType: string) => void
+  onTryOn?: (itemId: string, itemType: string) => void
+  isTryingOn?: boolean
 }
 
 const HybridScrollGrid = ({
@@ -34,6 +36,8 @@ const HybridScrollGrid = ({
   isSelectionMode = false,
   selectedItems = {},
   onItemSelect,
+  onTryOn,
+  isTryingOn = false,
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -307,35 +311,96 @@ const HybridScrollGrid = ({
 
                   {codiItem?.isFullCoordination ? (
                     // 전체 코디 (상의 + 하의): 이미지를 절반씩 나눠서 표시
-                    <SplitCoordinationImage>
-                      <UpperHalf
-                        style={{
-                          backgroundImage: `url(${codiItem.upperImage})`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center bottom', // 상의 이미지의 하단 부분 표시
-                          backgroundRepeat: 'no-repeat',
-                        }}
-                      />
-                      <LowerHalf
-                        style={{
-                          backgroundImage: `url(${codiItem.lowerImage})`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center top', // 하의 이미지의 상단 부분 표시
-                          backgroundRepeat: 'no-repeat',
-                        }}
-                      />
+                    <SplitCoordinationImage
+                      className="clothing-image"
+                      data-image-container="split"
+                    >
+                      <UpperHalf $imageUrl={codiItem.upperImage} />
+                      <LowerHalf $imageUrl={codiItem.lowerImage} />
                     </SplitCoordinationImage>
                   ) : (
                     // 단일 상품 또는 찜목록: 기존과 동일한 방식
                     <ClothingImage
-                      style={{
-                        backgroundImage: `url(${item.image})`,
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                        backgroundRepeat: 'no-repeat',
-                      }}
+                      className="clothing-image"
+                      data-image-container="single"
+                      $imageUrl={item.image}
                     />
                   )}
+
+                  {/* 호버 시 나타나는 버튼 오버레이 */}
+                  <HoverOverlay data-hover-overlay>
+                    <TryOnButton
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        if (onTryOn && !isTryingOn) {
+                          onTryOn(item.id, item.type)
+                        }
+                      }}
+                      disabled={isTryingOn}
+                    >
+                      {isTryingOn ? 'AI 처리중... (최대 1분)' : '시착하기'}
+                    </TryOnButton>
+                    <DetailButton
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        // TODO: 상세페이지 이동 로직 예정
+                        console.log('상세페이지 클릭:', item.id)
+                      }}
+                    >
+                      상세 페이지
+                    </DetailButton>
+
+                    {/* 컬러 복원용 이미지 레이어 */}
+                    {codiItem?.isFullCoordination ? (
+                      // 전체 코디(상의+하의): 상/하의 분리된 컬러 복원
+                      <ColorRestoreLayer
+                        className="color-restore-layer split-coordination"
+                        style={{
+                          background: 'transparent',
+                        }}
+                      >
+                        {/* 상의 부분 */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: '50%',
+                            backgroundImage: `url(${codiItem.upperImage})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center bottom',
+                            backgroundRepeat: 'no-repeat',
+                          }}
+                        />
+                        {/* 하의 부분 */}
+                        <div
+                          style={{
+                            position: 'absolute',
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            height: '50%',
+                            backgroundImage: `url(${codiItem.lowerImage})`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center top',
+                            backgroundRepeat: 'no-repeat',
+                          }}
+                        />
+                      </ColorRestoreLayer>
+                    ) : (
+                      // 단일 상품 (찜목록 또는 단일 코디): 전체 이미지 컬러 복원
+                      <ColorRestoreLayer
+                        className="color-restore-layer single-item"
+                        style={{
+                          backgroundImage: `url(${item.image})`,
+                          backgroundSize: 'cover',
+                          backgroundPosition: 'center',
+                          backgroundRepeat: 'no-repeat',
+                        }}
+                      />
+                    )}
+                  </HoverOverlay>
                 </ClothingItemCard>
               )
             })}
@@ -434,18 +499,54 @@ const ClothingItemCard = styled.div`
     transform: scale(1.03) translateY(-2px); /* 덜 강한 호버 효과 */
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12); /* 부드러운 그림자 */
   }
+
+  &:hover > div[data-hover-overlay] {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* 이미지 컨테이너에 강제로 흑백 효과 적용 */
+  &:hover .clothing-image {
+    filter: grayscale(100%) !important;
+  }
+
+  /* data attribute를 사용한 명확한 선택자 */
+  &:hover [data-image-container] {
+    filter: grayscale(100%) !important;
+  }
+
+  /* 더 구체적인 선택자로 확실하게 적용 */
+  &:hover [data-image-container='single'] {
+    filter: grayscale(100%) !important;
+  }
+
+  &:hover [data-image-container='split'] {
+    filter: grayscale(100%) !important;
+  }
+
+  /* HoverOverlay와 버튼들은 흑백 효과 제외 */
+  &:hover [data-hover-overlay],
+  &:hover [data-hover-overlay] * {
+    filter: none !important;
+  }
 `
 
-const ClothingImage = styled.div`
+const ClothingImage = styled.div<{ $imageUrl?: string }>`
   width: 100%;
   height: 100%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
-  background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23f0f0f0"/><path d="M20 15l5 5-5 5-5-5z" fill="%23ccc"/></svg>');
+  background-image: ${(props) =>
+    props.$imageUrl
+      ? `url(${props.$imageUrl})`
+      : `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" fill="%23f0f0f0"/><path d="M20 15l5 5-5 5-5-5z" fill="%23ccc"/></svg>')`};
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
   border-radius: 13px;
-  overflow: hidden; /* 이미지만 overflow hidden으로 유지 */
+  overflow: hidden;
+  transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: filter;
+  /* filter 속성 완전 제거 - 부모에서만 제어 */
 `
 
 // 전체 코디용 분할 이미지 컨테이너
@@ -456,15 +557,21 @@ const SplitCoordinationImage = styled.div`
   flex-direction: column;
   border-radius: 13px;
   overflow: hidden;
+  transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: filter;
+  /* filter 속성 완전 제거 - 부모에서만 제어 */
 `
 
 // 상의 이미지 (상단 절반)
-const UpperHalf = styled.div`
+const UpperHalf = styled.div<{ $imageUrl?: string }>`
   width: 100%;
   height: 50%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-image: ${(props) =>
+    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-repeat: no-repeat;
   background-size: cover;
+  background-position: center bottom; // 상의 이미지의 하단 부분 표시
   position: relative;
 
   &::after {
@@ -479,12 +586,15 @@ const UpperHalf = styled.div`
 `
 
 // 하의 이미지 (하단 절반)
-const LowerHalf = styled.div`
+const LowerHalf = styled.div<{ $imageUrl?: string }>`
   width: 100%;
   height: 50%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-image: ${(props) =>
+    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-repeat: no-repeat;
   background-size: cover;
+  background-position: center top; // 하의 이미지의 상단 부분 표시
 `
 
 const EmptyState = styled.div`
@@ -498,6 +608,7 @@ const EmptyState = styled.div`
 `
 
 const EmptyMessage = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: #666;
@@ -505,6 +616,7 @@ const EmptyMessage = styled.div`
 `
 
 const EmptySubMessage = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 14px;
   color: #999;
 `
@@ -539,6 +651,7 @@ const LoadingSpinner = styled.div`
 `
 
 const LoadingMessage = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 16px;
   color: #666;
 `
@@ -554,6 +667,7 @@ const ErrorState = styled.div`
 `
 
 const ErrorMessage = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 16px;
   font-weight: 500;
   color: #d32f2f;
@@ -567,6 +681,7 @@ const RetryButton = styled.button`
   color: white;
   border: none;
   border-radius: 6px;
+  font-family: 'NanumSquare', sans-serif;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
@@ -671,6 +786,7 @@ const PageInfo = styled.div`
 `
 
 const PageText = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: #333;
@@ -681,6 +797,7 @@ const PageText = styled.div`
 `
 
 const ItemsText = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 11px;
   color: #666;
 
@@ -748,6 +865,142 @@ const Checkbox = styled.input`
     border-color: #0056b3;
     box-shadow: 0 0 5px rgba(0, 123, 255, 0.3);
   }
+`
+
+// 호버 오버레이 관련 스타일드 컴포넌트
+const HoverOverlay = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  border-radius: 14px;
+  overflow: hidden;
+`
+
+const TryOnButton = styled.button<{ disabled?: boolean }>`
+  flex: 1;
+  background: ${(props) =>
+    props.disabled ? 'rgba(120, 120, 120, 0.3)' : 'rgba(187, 191, 202, 0.3)'};
+  color: ${(props) => (props.disabled ? '#ccc' : 'white')};
+  border: none;
+  font-family: 'NanumSquare', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+
+  &:hover {
+    background: ${(props) =>
+      props.disabled ? 'rgba(120, 120, 120, 0.3)' : 'rgba(187, 191, 202, 0.5)'};
+    transform: ${(props) => (props.disabled ? 'none' : 'translateY(-1px)')};
+  }
+
+  /* 시착하기 버튼 호버 시 컬러 복원 */
+  &:hover:not(:disabled) ~ .color-restore-layer {
+    opacity: 1;
+  }
+
+  /* 분할 코디(상의+하의)의 경우 상의 부분만 컬러 복원 */
+  &:hover:not(:disabled) ~ .color-restore-layer.split-coordination {
+    clip-path: inset(0 0 50% 0);
+  }
+
+  /* 단일 아이템(찜목록, 단일 코디)의 경우 전체 컬러 복원 */
+  &:hover:not(:disabled) ~ .color-restore-layer.single-item {
+    clip-path: inset(0 0 0 0);
+  }
+
+  &:active {
+    transform: ${(props) => (props.disabled ? 'none' : 'translateY(0)')};
+  }
+
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+  }
+`
+
+const DetailButton = styled.button`
+  flex: 1;
+  background: rgba(187, 191, 202, 0.3);
+  color: white;
+  border: none;
+  font-family: 'NanumSquare', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+
+  &:hover {
+    background: rgba(187, 191, 202, 0.5);
+    transform: translateY(1px);
+  }
+
+  /* 상세페이지 버튼 호버 시 컬러 복원 */
+  &:hover ~ .color-restore-layer {
+    opacity: 1;
+  }
+
+  /* 분할 코디(상의+하의)의 경우 하의 부분만 컬러 복원 */
+  &:hover ~ .color-restore-layer.split-coordination {
+    clip-path: inset(50% 0 0 0);
+  }
+
+  /* 단일 아이템(찜목록, 단일 코디)의 경우 전체 컬러 복원 */
+  &:hover ~ .color-restore-layer.single-item {
+    clip-path: inset(0 0 0 0);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  @media (max-width: 768px) {
+    font-size: 13px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+  }
+`
+
+// 컬러 복원용 레이어
+const ColorRestoreLayer = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  border-radius: 14px;
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+  pointer-events: none;
+  will-change: clip-path, opacity;
 `
 
 export default HybridScrollGrid

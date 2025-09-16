@@ -28,13 +28,13 @@ const ActionButtons = ({
           onClick={onUploadClick}
           disabled={isUploading || isDeleting}
         >
-          {isUploading ? '변경 중...' : '마네킹 이미지 변경'}
+          {isUploading ? '변경 중...' : '마네킹 이미지 등록'}
         </UploadButton>
         <DeleteButton
           onClick={onDeleteClick}
           disabled={isDeleting || isUploading}
         >
-          {isDeleting ? '삭제 중...' : '이미지 삭제'}
+          {isDeleting ? '삭제 중...' : '마네킹 이미지 삭제'}
         </DeleteButton>
       </ButtonGroup>
       {isSelectionMode ? (
@@ -73,7 +73,7 @@ const UploadButton = styled.button<{ disabled?: boolean }>`
   color: #ffffff;
   border: none;
   border-radius: 4px;
-  font-family: 'Signika Negative', sans-serif;
+  font-family: 'NanumSquare', sans-serif;
   font-weight: 600;
   font-size: 13px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
@@ -85,13 +85,13 @@ const UploadButton = styled.button<{ disabled?: boolean }>`
 `
 
 const DeleteButton = styled.button<{ disabled?: boolean }>`
-  width: 96px;
+  width: 130px;
   height: 32px;
   background-color: ${(props) => (props.disabled ? '#d0d0d0' : '#dc3545')};
   color: #ffffff;
   border: none;
   border-radius: 4px;
-  font-family: 'Signika Negative', sans-serif;
+  font-family: 'NanumSquare', sans-serif;
   font-weight: 600;
   font-size: 14px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
@@ -109,7 +109,7 @@ const SaveButton = styled.button<{ disabled?: boolean }>`
   color: #ffffff;
   border: none;
   border-radius: 4px;
-  font-family: 'Signika Negative', sans-serif;
+  font-family: 'NanumSquare', sans-serif;
   font-weight: 600;
   font-size: 14px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
@@ -127,7 +127,7 @@ const SelectButton = styled.button`
   color: #ffffff;
   border: none;
   border-radius: 4px;
-  font-family: 'Signika Negative', sans-serif;
+  font-family: 'NanumSquare', sans-serif;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;

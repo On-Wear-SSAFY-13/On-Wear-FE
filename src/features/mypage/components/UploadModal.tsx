@@ -88,6 +88,7 @@ const ModalHeader = styled.div`
 `
 
 const ModalTitle = styled.h2`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: #404040;
@@ -143,6 +144,7 @@ const UploadIcon = styled.div`
 `
 
 const UploadText = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 16px;
   font-weight: 500;
   color: #404040;
@@ -150,6 +152,7 @@ const UploadText = styled.div`
 `
 
 const UploadSubtext = styled.div`
+  font-family: 'NanumSquare', sans-serif;
   font-size: 14px;
   color: #666;
 `
