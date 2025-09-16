@@ -93,13 +93,14 @@ export default function HotItemsPage() {
 
       if (response.success && response.data) {
         const clothesData: ClothesData = {
-          id: response.data.productId,
-          brand: response.data.productBrand,
-          name: response.data.productName,
-          price: response.data.productPrice,
+          productId: response.data.productId,
+          productBrand: response.data.productBrand,
+          productName: response.data.productName,
+          productPrice: response.data.productPrice,
           productUrl: response.data.productUrl,
-          tags: response.data.styleList,
-          imageUrl: response.data.productImageUrl,
+          styleList: response.data.styleList,
+          productImageUrl: response.data.productImageUrl,
+          liked: response.data.isLiked,
         }
         setSelectedProduct(clothesData)
         setIsModalOpen(true)
@@ -173,12 +174,14 @@ export default function HotItemsPage() {
               <ProductCard
                 key={product.productId}
                 product={{
-                  id: product.productId,
-                  name: product.productName,
-                  brand: product.productBrand,
-                  price: product.productPrice,
-                  imageUrl: product.productImageUrl,
-                  liked: null,
+                  productId: product.productId,
+                  productName: product.productName,
+                  productBrand: product.productBrand,
+                  productPrice: product.productPrice,
+                  productImageUrl: product.productImageUrl,
+                  liked: false,
+                  productUrl: product.productUrl,
+                  styleList: product.styleList || [],
                 }}
                 onClick={handleProductClick}
                 onToggleLike={() => {}}

@@ -5,4 +5,7 @@ export type ClothesData = {
   productBrand: string
   productPrice: number
   productImageUrl: string
+  productUrl: string
+  styleList: Array<string> | null
+  liked: boolean
 }

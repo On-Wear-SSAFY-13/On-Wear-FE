@@ -31,7 +31,6 @@ export default function ProductCard({
     productName,
     productBrand,
     productPrice,
-    styleList = [],
   } = product
   const { member } = useAuthStore()
 

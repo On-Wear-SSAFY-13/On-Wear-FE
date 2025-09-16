@@ -5,11 +5,6 @@ import { useNavigate } from 'react-router-dom'
 import ProductCard from '@/common/components/ProductCard'
 import { getRecommendedProducts } from '@/features/recommend/apis/RecommendApis'
 
-type StyleTag = {
-  name: string
-  percentage: number
-}
-
 type RecommendedProduct = {
   productId: string
   similarityScore: number
@@ -30,7 +25,6 @@ export default function IsHotItemsBody() {
   const [error, setError] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const navigate = useNavigate()
-  const pageSize = 10
   const productsToShow = 10 // 한 번에 보여줄 상품 수
   const slideInterval = 5000 // 슬라이드 간격 (3초)
 

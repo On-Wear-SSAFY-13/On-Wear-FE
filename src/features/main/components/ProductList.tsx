@@ -2,7 +2,7 @@
 import { css } from '@emotion/react'
 import ProductCard from '@/common/components/ProductCard'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { getPopularProducts } from '@/features/main/apis/mainApi'
 import {
   addToWishlist,
@@ -45,9 +45,8 @@ export default function ProductList({ category }: { category: string }) {
   )
   const [wishlist, setWishlist] = useState<LikedProduct[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const { member } = useAuthStore()
-
+  console.log(wishlist)
   useEffect(() => {
     const loadData = async () => {
       try {
@@ -78,7 +77,6 @@ export default function ProductList({ category }: { category: string }) {
         setProducts(productsWithLikes)
       } catch (err) {
         console.error('데이터 로딩 중 오류:', err)
-        setError('데이터를 불러오는 데 실패했습니다.')
       }
     }
 
@@ -131,6 +129,9 @@ export default function ProductList({ category }: { category: string }) {
           productName: response.data.productName,
           productPrice: response.data.productPrice,
           productImageUrl: response.data.productImageUrl,
+          productUrl: response.data.productUrl,
+          styleList: response.data.styleList,
+          liked: response.data.isLiked,
         }
         setSelectedProduct(clothesData)
         setIsModalOpen(true)
