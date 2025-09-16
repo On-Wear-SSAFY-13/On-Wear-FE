@@ -30,26 +30,19 @@ export default function SortFilter({ onSortChange }: SortFilterProps) {
   ]
 
   return (
-    <SortFilterContainer>
-      <SortButtons>
-        {sortOptions.map((option) => (
-          <SortButton
-            key={option.key}
-            isActive={selectedSort === option.key}
-            onClick={() => handleSortSelect(option.key)}
-          >
-            {option.label}
-          </SortButton>
-        ))}
-      </SortButtons>
-    </SortFilterContainer>
+    <SortButtons>
+      {sortOptions.map((option) => (
+        <SortButton
+          key={option.key}
+          isActive={selectedSort === option.key}
+          onClick={() => handleSortSelect(option.key)}
+        >
+          {option.label}
+        </SortButton>
+      ))}
+    </SortButtons>
   )
 }
-
-const SortFilterContainer = styled.div`
-  // padding: 20px 0;
-  // margin-bottom: 30px;
-`
 
 const SortButtons = styled.div`
   display: flex;

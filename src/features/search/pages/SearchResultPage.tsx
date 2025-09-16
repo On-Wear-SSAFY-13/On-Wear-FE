@@ -1,16 +1,12 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import styled from '@emotion/styled'
-import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
-import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
 import PriceFilter from '@/features/search/components/PriceFilter'
 import SortFilter, {
   type SortOption,
 } from '@/features/search/components/SortFilter'
-import ProductCard from '@/common/components/ProductCard'
-import type { Product } from '@/common/components/ProductCard'
 
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams()
@@ -22,11 +18,6 @@ export default function SearchResultPage() {
     { min: number; max: number }[]
   >([])
   const [sortOption, setSortOption] = useState<SortOption | null>(null)
-  const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
-    null,
-  )
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [likedProducts, setLikedProducts] = useState<Set<number>>(new Set())
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
   const [searchValue, setSearchValue] = useState('')
   const [recentSearches, setRecentSearches] = useState<string[]>([])
@@ -153,177 +144,6 @@ export default function SearchResultPage() {
     setSortOption(sort)
   }
 
-  // ClothesData를 Product 타입으로 변환
-  const convertToProduct = (clothesData: ClothesData): Product => ({
-    id: clothesData.id,
-    name: clothesData.name,
-    brand: clothesData.brand,
-    price: clothesData.price,
-    imageUrl: clothesData.imageUrl,
-    liked: likedProducts.has(parseInt(clothesData.id)),
-  })
-
-  // 검색 결과용 목데이터
-  const mockResults: ClothesData[] = [
-    {
-      id: '1',
-      brand: 'Minimalist Co.',
-      name: '베이직 라운드 니트',
-      price: 49000,
-      productUrl: 'https://example.com/1',
-      tags: ['top'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/f0e4d9/333333?text=Product+1',
-    },
-    {
-      id: '2',
-      brand: 'Urban Style',
-      name: '슬림핏 데님 팬츠',
-      price: 68000,
-      productUrl: 'https://example.com/2',
-      tags: ['pants'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/c7d3d9/333333?text=Product+2',
-    },
-    {
-      id: '3',
-      brand: 'Comfy Wear',
-      name: '오버사이즈 니트',
-      price: 55000,
-      productUrl: 'https://example.com/3',
-      tags: ['top'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/e3e3e3/333333?text=Product+3',
-    },
-    {
-      id: '4',
-      brand: 'Heritage Label',
-      name: '클래식 트렌치 코트',
-      price: 189000,
-      productUrl: 'https://example.com/4',
-      tags: ['outer'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/a3b18a/ffffff?text=Product+4',
-    },
-    {
-      id: '5',
-      brand: 'Modern Fit',
-      name: '와이드 니트',
-      price: 72000,
-      productUrl: 'https://example.com/5',
-      tags: ['pants'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/9b9b9b/ffffff?text=Product+5',
-    },
-    {
-      id: '6',
-      brand: 'Cozy Moments',
-      name: '롱 가디건',
-      price: 85000,
-      productUrl: 'https://example.com/6',
-      tags: ['outer'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/d4a373/ffffff?text=Product+6',
-    },
-    {
-      id: '7',
-      brand: 'Stripe Co.',
-      name: '스트라이프 셔츠',
-      price: 45000,
-      productUrl: 'https://example.com/7',
-      tags: ['top'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/8d99ae/ffffff?text=Product+7',
-    },
-    {
-      id: '8',
-      brand: 'Chic Look',
-      name: '플리츠 스커트',
-      price: 58000,
-      productUrl: 'https://example.com/8',
-      tags: ['bottom'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/edae49/ffffff?text=Product+8',
-    },
-    {
-      id: '9',
-      brand: 'Winter Warm',
-      name: '숏패딩',
-      price: 125000,
-      productUrl: 'https://example.com/9',
-      tags: ['outer'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/2b2d42/ffffff?text=Product+9',
-    },
-    {
-      id: '10',
-      brand: 'Everyday Comfort',
-      name: '스탠다드 맨투맨',
-      price: 39000,
-      productUrl: 'https://example.com/10',
-      tags: ['top'],
-      imageUrl:
-        'https://via.placeholder.com/300x400/4a4e69/ffffff?text=Product+10',
-    },
-  ]
-
-  const filteredResults = mockResults
-    .filter(
-      (item) =>
-        item.name.toLowerCase().includes(query.toLowerCase()) ||
-        item.brand.toLowerCase().includes(query.toLowerCase()),
-    )
-    .filter((item) => {
-      // 가격 범위가 선택되지 않았으면 모든 상품 표시
-      if (priceRanges.length === 0) {
-        return true
-      }
-
-      // 선택된 가격 범위 중 하나라도 해당하면 표시
-      return priceRanges.some(
-        (range) => item.price >= range.min && item.price <= range.max,
-      )
-    })
-    .sort((a, b) => {
-      if (!sortOption) return 0
-
-      switch (sortOption) {
-        case 'name-asc':
-          return a.name.localeCompare(b.name, 'ko')
-        case 'name-desc':
-          return b.name.localeCompare(a.name, 'ko')
-        case 'price-high':
-          return b.price - a.price
-        case 'price-low':
-          return a.price - b.price
-        default:
-          return 0
-      }
-    })
-
-  const filters = [
-    { key: 'price', label: '가격별' },
-    { key: 'sort', label: '정렬' },
-  ]
-
-  const handleProductClick = (product: ClothesData) => {
-    setSelectedProduct(product)
-    setIsModalOpen(true)
-  }
-
-  const handleToggleLike = (productId: string) => {
-    const id = parseInt(productId)
-    setLikedProducts((prev) => {
-      const newSet = new Set(prev)
-      if (newSet.has(id)) {
-        newSet.delete(id)
-      } else {
-        newSet.add(id)
-      }
-      return newSet
-    })
-  }
-
   return (
     <Container>
       {/* 검색바 */}
@@ -379,28 +199,27 @@ export default function SearchResultPage() {
 
       {/* 검색 결과 헤더 */}
       <SearchHeader>
-        <SearchTitle>
-          "{query}" 검색 결과 ({filteredResults.length}개)
-        </SearchTitle>
+        <SearchTitle>"{query}" 검색 결과 (0개)</SearchTitle>
       </SearchHeader>
 
       {/* 필터 탭 */}
       <FilterTabs>
-        {filters.map((filterItem) => (
-          <FilterTab
-            key={filterItem.key}
-            isActive={activeFilter === filterItem.key}
-            onClick={() =>
-              setActiveFilter(
-                activeFilter === filterItem.key
-                  ? null
-                  : (filterItem.key as 'price' | 'sort'),
-              )
-            }
-          >
-            {filterItem.label}
-          </FilterTab>
-        ))}
+        <FilterTab
+          isActive={activeFilter === 'price'}
+          onClick={() =>
+            setActiveFilter(activeFilter === 'price' ? null : 'price')
+          }
+        >
+          가격별
+        </FilterTab>
+        <FilterTab
+          isActive={activeFilter === 'sort'}
+          onClick={() =>
+            setActiveFilter(activeFilter === 'sort' ? null : 'sort')
+          }
+        >
+          정렬
+        </FilterTab>
       </FilterTabs>
 
       {/* 가격 필터 */}
@@ -455,32 +274,10 @@ export default function SearchResultPage() {
       )}
 
       {/* 검색 결과 */}
-      {filteredResults.length > 0 ? (
-        <ResultsGrid>
-          {filteredResults.map((item) => (
-            <ProductCard
-              key={item.id}
-              product={convertToProduct(item)}
-              onToggleLike={(id) => handleToggleLike(id)}
-              onClick={() => handleProductClick(item)}
-            />
-          ))}
-        </ResultsGrid>
-      ) : (
-        <NoResults>
-          <NoResultsTitle>검색 결과가 없습니다</NoResultsTitle>
-          <NoResultsText>다른 검색어로 다시 시도해보세요</NoResultsText>
-        </NoResults>
-      )}
-
-      {/* 상품 상세 모달 */}
-      {selectedProduct && (
-        <ClothesDetailModal
-          open={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          data={selectedProduct}
-        />
-      )}
+      <NoResults>
+        <NoResultsTitle>검색 결과가 없습니다</NoResultsTitle>
+        <NoResultsText>API 연동 후 검색 결과가 표시됩니다</NoResultsText>
+      </NoResults>
     </Container>
   )
 }
@@ -645,31 +442,6 @@ const FilterTab = styled.button<{ isActive: boolean }>`
   }
 `
 
-const ResultsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-`
-
-const NoResults = styled.div`
-  text-align: center;
-  padding: 60px 20px;
-`
-
-const NoResultsTitle = styled.h2`
-  font-size: 20px;
-  font-weight: 600;
-  color: #333;
-  margin: 0 0 10px 0;
-`
-
-const NoResultsText = styled.p`
-  font-size: 16px;
-  color: #666;
-  margin: 0;
-`
-
 const ActiveFilters = styled.div`
   margin-bottom: 20px;
   padding: 16px;
@@ -723,4 +495,22 @@ const RemoveFilterButton = styled.button`
   &:hover {
     background: rgba(255, 255, 255, 0.2);
   }
+`
+
+const NoResults = styled.div`
+  text-align: center;
+  padding: 60px 20px;
+`
+
+const NoResultsTitle = styled.h2`
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 10px 0;
+`
+
+const NoResultsText = styled.p`
+  font-size: 16px;
+  color: #666;
+  margin: 0;
 `
