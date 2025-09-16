@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
   getWishlist,
-  getErrorMessage,
+  getWishlistErrorMessage,
 } from '@/features/mypage/apis/wishlistApi'
 import {
   type WishlistItem,
@@ -107,7 +107,7 @@ export const useWishlistStore = create<WishlistState>()(
           if (error && typeof error === 'object' && 'isApiError' in error) {
             const apiError = error as ApiError
             if (apiError.isApiError) {
-              errorMessage = getErrorMessage(apiError.code)
+              errorMessage = getWishlistErrorMessage(apiError.code)
 
               // 토큰 관련 에러인 경우 로그인 페이지로 리다이렉트
               if (apiError.code === -10502) {

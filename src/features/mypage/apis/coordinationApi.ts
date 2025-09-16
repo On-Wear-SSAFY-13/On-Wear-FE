@@ -1,4 +1,7 @@
-import apiInstance, { handleApiError } from '@/common/core/apiInstance'
+import apiInstance, {
+  handleApiError,
+  getCommonErrorMessage,
+} from '@/common/core/apiInstance'
 import { type CoordinationApiResponse } from '@/features/mypage/types'
 
 /**
@@ -16,13 +19,16 @@ export const getCoordination = async (): Promise<CoordinationApiResponse> => {
   }
 }
 
-// 에러 메시지를 사용자 친화적으로 변환
+// 코디 목록 에러 메시지 변환 (공통 에러 우선, 특수 에러만 처리)
 export const getCoordinationErrorMessage = (errorCode: number): string => {
+  // 공통 에러 메시지 먼저 확인
+  const commonMessage = getCommonErrorMessage(errorCode)
+  if (commonMessage !== '알 수 없는 오류가 발생했습니다.') {
+    return commonMessage
+  }
+
+  // 코디 목록 특수 에러 처리
   switch (errorCode) {
-    case -10502:
-      return '로그인 정보가 만료되었습니다. 다시 로그인해주세요.'
-    case -10402:
-      return '사용자 정보를 찾을 수 없습니다.'
     default:
       return '내 코디 목록을 불러올 수 없습니다.'
   }
