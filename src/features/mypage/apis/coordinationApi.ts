@@ -1,7 +1,4 @@
-import apiInstance, {
-  handleApiError,
-  getCommonErrorMessage,
-} from '@/common/core/apiInstance'
+import apiInstance, { handleApiError } from '@/common/core/apiInstance'
 import { type CoordinationApiResponse } from '@/features/mypage/types'
 
 /**
