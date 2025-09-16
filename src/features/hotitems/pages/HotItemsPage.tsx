@@ -56,7 +56,8 @@ export default function HotItemsPage() {
     setError(null)
 
     try {
-      const response = await getPopularProducts(selectedSubCategory, page, 10)
+      const categoryParam = `${selectedCategory}/${selectedSubCategory}`
+      const response = await getPopularProducts(categoryParam, page, 12)
       if (response.success && response.data) {
         setProducts(response.data.popularClothes.content)
         setTotalPages(response.data.popularClothes.totalPages)
@@ -69,7 +70,7 @@ export default function HotItemsPage() {
     } finally {
       setLoading(false)
     }
-  }, [selectedSubCategory, page])
+  }, [selectedCategory, selectedSubCategory, page])
 
   useEffect(() => {
     fetchProducts()
@@ -202,15 +203,53 @@ export default function HotItemsPage() {
           {/* 페이지네이션 */}
           {totalPages > 1 && (
             <div css={paginationStyle}>
-              {Array.from({ length: totalPages }, (_, i) => (
-                <button
-                  key={i}
-                  css={[pageButtonStyle, page === i && activePageButtonStyle]}
-                  onClick={() => handlePageChange(i)}
-                >
-                  {i + 1}
-                </button>
-              ))}
+              {(() => {
+                const groupSize = 10 // 한 번에 보여줄 페이지 수
+                const currentGroup = Math.floor(page / groupSize) // 현재 그룹 인덱스
+                const startPage = currentGroup * groupSize
+                const endPage = Math.min(startPage + groupSize, totalPages)
+
+                return (
+                  <>
+                    {/* 이전 그룹 버튼 */}
+                    {startPage > 0 && (
+                      <button
+                        css={pageButtonStyle}
+                        onClick={() => handlePageChange(startPage - 1)}
+                      >
+                        &lt;
+                      </button>
+                    )}
+
+                    {/* 현재 그룹의 페이지 버튼들 */}
+                    {Array.from({ length: endPage - startPage }, (_, i) => {
+                      const pageIndex = startPage + i
+                      return (
+                        <button
+                          key={pageIndex}
+                          css={[
+                            pageButtonStyle,
+                            page === pageIndex && activePageButtonStyle,
+                          ]}
+                          onClick={() => handlePageChange(pageIndex)}
+                        >
+                          {pageIndex + 1}
+                        </button>
+                      )
+                    })}
+
+                    {/* 다음 그룹 버튼 */}
+                    {endPage < totalPages && (
+                      <button
+                        css={pageButtonStyle}
+                        onClick={() => handlePageChange(endPage)}
+                      >
+                        &gt;
+                      </button>
+                    )}
+                  </>
+                )
+              })()}
             </div>
           )}
         </>
