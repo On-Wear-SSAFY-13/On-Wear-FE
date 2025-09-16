@@ -1,12 +1,12 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import ProductCard from '@/common/components/ProductCard'
+import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import { useState, useCallback, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { getPopularProducts } from '@/features/main/apis/mainApi'
 import { addToWishlist } from '@/features/main/apis/mainApi'
-import { useAuthStore } from '@/common/auth'
-import { sendUserMetrics } from '@/features/main/apis/mainApi'
+import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 type PopularProduct = {
   productId: string
@@ -27,14 +27,15 @@ type LikeActionLog = {
 
 export default function ProductList({ category }: { category: string }) {
   const [products, setProducts] = useState<PopularProduct[]>([])
-  const { member, isLoggedIn } = useAuthStore()
-  console.log(member)
-  console.log(isLoggedIn)
-  // 인기 상품 불러오기
+  const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
+    null,
+  )
+  const [isModalOpen, setIsModalOpen] = useState(false)
+
   const fetchProducts = useCallback(async () => {
     try {
       const response = await getPopularProducts(category, 0, 10)
-      const productsInfo = response.data.data.popularClothes.content
+      const productsInfo = response.data?.data?.popularClothes?.content || []
       setProducts(productsInfo)
     } catch (err) {
       console.error('Error fetching popular products:', err)
@@ -45,9 +46,31 @@ export default function ProductList({ category }: { category: string }) {
     fetchProducts()
   }, [fetchProducts])
 
-  const navigate = useNavigate()
-  const handleProductClick = (productId: string) => {
-    navigate(`/product/${productId}`)
+  const handleProductClick = async (productId: string) => {
+    try {
+      const response = await getProductDetail(productId)
+
+      if (response.success && response.data) {
+        const clothesData: ClothesData = {
+          id: response.data.productId,
+          brand: response.data.productBrand,
+          name: response.data.productName,
+          price: response.data.productPrice,
+          productUrl: response.data.productUrl,
+          tags: response.data.styleList,
+          imageUrl: response.data.productImageUrl,
+        }
+        setSelectedProduct(clothesData)
+        setIsModalOpen(true)
+      }
+    } catch (err) {
+      console.error('Error fetching product detail:', err)
+    }
+  }
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false)
+    setSelectedProduct(null)
   }
 
   const transformedProducts = products.map((product) => ({
@@ -110,16 +133,27 @@ export default function ProductList({ category }: { category: string }) {
   }
 
   return (
-    <ul css={gridStyle}>
-      {transformedProducts.map((p) => (
-        <ProductCard
-          key={p.id}
-          product={p}
-          onClick={handleProductClick}
-          onToggleLike={onToggleLike(p.id)}
+    <>
+      <ul css={gridStyle}>
+        {transformedProducts.map((p) => (
+          <ProductCard
+            key={p.id}
+            product={p}
+            onClick={handleProductClick}
+            onToggleLike={onToggleLike(p.id)}
+          />
+        ))}
+      </ul>
+
+      {/* 상품 상세 모달 */}
+      {selectedProduct && (
+        <ClothesDetailModal
+          open={isModalOpen}
+          onClose={handleCloseModal}
+          data={selectedProduct}
         />
-      ))}
-    </ul>
+      )}
+    </>
   )
 }
 
