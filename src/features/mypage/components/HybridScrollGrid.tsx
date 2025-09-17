@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState, useMemo, useCallback } from 'react'
+import { useRef, useEffect, useState, useMemo, useCallback, memo } from 'react'
 import styled from '@emotion/styled'
 import { gsap } from 'gsap'
 import { Observer } from 'gsap/Observer'
@@ -292,6 +292,11 @@ const HybridScrollGrid = ({
               const codiItem = isCodiItem ? (item as CodiClothingItem) : null
               const cardId = `${item.id}-${pageIndex}-${itemIndex}`
 
+              // 이미지 URL들을 직접 계산 (최적화를 위해 상수로 추출)
+              const upperImage = codiItem?.upperImage
+              const lowerImage = codiItem?.lowerImage
+              const singleImage = item.image
+
               return (
                 <ClothingItemCard key={cardId} className="clothing-item-card">
                   {/* 체크박스 (찜목록에서 선택 모드일 때만 표시) */}
@@ -316,8 +321,8 @@ const HybridScrollGrid = ({
                       className="clothing-image"
                       data-image-container="split"
                     >
-                      <UpperHalf $imageUrl={codiItem.upperImage} />
-                      <LowerHalf $imageUrl={codiItem.lowerImage} />
+                      <MemoizedUpperHalf $imageUrl={upperImage} />
+                      <MemoizedLowerHalf $imageUrl={lowerImage} />
                     </SplitCoordinationImage>
                   ) : (
                     // 단일 상품 또는 찜목록: 기존과 동일한 방식
@@ -363,40 +368,32 @@ const HybridScrollGrid = ({
                     // 전체 코디의 경우: 상/하의 분리된 흑백 오버레이
                     <>
                       {/* 상의 부분 흑백 오버레이 (시착하기 버튼에 대응) */}
-                      <GrayscaleOverlay
+                      <MemoizedGrayscaleOverlay
                         className="grayscale-overlay try-on-overlay"
-                        style={{
-                          backgroundImage: `url(${codiItem.upperImage})`,
-                          clipPath: 'inset(0 0 50% 0)', // 상단 50% 영역
-                        }}
+                        $imageUrl={upperImage}
+                        $clipPath="inset(0 0 50% 0)"
                       />
                       {/* 하의 부분 흑백 오버레이 (상세페이지 버튼에 대응) */}
-                      <GrayscaleOverlay
+                      <MemoizedGrayscaleOverlay
                         className="grayscale-overlay detail-overlay"
-                        style={{
-                          backgroundImage: `url(${codiItem.lowerImage})`,
-                          clipPath: 'inset(50% 0 0 0)', // 하단 50% 영역
-                        }}
+                        $imageUrl={lowerImage}
+                        $clipPath="inset(50% 0 0 0)"
                       />
                     </>
                   ) : (
                     // 단일 상품의 경우: 전체 이미지를 반으로 나눈 흑백 오버레이
                     <>
                       {/* 상단 50% 흑백 오버레이 (시착하기 버튼에 대응) */}
-                      <GrayscaleOverlay
+                      <MemoizedGrayscaleOverlay
                         className="grayscale-overlay try-on-overlay"
-                        style={{
-                          backgroundImage: `url(${item.image})`,
-                          clipPath: 'inset(0 0 50% 0)', // 상단 50% 영역
-                        }}
+                        $imageUrl={singleImage}
+                        $clipPath="inset(0 0 50% 0)"
                       />
                       {/* 하단 50% 흑백 오버레이 (상세페이지 버튼에 대응) */}
-                      <GrayscaleOverlay
+                      <MemoizedGrayscaleOverlay
                         className="grayscale-overlay detail-overlay"
-                        style={{
-                          backgroundImage: `url(${item.image})`,
-                          clipPath: 'inset(50% 0 0 0)', // 하단 50% 영역
-                        }}
+                        $imageUrl={singleImage}
+                        $clipPath="inset(50% 0 0 0)"
                       />
                     </>
                   )}
@@ -988,12 +985,14 @@ const DetailButton = styled.button`
 `
 
 // 흑백 필터 오버레이 레이어
-const GrayscaleOverlay = styled.div`
+const GrayscaleOverlay = styled.div<{ $imageUrl?: string; $clipPath?: string }>`
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
+  background-image: ${(props) =>
+    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -1003,7 +1002,45 @@ const GrayscaleOverlay = styled.div`
   transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 15; /* 이미지 위에, 버튼 아래 */
   pointer-events: none;
-  will-change: opacity;
+  will-change: opacity, filter; /* GPU 가속을 위한 최적화 */
+  clip-path: ${(props) => props.$clipPath || 'none'};
+  backface-visibility: hidden; /* 브라우저 최적화 */
+  transform: translateZ(0); /* 하드웨어 가속 강제 */
 `
+
+// React.memo로 최적화된 GrayscaleOverlay 컴포넌트
+const MemoizedGrayscaleOverlay = memo<{
+  className?: string
+  $imageUrl?: string
+  $clipPath?: string
+}>(({ className, $imageUrl, $clipPath }) => {
+  return (
+    <GrayscaleOverlay
+      className={className}
+      $imageUrl={$imageUrl}
+      $clipPath={$clipPath}
+    />
+  )
+})
+
+MemoizedGrayscaleOverlay.displayName = 'MemoizedGrayscaleOverlay'
+
+// React.memo로 최적화된 UpperHalf 컴포넌트
+const MemoizedUpperHalf = memo<{
+  $imageUrl?: string
+}>(({ $imageUrl }) => {
+  return <UpperHalf $imageUrl={$imageUrl} />
+})
+
+MemoizedUpperHalf.displayName = 'MemoizedUpperHalf'
+
+// React.memo로 최적화된 LowerHalf 컴포넌트
+const MemoizedLowerHalf = memo<{
+  $imageUrl?: string
+}>(({ $imageUrl }) => {
+  return <LowerHalf $imageUrl={$imageUrl} />
+})
+
+MemoizedLowerHalf.displayName = 'MemoizedLowerHalf'
 
 export default HybridScrollGrid
