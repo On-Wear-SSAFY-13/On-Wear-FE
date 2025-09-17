@@ -336,16 +336,16 @@ export default function HotItemsPage() {
   const handleProductClick = async (productId: string) => {
     try {
       const response = await getProductDetail(productId)
-
       if (response.success && response.data) {
         const clothesData: ClothesData = {
-          id: response.data.productId,
-          brand: response.data.productBrand,
-          name: response.data.productName,
-          price: response.data.productPrice,
+          productId: response.data.productId,
+          productBrand: response.data.productBrand,
+          productName: response.data.productName,
+          productPrice: response.data.productPrice,
           productUrl: response.data.productUrl,
-          tags: response.data.styleList,
-          imageUrl: response.data.productImageUrl,
+          styleList: response.data.styleList,
+          productImageUrl: response.data.productImageUrl,
+          liked: response.data.isLiked,
         }
         setSelectedProduct(clothesData)
         setIsModalOpen(true)

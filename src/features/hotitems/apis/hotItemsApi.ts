@@ -6,7 +6,9 @@ export interface PopularProduct {
   productBrand: string
   productName: string
   productPrice: number
-  isLiked: boolean
+  productUrl: string
+  styleList: Array<string> | null
+  liked: boolean
 }
 
 export interface PopularClothesResponse {
