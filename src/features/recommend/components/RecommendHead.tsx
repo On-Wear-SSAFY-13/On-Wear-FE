@@ -56,13 +56,13 @@ const containerStyle = css`
 const titleRowStyle = css`
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 `
 
 const titleStyle = css`
   margin: 0;
   font-size: 30px;
-  font-weight: 700;
+  font-weight: 800;
 `
 const tooltipContainerStyle = css`
   position: relative;

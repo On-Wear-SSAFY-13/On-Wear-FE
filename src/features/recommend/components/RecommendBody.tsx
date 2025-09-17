@@ -53,7 +53,7 @@ export default function RecommendBody() {
   const [visibleProducts, setVisibleProducts] = useState<Product[]>([])
   const [styleTags, setStyleTags] = useState<StyleTag[]>([])
   const [wishlist, setWishlist] = useState<LikedProduct[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [state, setState] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const navigate = useNavigate()
   const productsToShow = 10 // 한 번에 보여줄 상품 수
@@ -67,17 +67,17 @@ export default function RecommendBody() {
       const wishlistProducts = response.data.data
       setWishlist(wishlistProducts)
     } catch (err) {
-      setError('찜 목록을 불러오지 못했어요.')
+      setState('찜 목록을 불러오지 못했어요.')
       console.error('Error fetching wishlist products:', err)
     }
   }, [])
 
   // 인기 상품 불러오기
   const fetchProducts = useCallback(async () => {
-    setError(null)
+    setState(null)
 
     try {
-      const response = await getRecommendedProducts(0, 20, member_id)
+      const response = await getRecommendedProducts(0, 100, member_id)
       const { recommended_products, styleTags: tags } = response.data
         .result as RecommendResponse
 
@@ -90,9 +90,14 @@ export default function RecommendBody() {
       )
 
       setProducts(productsWithLikes)
-      setStyleTags(tags.slice(0, 3)) // 상위 3개 스타일 태그만 선택
+
+      if (tags) {
+        setStyleTags(tags.slice(0, 3)) // 상위 3개 스타일 태그만 선택
+      } else {
+        setState(`지금은 데이터가 없어, 대신 인기 상품을 먼저 보여드려요.`)
+        console.log('No style tags found.')
+      }
     } catch (err) {
-      setError('추천 상품을 불러오지 못했어요.')
       console.error('Error fetching recommended products:', err)
     }
   }, [member_id, wishlist])
@@ -210,7 +215,7 @@ export default function RecommendBody() {
 
   return (
     <div css={containerStyle}>
-      {error && <div css={errorStyle}>{error}</div>}
+      {state && <div css={stateStyle}>{state}</div>}
 
       <div css={styleTagsContainerStyle}>
         {styleTags.map(([tag]) => (
@@ -276,18 +281,18 @@ const containerStyle = css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 40px;
   max-width: 1200px;
   width: 100%;
-  margin: 0 auto;
+  margin: -4px auto;
   overflow: hidden;
 `
 
-const errorStyle = css`
+const stateStyle = css`
   text-align: center;
-  padding: 20px;
-  color: #e03131;
-  font-size: 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #868e96; /* 진한 블랙에 가까운 톤 */
+  margin-bottom: 8px;
 `
 
 const styleTagsContainerStyle = css`
