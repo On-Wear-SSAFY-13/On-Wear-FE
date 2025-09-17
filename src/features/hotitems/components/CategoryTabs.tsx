@@ -33,7 +33,7 @@ export default function CategoryTabs({
           ]}
           onClick={() => onCategoryChange('upper')}
         >
-          상의
+          Upper
         </button>
         <button
           css={[
@@ -42,7 +42,7 @@ export default function CategoryTabs({
           ]}
           onClick={() => onCategoryChange('lower')}
         >
-          하의
+          Lower
         </button>
       </div>
 

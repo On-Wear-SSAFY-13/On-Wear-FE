@@ -16,23 +16,23 @@ import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 type CategoryType = 'upper' | 'lower'
 
 const UPPER_CATEGORIES = [
-  { key: 'hoodie', label: '후드' },
-  { key: 'knitSweater', label: '니트' },
-  { key: 'longSleeve', label: '긴팔' },
-  { key: 'manToManSweat', label: '맨투맨' },
-  { key: 'piqueCollarTee', label: '폴로' },
-  { key: 'shirtBlouse', label: '셔츠' },
-  { key: 'shortSleeve', label: '반팔' },
-  { key: 'sleevelessTee', label: '민소매' },
+  { key: 'hoodie', label: 'Hoodie' },
+  { key: 'knitSweater', label: 'Knit' },
+  { key: 'longSleeve', label: 'Long Sleeve' },
+  { key: 'manToManSweat', label: 'Sweatshirt' },
+  { key: 'piqueCollarTee', label: 'Polo' },
+  { key: 'shirtBlouse', label: 'Shirt' },
+  { key: 'shortSleeve', label: 'Short Sleeve' },
+  { key: 'sleevelessTee', label: 'Sleeveless' },
 ]
 
 const LOWER_CATEGORIES = [
-  { key: 'cotton', label: '면' },
-  { key: 'denim', label: '데님' },
-  { key: 'leggings', label: '레깅스' },
-  { key: 'short', label: '반바지' },
-  { key: 'suit', label: '정장' },
-  { key: 'training', label: '트레이닝' },
+  { key: 'cotton', label: 'Cotton' },
+  { key: 'denim', label: 'Denim' },
+  { key: 'leggings', label: 'Leggings' },
+  { key: 'short', label: 'Shorts' },
+  { key: 'suit', label: 'Suit' },
+  { key: 'training', label: 'Training' },
 ]
 
 interface CategoryProducts {
