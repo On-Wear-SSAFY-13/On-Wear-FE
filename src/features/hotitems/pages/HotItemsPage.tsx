@@ -215,7 +215,8 @@ export default function HotItemsPage() {
 
     // likedProductIds가 비어있어도 로드하도록 수정
     loadSelectedCategory()
-  }, [selectedCategory, fetchCategoryProducts, categoryProducts])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, fetchCategoryProducts])
 
   // Intersection Observer 설정
   useEffect(() => {
@@ -462,7 +463,6 @@ export default function HotItemsPage() {
       if (updatedLogs.length >= 5) {
         try {
           await sendUserMetrics(updatedLogs)
-          // console.log('찜 목록이 5개가 되어 서버로 전송되었습니다.')
           // 저장 후 세션 스토리지 비우기 등 추가 로직
           sessionStorage.removeItem('liked_products')
         } catch (error) {
