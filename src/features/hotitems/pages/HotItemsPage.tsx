@@ -46,7 +46,7 @@ export default function HotItemsPage() {
     null,
   )
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [likedProducts, setLikedProducts] = useState<Set<string>>(new Set())
+  const [, setLikedProducts] = useState<Set<string>>(new Set())
 
   const currentCategories =
     selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
@@ -91,7 +91,6 @@ export default function HotItemsPage() {
   const handleProductClick = async (productId: string) => {
     try {
       const response = await getProductDetail(productId)
-
       if (response.success && response.data) {
         const clothesData: ClothesData = {
           productId: response.data.productId,
