@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import styled from '@emotion/styled'
 import { AxiosError } from 'axios'
+import { RefreshCw } from 'lucide-react'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
 import {
   ModelViewer,
@@ -57,6 +58,20 @@ const MyPage = () => {
   const [mannequinImage, setMannequinImage] = useState<string>(
     defaultMannequinImage,
   )
+  const [originalMannequinImage, setOriginalMannequinImage] = useState<string>(
+    defaultMannequinImage,
+  )
+  // 원본 마네킹 이미지들을 저장하는 상태 (썸네일용)
+  const [originalMannequinImages, setOriginalMannequinImages] = useState<
+    string[]
+  >([
+    defaultMannequinImage,
+    defaultMannequinImage,
+    defaultMannequinImage,
+    defaultMannequinImage,
+  ])
+  // 첫 시착 여부를 추적하는 상태
+  const [isFirstTryOn, setIsFirstTryOn] = useState(true)
   const [isDragOver, setIsDragOver] = useState(false)
 
   // 코디 선택 관련 상태
@@ -69,10 +84,16 @@ const MyPage = () => {
 
   // 시착하기 관련 상태
   const [isTryingOn, setIsTryingOn] = useState(false)
+  // 현재 시착된 상의/하의 추적
+  const [currentTryOnItems, setCurrentTryOnItems] = useState<{
+    upperId?: string
+    lowerId?: string
+  }>({})
 
   // 마네킹 업로드/삭제 관련 상태
   const [isUploading, setIsUploading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isDownloading, setIsDownloading] = useState(false)
 
   // 마네킹 목록 및 현재 선택된 마네킹 (고정 4개)
   const [mannequins, setMannequins] = useState<Mannequin[]>([])
@@ -103,6 +124,20 @@ const MyPage = () => {
 
       if (result.success) {
         setMannequins(result.data)
+
+        // 초기 원본 마네킹 이미지들 설정
+        const initialImages = []
+        for (let i = 0; i < 4; i++) {
+          if (
+            result.data[i] &&
+            result.data[i].mannequinImageUrl !== 'default_mannequin_image'
+          ) {
+            initialImages.push(result.data[i].mannequinImageUrl)
+          } else {
+            initialImages.push(defaultMannequinImage)
+          }
+        }
+        setOriginalMannequinImages(initialImages)
 
         // 첫 번째 마네킹을 기본 선택 및 이미지 설정
         if (result.data.length > 0) {
@@ -297,6 +332,8 @@ const MyPage = () => {
       if (result.success) {
         // 성공 시 업로드된 이미지 URL로 마네킹 이미지 업데이트
         setMannequinImage(result.data.mannequinImageUrl)
+        // 새로 업로드된 이미지를 원본 이미지로도 설정
+        setOriginalMannequinImage(result.data.mannequinImageUrl)
 
         // 마네킹 목록 데이터도 업데이트
         const updatedMannequins = [...mannequins]
@@ -376,6 +413,26 @@ const MyPage = () => {
     try {
       setIsTryingOn(true)
 
+      // 첫 번째 시착 시에만 원본 이미지 저장
+      if (isFirstTryOn) {
+        setOriginalMannequinImage(mannequinImage)
+
+        // 시착 전 모든 마네킹 이미지들을 원본으로 저장 (썸네일용)
+        const currentImages = []
+        for (let i = 0; i < 4; i++) {
+          if (
+            mannequins[i] &&
+            mannequins[i].mannequinImageUrl !== 'default_mannequin_image'
+          ) {
+            currentImages.push(mannequins[i].mannequinImageUrl)
+          } else {
+            currentImages.push(defaultMannequinImage)
+          }
+        }
+        setOriginalMannequinImages(currentImages)
+        setIsFirstTryOn(false)
+      }
+
       // 현재 선택된 마네킹 정보 가져오기
       const selectedMannequin = mannequins[selectedMannequinIndex]
       if (!selectedMannequin) {
@@ -415,16 +472,32 @@ const MyPage = () => {
           lowerId: originalData.lowerId,
         }
       } else {
-        // 단일 아이템인 경우: 기존 로직
+        // 단일 아이템인 경우: 누적 시착 로직
         const actualItemId = itemId.includes('-')
           ? itemId.split('-')[0]
           : itemId
-        tryOnData = {
+
+        // 현재 시착된 아이템들과 새로운 아이템 조합
+        const newTryOnData: TryOnRequest = {
           mannequinId: selectedMannequin.mannequinId,
-          ...(itemType === 'top'
-            ? { upperId: actualItemId }
-            : { lowerId: actualItemId }),
         }
+
+        // 새로 선택한 아이템 추가
+        if (itemType === 'top') {
+          newTryOnData.upperId = actualItemId
+          // 기존 하의가 있으면 유지
+          if (currentTryOnItems.lowerId) {
+            newTryOnData.lowerId = currentTryOnItems.lowerId
+          }
+        } else if (itemType === 'bottom') {
+          newTryOnData.lowerId = actualItemId
+          // 기존 상의가 있으면 유지
+          if (currentTryOnItems.upperId) {
+            newTryOnData.upperId = currentTryOnItems.upperId
+          }
+        }
+
+        tryOnData = newTryOnData
       }
 
       // 시착하기 API 호출
@@ -447,6 +520,45 @@ const MyPage = () => {
         )
       }
 
+      // 현재 시착된 아이템 상태 업데이트
+      if (itemType === 'full') {
+        // 전체 코디인 경우
+        const originalData = rawCoordinationData.find(
+          (data) =>
+            data.coordinationId === parseInt(itemId.replace('-full', '')),
+        )
+        if (originalData) {
+          setCurrentTryOnItems({
+            upperId: originalData.upperId || undefined,
+            lowerId: originalData.lowerId || undefined,
+          })
+        }
+      } else {
+        // 단일 아이템인 경우 - tryOnData와 일치하게 상태 업데이트
+        const actualItemId = itemId.includes('-')
+          ? itemId.split('-')[0]
+          : itemId
+
+        // API 요청에서 사용한 것과 동일한 로직으로 상태 업데이트
+        const newItemState: { upperId?: string; lowerId?: string } = {}
+
+        if (itemType === 'top') {
+          newItemState.upperId = actualItemId
+          // 기존 하의가 있으면 유지
+          if (currentTryOnItems.lowerId) {
+            newItemState.lowerId = currentTryOnItems.lowerId
+          }
+        } else if (itemType === 'bottom') {
+          newItemState.lowerId = actualItemId
+          // 기존 상의가 있으면 유지
+          if (currentTryOnItems.upperId) {
+            newItemState.upperId = currentTryOnItems.upperId
+          }
+        }
+
+        setCurrentTryOnItems(newItemState)
+      }
+
       // 캐시 방지를 위한 타임스탬프 추가
       const cacheBustingUrl = `${imageUrl}?t=${Date.now()}`
 
@@ -460,13 +572,12 @@ const MyPage = () => {
       }
       setMannequins(updatedMannequins)
 
-      // 즉시 강제 리렌더링으로 ModelImage까지 확실히 업데이트
+      // 이미지 업데이트 확실히 반영
       setTimeout(() => {
         setMannequinImage(cacheBustingUrl)
-        updateMannequinImage(selectedMannequinIndex)
       }, 50)
 
-      // 더블 체크 - React 상태 업데이트 확실히 보장
+      // 상태 업데이트 확실히 보장
       setTimeout(() => {
         setMannequinImage(`${imageUrl}?t=${Date.now() + 1}`)
       }, 200)
@@ -589,52 +700,174 @@ const MyPage = () => {
     updateMannequinImage(index)
   }
 
-  // 마네킹 이미지 업데이트 함수
+  // 마네킹 전환 시 이미지 업데이트
   const updateMannequinImage = (index: number) => {
-    if (
-      mannequins[index] &&
-      mannequins[index].mannequinImageUrl !== 'default_mannequin_image'
-    ) {
-      setMannequinImage(mannequins[index].mannequinImageUrl)
-    } else {
-      setMannequinImage(defaultMannequinImage)
+    const imageUrl =
+      mannequins[index]?.mannequinImageUrl !== 'default_mannequin_image'
+        ? mannequins[index].mannequinImageUrl
+        : defaultMannequinImage
+
+    setMannequinImage(imageUrl)
+    setOriginalMannequinImage(imageUrl)
+
+    // 시착 상태 초기화
+    setCurrentTryOnItems({})
+    setIsFirstTryOn(true)
+
+    // 원본 이미지들 업데이트
+    const currentImages = []
+    for (let i = 0; i < 4; i++) {
+      if (
+        mannequins[i] &&
+        mannequins[i].mannequinImageUrl !== 'default_mannequin_image'
+      ) {
+        currentImages.push(mannequins[i].mannequinImageUrl)
+      } else {
+        currentImages.push(defaultMannequinImage)
+      }
     }
+    setOriginalMannequinImages(currentImages)
   }
 
-  // 마네킹 이미지 다운로드 함수 (Canvas 우회)
+  // 마네킹 이미지 초기화
+  const handleResetMannequin = () => {
+    setMannequinImage(originalMannequinImage)
+
+    // 썸네일 이미지 원본 복원
+    const updatedMannequins = [...mannequins]
+    for (let i = 0; i < 4; i++) {
+      if (updatedMannequins[i]) {
+        const originalImageUrl = originalMannequinImages[i]
+        updatedMannequins[i].mannequinImageUrl =
+          originalImageUrl === defaultMannequinImage
+            ? 'default_mannequin_image'
+            : originalImageUrl
+      }
+    }
+    setMannequins(updatedMannequins)
+
+    // 시착 상태 초기화
+    setCurrentTryOnItems({})
+    setIsFirstTryOn(true)
+  }
+
+  // 마네킹 이미지 다운로드
   const handleDownloadClick = async () => {
+    if (isDownloading) return
+
     try {
       // 현재 표시되고 있는 마네킹 이미지 URL 가져오기
-      const imageUrl = mannequinImage
+      let imageUrl = mannequinImage
 
       if (!imageUrl || imageUrl === defaultMannequinImage) {
         alert('다운로드할 마네킹 이미지가 없습니다.')
         return
       }
 
+      setIsDownloading(true)
+
+      // 캐시 버스팅 파라미터 제거하여 깨끗한 URL 만들기
+      if (imageUrl.includes('?t=')) {
+        imageUrl = imageUrl.split('?t=')[0]
+      }
+
       const fileName = `mannequin-image-${Date.now()}.png`
 
-      // Canvas 사용 시 Tainted 오류 발생하므로 직접 다운로드 방식 사용
       console.log('이미지 다운로드를 시작합니다:', imageUrl)
 
-      // 브라우저의 네이티브 다운로드 기능 사용
-      const link = document.createElement('a')
-      link.href = imageUrl
-      link.download = fileName
-      link.style.display = 'none'
+      try {
+        const isDevelopment = import.meta.env.DEV
+        let response: Response
 
-      // 브라우저가 다운로드로 처리하도록 속성 설정
-      link.setAttribute('target', '_self')
-      link.setAttribute('rel', 'noopener')
+        if (isDevelopment) {
+          // 개발환경: Vite 프록시 사용
+          const proxyUrl = imageUrl.replace(
+            'https://myssafy.s3.us-east-1.amazonaws.com',
+            '/api/s3',
+          )
+          console.log('개발환경 - 프록시 URL로 변환:', proxyUrl)
 
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+          response = await fetch(proxyUrl, {
+            method: 'GET',
+            headers: {
+              Accept: 'image/*',
+            },
+            mode: 'cors',
+          })
+        } else {
+          // 배포환경: 직접 S3 URL 사용 (CORS 정책에 의존)
+          console.log('배포환경 - 직접 S3 URL 사용:', imageUrl)
 
-      console.log('이미지 다운로드가 시작되었습니다.')
+          response = await fetch(imageUrl, {
+            method: 'GET',
+            headers: {
+              Accept: 'image/*',
+            },
+            mode: 'cors',
+          })
+        }
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+
+        const blob = await response.blob()
+
+        // Blob을 사용하여 다운로드
+        const blobUrl = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = blobUrl
+        link.download = fileName
+        link.style.display = 'none'
+
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+
+        // 메모리 정리
+        window.URL.revokeObjectURL(blobUrl)
+
+        console.log('이미지 다운로드가 완료되었습니다.')
+      } catch (fetchError) {
+        console.warn(
+          'Fetch 다운로드 실패, 직접 링크 방식으로 시도:',
+          fetchError,
+        )
+
+        // 두 번째 시도: 직접 링크 다운로드 (CORS 문제 시 fallback)
+        const link = document.createElement('a')
+        link.href = imageUrl
+        link.download = fileName
+        link.style.display = 'none'
+        link.setAttribute('target', '_blank')
+        link.setAttribute('rel', 'noopener noreferrer')
+
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+
+        console.log('직접 링크 다운로드가 시작되었습니다.')
+      }
     } catch (error) {
       console.error('이미지 다운로드 실패:', error)
-      alert('이미지 다운로드에 실패했습니다.')
+
+      // 사용자 친화적인 에러 메시지
+      let errorMessage = '이미지 다운로드에 실패했습니다.'
+
+      if (
+        error instanceof TypeError &&
+        error.message.includes('Failed to fetch')
+      ) {
+        errorMessage =
+          '네트워크 오류로 이미지 다운로드에 실패했습니다. 인터넷 연결을 확인해 주세요.'
+      } else if (error instanceof Error && error.message.includes('CORS')) {
+        errorMessage =
+          '이미지 서버 설정으로 인해 다운로드에 실패했습니다. 우클릭하여 "이미지를 다른 이름으로 저장"을 시도해 보세요.'
+      }
+
+      alert(errorMessage)
+    } finally {
+      setIsDownloading(false)
     }
   }
 
@@ -642,14 +875,22 @@ const MyPage = () => {
     <MyPageContainer>
       <MainContent>
         <ModelSection>
-          <ModelViewer
-            mannequinImage={mannequinImage}
-            currentAvatarIndex={selectedMannequinIndex}
-            avatarImages={getMannequinImages()}
-            onLeftArrow={handleLeftArrow}
-            onRightArrow={handleRightArrow}
-            onThumbnailClick={handleThumbnailClick}
-          />
+          <ModelViewerContainer>
+            <ModelViewer
+              mannequinImage={mannequinImage}
+              currentAvatarIndex={selectedMannequinIndex}
+              avatarImages={getMannequinImages()}
+              onLeftArrow={handleLeftArrow}
+              onRightArrow={handleRightArrow}
+              onThumbnailClick={handleThumbnailClick}
+            />
+            <ResetButton
+              onClick={handleResetMannequin}
+              title="마네킹 이미지 초기화"
+            >
+              <RefreshCw size={20} />
+            </ResetButton>
+          </ModelViewerContainer>
           <ActionButtons
             onUploadClick={handleUploadClick}
             onDeleteClick={handleDeleteClick}
@@ -660,6 +901,7 @@ const MyPage = () => {
             canSave={canSave}
             isUploading={isUploading}
             isDeleting={isDeleting}
+            isDownloading={isDownloading}
           />
         </ModelSection>
 
@@ -758,6 +1000,53 @@ const ModelSection = styled.div`
     width: 100%;
     padding: 10px 16px;
     align-items: center;
+  }
+`
+
+const ModelViewerContainer = styled.div`
+  position: relative;
+  width: 100%;
+`
+
+const ResetButton = styled.button`
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #666;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  z-index: 10;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 1);
+    color: #333;
+    transform: rotate(180deg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: rotate(180deg) scale(0.95);
+  }
+
+  @media (max-width: 768px) {
+    width: 36px;
+    height: 36px;
+    top: 12px;
+    right: 12px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
   }
 `
 
