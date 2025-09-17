@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState, useEffect } from 'react'
-// import UpperList from '@/features/hotitems/components/UpperList'
-// import LowerList from '@/features/hotitems/components/LowerList'
+import { useState, useEffect, useRef, useCallback } from 'react'
+import CategoryTabs from '@/features/hotitems/components/CategoryTabs'
+import CategorySection from '@/features/hotitems/components/CategorySection'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   getPopularProducts,
@@ -12,7 +12,6 @@ import {
 } from '@/features/hotitems/apis/hotItemsApi'
 import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
-import ProductCard from '@/common/components/ProductCard'
 
 type CategoryType = 'upper' | 'lower'
 
@@ -36,20 +35,29 @@ const LOWER_CATEGORIES = [
   { key: 'training', label: '트레이닝' },
 ]
 
+interface CategoryProducts {
+  [key: string]: {
+    products: PopularProduct[]
+    page: number
+    totalPages: number
+    loading: boolean
+    error: string | null
+  }
+}
+
 export default function HotItemsPage() {
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryType>('upper')
-  const [selectedSubCategory, setSelectedSubCategory] =
-    useState<string>('hoodie')
-  const [products, setProducts] = useState<PopularProduct[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [page, setPage] = useState(0)
-  const [totalPages, setTotalPages] = useState(0)
+  const [categoryProducts, setCategoryProducts] = useState<CategoryProducts>({})
   const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
     null,
   )
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
+  const [activeSection, setActiveSection] = useState<string>('upper/hoodie')
+  const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const isManualScrollRef = useRef<boolean>(false)
 
   // 컴포넌트 마운트 시 찜한 상품 목록 가져오기
   useEffect(() => {
@@ -64,48 +72,223 @@ export default function HotItemsPage() {
     }
 
     fetchLikedProducts()
-  }, []) // 컴포넌트 마운트 시 한 번만 실행
+  }, [])
 
-  // 상품 목록 가져오기
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setError(null)
+  // 특정 카테고리의 상품 가져오기
+  const fetchCategoryProducts = useCallback(
+    async (
+      category: CategoryType,
+      subCategory: string,
+      page: number = 0,
+      append: boolean = false,
+    ) => {
+      const categoryKey = `${category}/${subCategory}`
+
+      // 무한 스크롤을 위한 페이지 정규화 (0-9 범위)
+      const normalizedPage = ((page % 10) + 10) % 10
+
+      // 로딩 상태 설정
+      setCategoryProducts((prev) => ({
+        ...prev,
+        [categoryKey]: {
+          ...prev[categoryKey],
+          loading: true,
+          error: null,
+        },
+      }))
 
       try {
-        const categoryParam = `${selectedCategory}/${selectedSubCategory}`
-        const response = await getPopularProducts(categoryParam, page, 10)
+        const response = await getPopularProducts(
+          categoryKey,
+          normalizedPage,
+          10,
+        )
         if (response.success && response.data) {
-          // 상품 목록에 찜한 상태 추가
           const productsWithLikedStatus =
             response.data.popularClothes.content.map((product) => ({
               ...product,
               isLiked: likedProductIds.has(product.productId),
             }))
-          setProducts(productsWithLikedStatus)
-          setTotalPages(response.data.popularClothes.totalPages)
+
+          setCategoryProducts((prev) => ({
+            ...prev,
+            [categoryKey]: {
+              products: append
+                ? [
+                    ...(prev[categoryKey]?.products || []),
+                    ...productsWithLikedStatus,
+                  ]
+                : productsWithLikedStatus,
+              page: normalizedPage,
+              totalPages: Math.min(response.data.popularClothes.totalPages, 10), // 최대 10페이지로 제한
+              loading: false,
+              error: null,
+            },
+          }))
         } else {
-          setError(response.message || '상품을 불러오는데 실패했습니다.')
+          setCategoryProducts((prev) => ({
+            ...prev,
+            [categoryKey]: {
+              ...prev[categoryKey],
+              loading: false,
+              error: response.message || '상품을 불러오는데 실패했습니다.',
+            },
+          }))
         }
       } catch (err) {
         console.error('Error fetching popular products:', err)
-        setError('상품을 불러오는데 실패했습니다.')
+        setCategoryProducts((prev) => ({
+          ...prev,
+          [categoryKey]: {
+            ...prev[categoryKey],
+            loading: false,
+            error: '상품을 불러오는데 실패했습니다.',
+          },
+        }))
+      }
+    },
+    [likedProductIds],
+  )
+
+  // 선택된 카테고리의 상품 초기 로드 - 모든 하위 카테고리를 병렬로 로드
+  useEffect(() => {
+    const loadSelectedCategory = async () => {
+      const categories =
+        selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
+
+      // 이미 로드된 카테고리는 건너뛰고, 로드되지 않은 카테고리만 로드
+      const loadPromises = categories
+        .filter((category) => {
+          const categoryKey = `${selectedCategory}/${category.key}`
+          return (
+            !categoryProducts[categoryKey]?.products ||
+            categoryProducts[categoryKey].products.length === 0
+          )
+        })
+        .map((category) =>
+          fetchCategoryProducts(selectedCategory, category.key, 0, false),
+        )
+
+      if (loadPromises.length > 0) {
+        await Promise.all(loadPromises)
       }
     }
 
-    fetchProducts()
-  }, [selectedCategory, selectedSubCategory, page, likedProductIds]) // 의존성 변경 시 실행
+    // likedProductIds가 비어있어도 로드하도록 수정
+    loadSelectedCategory()
+  }, [selectedCategory, fetchCategoryProducts, categoryProducts])
+
+  // Intersection Observer 설정
+  useEffect(() => {
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        // 수동 스크롤 중이 아닐 때만 activeSection 업데이트
+        if (!isManualScrollRef.current) {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const sectionId = entry.target.getAttribute('data-section')
+              if (sectionId) {
+                setActiveSection(sectionId)
+              }
+            }
+          })
+        }
+      },
+      { threshold: 0.3 },
+    )
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect()
+      }
+    }
+  }, [])
+
+  // 섹션 ref 설정
+  const setSectionRef = useCallback(
+    (sectionId: string) => (el: HTMLDivElement | null) => {
+      sectionRefs.current[sectionId] = el
+      if (el && observerRef.current) {
+        observerRef.current.observe(el)
+      }
+    },
+    [],
+  )
 
   const handleCategoryChange = (category: CategoryType) => {
     setSelectedCategory(category)
-    setPage(0)
-    // 카테고리 변경 시 첫 번째 하위 카테고리로 설정
-    const firstSubCategory = category === 'upper' ? 'hoodie' : 'cotton'
-    setSelectedSubCategory(firstSubCategory)
+
+    // 첫 번째 하위 카테고리로 설정
+    const categories =
+      category === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
+    const firstCategory = categories[0]
+    const sectionId = `${category}/${firstCategory.key}`
+
+    // activeSection을 즉시 설정
+    setActiveSection(sectionId)
+
+    // 수동 스크롤 시작 표시
+    isManualScrollRef.current = true
+
+    // 첫 번째 하위 카테고리로 스크롤 (오프셋 적용)
+    setTimeout(() => {
+      const element = sectionRefs.current[sectionId]
+      if (element) {
+        const stickyTabsHeight = 76 + 80 // 네비게이션 바(76px) + 스티키 탭 영역(80px)
+        const elementPosition = element.offsetTop - stickyTabsHeight
+
+        window.scrollTo({
+          top: elementPosition,
+          behavior: 'smooth',
+        })
+
+        // 스크롤 완료 후 Observer 다시 활성화
+        setTimeout(() => {
+          isManualScrollRef.current = false
+        }, 1000) // 스크롤 애니메이션 완료 후
+      }
+    }, 100) // DOM 업데이트 후 스크롤 실행
   }
 
-  const handleSubCategoryChange = (subCategory: string) => {
-    setSelectedSubCategory(subCategory)
-    setPage(0)
+  const handleSubCategoryClick = (subCategory: string) => {
+    const sectionId = `${selectedCategory}/${subCategory}`
+
+    // activeSection을 즉시 설정
+    setActiveSection(sectionId)
+
+    // 수동 스크롤 시작 표시
+    isManualScrollRef.current = true
+
+    const element = sectionRefs.current[sectionId]
+    if (element) {
+      const stickyTabsHeight = 76 + 80 // 네비게이션 바(76px) + 스티키 탭 영역(80px)
+      const elementPosition = element.offsetTop - stickyTabsHeight
+
+      window.scrollTo({
+        top: elementPosition,
+        behavior: 'smooth',
+      })
+
+      // 스크롤 완료 후 Observer 다시 활성화
+      setTimeout(() => {
+        isManualScrollRef.current = false
+      }, 1000) // 스크롤 애니메이션 완료 후
+    }
+  }
+
+  const loadMoreProducts = (
+    category: CategoryType,
+    subCategory: string,
+    page: number,
+  ) => {
+    const categoryKey = `${category}/${subCategory}`
+    const currentData = categoryProducts[categoryKey]
+    // 무한 스크롤: 0-9 페이지 범위에서 순환
+    if (currentData && !currentData.loading) {
+      // 페이지를 0-9 범위로 정규화 (무한 스크롤)
+      const normalizedPage = ((page % 10) + 10) % 10
+      fetchCategoryProducts(category, subCategory, normalizedPage, false)
+    }
   }
 
   const handleProductClick = async (productId: string) => {
@@ -135,10 +318,6 @@ export default function HotItemsPage() {
     setSelectedProduct(null)
   }
 
-  const handlePageChange = (newPage: number) => {
-    setPage(newPage)
-  }
-
   const handleToggleLike = async (productId: string) => {
     try {
       const response = await addToWishlist(productId)
@@ -154,12 +333,19 @@ export default function HotItemsPage() {
           return newSet
         })
 
-        // 상품 목록의 하트 상태 업데이트
-        setProducts((prev) =>
-          prev.map((p) =>
-            p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
-          ),
-        )
+        // 모든 카테고리의 상품 목록에서 하트 상태 업데이트
+        setCategoryProducts((prev) => {
+          const updated = { ...prev }
+          Object.keys(updated).forEach((key) => {
+            updated[key] = {
+              ...updated[key],
+              products: updated[key].products.map((p) =>
+                p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
+              ),
+            }
+          })
+          return updated
+        })
       }
     } catch (error) {
       console.error('찜하기/찜 취소 처리 중 오류 발생:', error)
@@ -170,122 +356,45 @@ export default function HotItemsPage() {
     <div css={containerStyle}>
       <h1 css={titleStyle}>인기 상품</h1>
 
-      {/* 상의/하의 카테고리 탭 */}
-      <div css={categoryTabsStyle}>
-        <button
-          css={[
-            categoryTabStyle,
-            selectedCategory === 'upper' && activeCategoryTabStyle,
-          ]}
-          onClick={() => handleCategoryChange('upper')}
-        >
-          상의
-        </button>
-        <button
-          css={[
-            categoryTabStyle,
-            selectedCategory === 'lower' && activeCategoryTabStyle,
-          ]}
-          onClick={() => handleCategoryChange('lower')}
-        >
-          하의
-        </button>
-      </div>
+      {/* 카테고리 탭 */}
+      <CategoryTabs
+        selectedCategory={selectedCategory}
+        activeSection={activeSection}
+        categories={
+          selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
+        }
+        onCategoryChange={handleCategoryChange}
+        onSubCategoryClick={handleSubCategoryClick}
+      />
 
-      {/* 하위 카테고리 버튼들 */}
-      <div css={subCategoryContainerStyle}>
+      {/* 선택된 카테고리의 하위 카테고리 섹션들 */}
+      <div css={categorySectionStyle}>
         {(selectedCategory === 'upper'
           ? UPPER_CATEGORIES
           : LOWER_CATEGORIES
-        ).map((category) => (
-          <button
-            key={category.key}
-            css={[
-              subCategoryButtonStyle,
-              selectedSubCategory === category.key &&
-                activeSubCategoryButtonStyle,
-            ]}
-            onClick={() => handleSubCategoryChange(category.key)}
-          >
-            {category.label}
-          </button>
-        ))}
+        ).map((category) => {
+          const sectionId = `${selectedCategory}/${category.key}`
+          const categoryData = categoryProducts[sectionId]
+
+          return (
+            <div
+              key={sectionId}
+              ref={setSectionRef(sectionId)}
+              data-section={sectionId}
+            >
+              <CategorySection
+                categoryLabel={category.label}
+                categoryData={categoryData}
+                onProductClick={handleProductClick}
+                onToggleLike={handleToggleLike}
+                onPageChange={(page) =>
+                  loadMoreProducts(selectedCategory, category.key, page)
+                }
+              />
+            </div>
+          )
+        })}
       </div>
-
-      {/* 에러 상태 */}
-      {error && <div css={errorStyle}>{error}</div>}
-
-      {/* 상품 리스트 */}
-      <div css={productGridStyle}>
-        {products.map((product) => (
-          <ProductCard
-            key={product.productId}
-            product={{
-              id: product.productId,
-              name: product.productName,
-              brand: product.productBrand,
-              price: product.productPrice,
-              imageUrl: product.productImageUrl,
-              liked: product.isLiked,
-            }}
-            onClick={handleProductClick}
-            onToggleLike={handleToggleLike}
-          />
-        ))}
-      </div>
-
-      {/* 페이지네이션 */}
-      {!error && totalPages > 1 && (
-        <div css={paginationStyle}>
-          {(() => {
-            const groupSize = 10 // 한 번에 보여줄 페이지 수
-            const currentGroup = Math.floor(page / groupSize) // 현재 그룹 인덱스
-            const startPage = currentGroup * groupSize
-            const endPage = Math.min(startPage + groupSize, totalPages)
-
-            return (
-              <>
-                {/* 이전 그룹 버튼 */}
-                {startPage > 0 && (
-                  <button
-                    css={pageButtonStyle}
-                    onClick={() => handlePageChange(startPage - 1)}
-                  >
-                    &lt;
-                  </button>
-                )}
-
-                {/* 현재 그룹의 페이지 버튼들 */}
-                {Array.from({ length: endPage - startPage }, (_, i) => {
-                  const pageIndex = startPage + i
-                  return (
-                    <button
-                      key={pageIndex}
-                      css={[
-                        pageButtonStyle,
-                        page === pageIndex && activePageButtonStyle,
-                      ]}
-                      onClick={() => handlePageChange(pageIndex)}
-                    >
-                      {pageIndex + 1}
-                    </button>
-                  )
-                })}
-
-                {/* 다음 그룹 버튼 */}
-                {endPage < totalPages && (
-                  <button
-                    css={pageButtonStyle}
-                    onClick={() => handlePageChange(endPage)}
-                  >
-                    &gt;
-                  </button>
-                )}
-              </>
-            )
-          })()}
-        </div>
-      )}
 
       {/* 상품 상세 모달 */}
       {selectedProduct && (
@@ -302,7 +411,7 @@ export default function HotItemsPage() {
 const containerStyle = css`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 10px;
 `
 
 const titleStyle = css`
@@ -313,111 +422,7 @@ const titleStyle = css`
   color: #333;
 `
 
-const categoryTabsStyle = css`
-  display: flex;
-  justify-content: center;
-  margin-bottom: 30px;
-  border-bottom: 2px solid #f0f0f0;
-`
-
-const categoryTabStyle = css`
-  padding: 12px 24px;
-  border: none;
-  background: transparent;
-  font-size: 18px;
-  font-weight: 600;
-  color: #666;
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  transition: all 0.3s ease;
-
-  &:hover {
-    color: #333;
-  }
-`
-
-const activeCategoryTabStyle = css`
-  color: #333;
-  border-bottom-color: #333;
-`
-
-const subCategoryContainerStyle = css`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-bottom: 30px;
-`
-
-const subCategoryButtonStyle = css`
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 20px;
-  font-size: 14px;
-  color: #666;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: #333;
-    color: #333;
-    background: #f5f5f5;
-  }
-`
-
-const activeSubCategoryButtonStyle = css`
-  background: #333;
-  color: #fff;
-  border-color: #333;
-`
-
-const errorStyle = css`
-  text-align: center;
-  padding: 40px;
-  font-size: 16px;
-  color: #e03131;
-`
-
-const productGridStyle = css`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
-  opacity: 1;
-  transition: opacity 0.3s ease-in-out;
-
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 16px;
-  }
-`
-
-const paginationStyle = css`
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 40px;
-`
-
-const pageButtonStyle = css`
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 4px;
-  font-size: 14px;
-  color: #666;
-  cursor: pointer;
-  transition: all 0.3s ease;
-
-  &:hover {
-    border-color: #333;
-    color: #333;
-  }
-`
-
-const activePageButtonStyle = css`
-  background: #333;
-  color: #fff;
-  border-color: #333;
+const categorySectionStyle = css`
+  margin-top: 20px; /* 스티키 탭과의 간격 */
+  margin-bottom: 60px;
 `
