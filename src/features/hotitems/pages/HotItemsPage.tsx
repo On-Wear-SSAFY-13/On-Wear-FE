@@ -9,12 +9,22 @@ import {
   getPopularProducts,
   addToWishlist,
   getLikedProducts,
+  sendUserMetrics,
   type PopularProduct,
 } from '@/features/hotitems/apis/hotItemsApi'
 import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { useAuthStore } from '@/common/auth'
 
 type CategoryType = 'upper' | 'lower'
+
+type LikeActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike'
+  productId: string | null
+  searchTerm: string | null
+}
 
 const UPPER_CATEGORIES = [
   { key: 'hoodie', label: 'Hoodie' },
@@ -47,6 +57,7 @@ interface CategoryProducts {
 }
 
 export default function HotItemsPage() {
+  const { member } = useAuthStore()
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryType>('upper')
   const [categoryProducts, setCategoryProducts] = useState<CategoryProducts>({})
@@ -69,13 +80,38 @@ export default function HotItemsPage() {
         const likedProducts = await getLikedProducts()
         const likedIds = new Set(likedProducts.map((item) => item.productId))
         setLikedProductIds(likedIds)
+
+        // 기존 찜한 상품들도 세션 스토리지에 로그로 저장
+        const existingLogs: LikeActionLog[] = JSON.parse(
+          sessionStorage.getItem('liked_products') || '[]',
+        )
+
+        const existingProductIds = new Set(
+          existingLogs.map((log) => log.productId),
+        )
+
+        // 기존 찜한 상품 중 세션에 없는 것들만 추가
+        const newLogs: LikeActionLog[] = likedProducts
+          .filter((item) => !existingProductIds.has(item.productId))
+          .map((item) => ({
+            userId: member?.memberId || 0,
+            timestamp: new Date().toISOString(),
+            actionType: 'like' as const,
+            productId: item.productId,
+            searchTerm: null,
+          }))
+
+        if (newLogs.length > 0) {
+          const updatedLogs = [...existingLogs, ...newLogs]
+          sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+        }
       } catch (err) {
         console.error('Error fetching liked products:', err)
       }
     }
 
     fetchLikedProducts()
-  }, [])
+  }, [member?.memberId])
 
   // 특정 카테고리의 상품 가져오기
   const fetchCategoryProducts = useCallback(
@@ -110,7 +146,7 @@ export default function HotItemsPage() {
           const productsWithLikedStatus =
             response.data.popularClothes.content.map((product) => ({
               ...product,
-              isLiked: likedProductIds.has(product.productId),
+              liked: likedProductIds.has(product.productId),
             }))
 
           setCategoryProducts((prev) => ({
@@ -382,12 +418,56 @@ export default function HotItemsPage() {
             updated[key] = {
               ...updated[key],
               products: updated[key].products.map((p) =>
-                p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
+                p.productId === productId ? { ...p, liked: !p.liked } : p,
               ),
             }
           })
           return updated
         })
+      }
+
+      // 세션 스토리지에 찜하기 로그 저장 (recommend 폴더와 동일한 패턴)
+      const existingLogs: LikeActionLog[] = JSON.parse(
+        sessionStorage.getItem('liked_products') || '[]',
+      )
+
+      // 해당 상품이 이미 찜 목록에 있는지 확인
+      const isAlreadyLiked = existingLogs.some(
+        (log) => log.productId === productId,
+      )
+
+      const newLog: LikeActionLog = {
+        userId: member?.memberId || 0,
+        timestamp: new Date().toISOString(),
+        actionType: isAlreadyLiked ? 'unlike' : 'like',
+        productId: productId,
+        searchTerm: null,
+      }
+
+      // filter로 새로운 배열 반환하기 때문에 사용
+      let updatedLogs: LikeActionLog[]
+
+      if (!isAlreadyLiked) {
+        // 찜하기: 로그 추가
+        updatedLogs = [...existingLogs, newLog]
+      } else {
+        // 찜 취소: 해당 상품 로그 제거
+        updatedLogs = existingLogs.filter((log) => log.productId !== productId)
+      }
+
+      // 로그를 세션 스토리지에 저장
+      sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+
+      // 찜한 상품이 5개 이상이면 서버에 저장
+      if (updatedLogs.length >= 5) {
+        try {
+          await sendUserMetrics(updatedLogs)
+          // console.log('찜 목록이 5개가 되어 서버로 전송되었습니다.')
+          // 저장 후 세션 스토리지 비우기 등 추가 로직
+          sessionStorage.removeItem('liked_products')
+        } catch (error) {
+          console.error('서버 저장 중 오류 발생:', error)
+        }
       }
     } catch (error) {
       console.error('찜하기/찜 취소 처리 중 오류 발생:', error)

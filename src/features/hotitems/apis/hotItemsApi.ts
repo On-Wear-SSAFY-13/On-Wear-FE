@@ -90,3 +90,16 @@ export const getLikedProducts = async (): Promise<LikedItem[]> => {
   const response = await apiInstance.get<LikedProductsResponse>('/my/likes')
   return response.data.data
 }
+
+// 사용자 지표 전송
+export const sendUserMetrics = (
+  data: {
+    userId: number
+    timestamp: string
+    actionType: string
+    productId: string | null
+    searchTerm: string | null
+  }[],
+) => {
+  return apiInstance.post('/user/save', data)
+}

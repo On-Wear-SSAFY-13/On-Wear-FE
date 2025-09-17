@@ -46,12 +46,14 @@ export default function ProductSection({
           <ProductCard
             key={product.productId}
             product={{
-              id: product.productId,
-              name: product.productName,
-              brand: product.productBrand,
-              price: product.productPrice,
-              imageUrl: product.productImageUrl,
-              liked: product.isLiked,
+              productId: product.productId,
+              productName: product.productName,
+              productBrand: product.productBrand,
+              productPrice: product.productPrice,
+              productImageUrl: product.productImageUrl,
+              productUrl: product.productUrl,
+              styleList: product.styleList,
+              liked: product.liked,
             }}
             onClick={onProductClick}
             onToggleLike={onToggleLike}
