@@ -290,9 +290,10 @@ const HybridScrollGrid = ({
               const isCodiItem =
                 'coordinationId' in item && item.coordinationId !== undefined
               const codiItem = isCodiItem ? (item as CodiClothingItem) : null
+              const cardId = `${item.id}-${pageIndex}-${itemIndex}`
 
               return (
-                <ClothingItemCard key={`${item.id}-${pageIndex}-${itemIndex}`}>
+                <ClothingItemCard key={cardId} className="clothing-item-card">
                   {/* 체크박스 (찜목록에서 선택 모드일 때만 표시) */}
                   {activeTab === 'wishlist' && isSelectionMode && (
                     <CheckboxContainer>
@@ -329,78 +330,76 @@ const HybridScrollGrid = ({
 
                   {/* 호버 시 나타나는 버튼 오버레이 */}
                   <HoverOverlay data-hover-overlay>
-                    <TryOnButton
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (onTryOn && !isTryingOn) {
-                          onTryOn(item.id, item.type)
-                        }
-                      }}
-                      disabled={isTryingOn}
-                    >
-                      {isTryingOn ? 'AI 처리중... (최대 1분)' : '시착하기'}
-                    </TryOnButton>
-                    <DetailButton
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        // TODO: 상세페이지 이동 로직 예정
-                        console.log('상세페이지 클릭:', item.id)
-                      }}
-                    >
-                      상세 페이지
-                    </DetailButton>
-
-                    {/* 컬러 복원용 이미지 레이어 */}
-                    {codiItem?.isFullCoordination ? (
-                      // 전체 코디(상의+하의): 상/하의 분리된 컬러 복원
-                      <ColorRestoreLayer
-                        className="color-restore-layer split-coordination"
-                        style={{
-                          background: 'transparent',
+                    <TryOnArea data-try-on-area className="try-on-area">
+                      <TryOnButton
+                        data-try-on-button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          if (onTryOn && !isTryingOn) {
+                            onTryOn(item.id, item.type)
+                          }
+                        }}
+                        disabled={isTryingOn}
+                      >
+                        {isTryingOn ? 'AI 처리중... (최대 1분)' : '시착하기'}
+                      </TryOnButton>
+                    </TryOnArea>
+                    <DetailArea data-detail-area className="detail-area">
+                      <DetailButton
+                        data-detail-button
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          // TODO: 상세페이지 이동 로직 예정
+                          console.log('상세페이지 클릭:', item.id)
                         }}
                       >
-                        {/* 상의 부분 */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: '50%',
-                            backgroundImage: `url(${codiItem.upperImage})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center bottom',
-                            backgroundRepeat: 'no-repeat',
-                          }}
-                        />
-                        {/* 하의 부분 */}
-                        <div
-                          style={{
-                            position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            height: '50%',
-                            backgroundImage: `url(${codiItem.lowerImage})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center top',
-                            backgroundRepeat: 'no-repeat',
-                          }}
-                        />
-                      </ColorRestoreLayer>
-                    ) : (
-                      // 단일 상품 (찜목록 또는 단일 코디): 전체 이미지 컬러 복원
-                      <ColorRestoreLayer
-                        className="color-restore-layer single-item"
+                        상세 페이지
+                      </DetailButton>
+                    </DetailArea>
+                  </HoverOverlay>
+
+                  {/* 흑백 필터 오버레이 레이어들 */}
+                  {codiItem?.isFullCoordination ? (
+                    // 전체 코디의 경우: 상/하의 분리된 흑백 오버레이
+                    <>
+                      {/* 상의 부분 흑백 오버레이 (시착하기 버튼에 대응) */}
+                      <GrayscaleOverlay
+                        className="grayscale-overlay try-on-overlay"
                         style={{
-                          backgroundImage: `url(${item.image})`,
-                          backgroundSize: 'cover',
-                          backgroundPosition: 'center',
-                          backgroundRepeat: 'no-repeat',
+                          backgroundImage: `url(${codiItem.upperImage})`,
+                          clipPath: 'inset(0 0 50% 0)', // 상단 50% 영역
                         }}
                       />
-                    )}
-                  </HoverOverlay>
+                      {/* 하의 부분 흑백 오버레이 (상세페이지 버튼에 대응) */}
+                      <GrayscaleOverlay
+                        className="grayscale-overlay detail-overlay"
+                        style={{
+                          backgroundImage: `url(${codiItem.lowerImage})`,
+                          clipPath: 'inset(50% 0 0 0)', // 하단 50% 영역
+                        }}
+                      />
+                    </>
+                  ) : (
+                    // 단일 상품의 경우: 전체 이미지를 반으로 나눈 흑백 오버레이
+                    <>
+                      {/* 상단 50% 흑백 오버레이 (시착하기 버튼에 대응) */}
+                      <GrayscaleOverlay
+                        className="grayscale-overlay try-on-overlay"
+                        style={{
+                          backgroundImage: `url(${item.image})`,
+                          clipPath: 'inset(0 0 50% 0)', // 상단 50% 영역
+                        }}
+                      />
+                      {/* 하단 50% 흑백 오버레이 (상세페이지 버튼에 대응) */}
+                      <GrayscaleOverlay
+                        className="grayscale-overlay detail-overlay"
+                        style={{
+                          backgroundImage: `url(${item.image})`,
+                          clipPath: 'inset(50% 0 0 0)', // 하단 50% 영역
+                        }}
+                      />
+                    </>
+                  )}
                 </ClothingItemCard>
               )
             })}
@@ -500,34 +499,46 @@ const ClothingItemCard = styled.div`
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12); /* 부드러운 그림자 */
   }
 
-  &:hover > div[data-hover-overlay] {
+  /* 카드 호버 시 버튼 오버레이 표시 */
+  &:hover [data-hover-overlay] {
     opacity: 1;
     visibility: visible;
   }
 
-  /* 이미지 컨테이너에 강제로 흑백 효과 적용 */
-  &:hover .clothing-image {
-    filter: grayscale(100%) !important;
+  /* 카드 호버 시에만 버튼 영역에 흑백 필터 표시 */
+  &:hover .grayscale-overlay {
+    opacity: 1;
   }
 
-  /* data attribute를 사용한 명확한 선택자 */
-  &:hover [data-image-container] {
-    filter: grayscale(100%) !important;
+  /* 시착하기 영역 호버 시 시착하기 오버레이 숨기기 - 복합 선택자 */
+  &:hover:has(.try-on-area:hover) .try-on-overlay {
+    opacity: 0 !important;
+    transition: opacity 0.1s ease !important;
   }
 
-  /* 더 구체적인 선택자로 확실하게 적용 */
-  &:hover [data-image-container='single'] {
-    filter: grayscale(100%) !important;
+  /* 상세페이지 영역 호버 시 상세페이지 오버레이 숨기기 - 복합 선택자 */
+  &:hover:has(.detail-area:hover) .detail-overlay {
+    opacity: 0 !important;
+    transition: opacity 0.1s ease !important;
   }
 
-  &:hover [data-image-container='split'] {
-    filter: grayscale(100%) !important;
+  /* 기존 방식 fallback - 브라우저 호환성 고려 */
+  &:hover .try-on-area:hover {
+    z-index: 30;
   }
 
-  /* HoverOverlay와 버튼들은 흑백 효과 제외 */
-  &:hover [data-hover-overlay],
-  &:hover [data-hover-overlay] * {
-    filter: none !important;
+  &:hover .try-on-area:hover ~ .try-on-overlay {
+    opacity: 0 !important;
+    transition: opacity 0.1s ease !important;
+  }
+
+  &:hover .detail-area:hover {
+    z-index: 30;
+  }
+
+  &:hover .detail-area:hover ~ .detail-overlay {
+    opacity: 0 !important;
+    transition: opacity 0.1s ease !important;
   }
 `
 
@@ -867,7 +878,27 @@ const Checkbox = styled.input`
   }
 `
 
-// 호버 오버레이 관련 스타일드 컴포넌트
+// 시착하기 영역 (상단 50%)
+const TryOnArea = styled.div`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px 14px 0 0;
+  position: relative;
+`
+
+// 상세페이지 영역 (하단 50%)
+const DetailArea = styled.div`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 0 14px 14px;
+  position: relative;
+`
+
+// 호버 오버레이 - 버튼들을 포함하는 컨테이너
 const HoverOverlay = styled.div`
   position: absolute;
   top: 0;
@@ -881,12 +912,13 @@ const HoverOverlay = styled.div`
   transition: all 0.3s ease;
   border-radius: 14px;
   overflow: hidden;
+  z-index: 20; /* 흑백 오버레이보다 위에 */
 `
 
 const TryOnButton = styled.button<{ disabled?: boolean }>`
-  flex: 1;
-  background: ${(props) =>
-    props.disabled ? 'rgba(120, 120, 120, 0.3)' : 'rgba(187, 191, 202, 0.3)'};
+  width: 100%;
+  height: 100%;
+  background: transparent; /* 배경색 제거 */
   color: ${(props) => (props.disabled ? '#ccc' : 'white')};
   border: none;
   font-family: 'NanumSquare', sans-serif;
@@ -898,27 +930,12 @@ const TryOnButton = styled.button<{ disabled?: boolean }>`
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 2;
+  z-index: 25; /* 흑백 오버레이보다 위에 */
+  border-radius: 14px 14px 0 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 텍스트 가독성 향상 */
 
   &:hover {
-    background: ${(props) =>
-      props.disabled ? 'rgba(120, 120, 120, 0.3)' : 'rgba(187, 191, 202, 0.5)'};
     transform: ${(props) => (props.disabled ? 'none' : 'translateY(-1px)')};
-  }
-
-  /* 시착하기 버튼 호버 시 컬러 복원 */
-  &:hover:not(:disabled) ~ .color-restore-layer {
-    opacity: 1;
-  }
-
-  /* 분할 코디(상의+하의)의 경우 상의 부분만 컬러 복원 */
-  &:hover:not(:disabled) ~ .color-restore-layer.split-coordination {
-    clip-path: inset(0 0 50% 0);
-  }
-
-  /* 단일 아이템(찜목록, 단일 코디)의 경우 전체 컬러 복원 */
-  &:hover:not(:disabled) ~ .color-restore-layer.single-item {
-    clip-path: inset(0 0 0 0);
   }
 
   &:active {
@@ -935,8 +952,9 @@ const TryOnButton = styled.button<{ disabled?: boolean }>`
 `
 
 const DetailButton = styled.button`
-  flex: 1;
-  background: rgba(187, 191, 202, 0.3);
+  width: 100%;
+  height: 100%;
+  background: transparent; /* 배경색 제거 */
   color: white;
   border: none;
   font-family: 'NanumSquare', sans-serif;
@@ -948,26 +966,12 @@ const DetailButton = styled.button`
   align-items: center;
   justify-content: center;
   position: relative;
-  z-index: 2;
+  z-index: 25; /* 흑백 오버레이보다 위에 */
+  border-radius: 0 0 14px 14px;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 텍스트 가독성 향상 */
 
   &:hover {
-    background: rgba(187, 191, 202, 0.5);
     transform: translateY(1px);
-  }
-
-  /* 상세페이지 버튼 호버 시 컬러 복원 */
-  &:hover ~ .color-restore-layer {
-    opacity: 1;
-  }
-
-  /* 분할 코디(상의+하의)의 경우 하의 부분만 컬러 복원 */
-  &:hover ~ .color-restore-layer.split-coordination {
-    clip-path: inset(50% 0 0 0);
-  }
-
-  /* 단일 아이템(찜목록, 단일 코디)의 경우 전체 컬러 복원 */
-  &:hover ~ .color-restore-layer.single-item {
-    clip-path: inset(0 0 0 0);
   }
 
   &:active {
@@ -983,24 +987,23 @@ const DetailButton = styled.button`
   }
 `
 
-// 컬러 복원용 레이어
-const ColorRestoreLayer = styled.div`
+// 흑백 필터 오버레이 레이어
+const GrayscaleOverlay = styled.div`
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
-  background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   border-radius: 14px;
-  opacity: 0;
-  clip-path: inset(100% 0 0 0);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1;
+  opacity: 0; /* 기본적으로 숨김 - 카드 호버 시에만 표시 */
+  filter: grayscale(100%);
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 15; /* 이미지 위에, 버튼 아래 */
   pointer-events: none;
-  will-change: clip-path, opacity;
+  will-change: opacity;
 `
 
 export default HybridScrollGrid
