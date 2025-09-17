@@ -23,12 +23,8 @@ const ModelViewer = ({
 
   // mannequinImage prop이 변경되면 즉시 displayImage 업데이트
   useEffect(() => {
-    console.log('🔍 ModelViewer: mannequinImage 변경 감지:', {
-      이전: displayImage,
-      새로운: mannequinImage,
-    })
     setDisplayImage(mannequinImage)
-  }, [mannequinImage, displayImage])
+  }, [mannequinImage])
   return (
     <ModelFrame>
       <ModelImage key={displayImage} $imageUrl={displayImage} />

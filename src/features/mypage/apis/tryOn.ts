@@ -7,9 +7,18 @@ export interface TryOnRequest {
   lowerId?: string
 }
 
-// 시착하기 API 응답 타입
+// 시착하기 API 응답 타입 (실제 API 구조에 맞게 수정)
 export interface TryOnResponse {
   UnionImageUrl: string
+  unionImageUrl?: string
+  imageUrl?: string
+  image_url?: string
+  data?: {
+    UnionImageUrl?: string
+    unionImageUrl?: string
+    imageUrl?: string
+    image_url?: string
+  }
 }
 
 // 시착하기 API 호출 함수

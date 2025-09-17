@@ -1,10 +1,12 @@
 import styled from '@emotion/styled'
+import { Download } from 'lucide-react'
 
 interface ActionButtonsProps {
   onUploadClick: () => void
   onDeleteClick: () => void
   onSaveClick: () => void
   onSelectClick: () => void
+  onDownloadClick: () => void
   isSelectionMode: boolean
   canSave: boolean
   isUploading?: boolean
@@ -16,6 +18,7 @@ const ActionButtons = ({
   onDeleteClick,
   onSaveClick,
   onSelectClick,
+  onDownloadClick,
   isSelectionMode,
   canSave,
   isUploading = false,
@@ -37,13 +40,25 @@ const ActionButtons = ({
           {isDeleting ? '삭제 중...' : '마네킹 이미지 삭제'}
         </DeleteButton>
       </ButtonGroup>
-      {isSelectionMode ? (
-        <SaveButton onClick={onSaveClick} disabled={!canSave}>
-          코디 저장
-        </SaveButton>
-      ) : (
-        <SelectButton onClick={onSelectClick}>코디 선택</SelectButton>
-      )}
+      <CoordinateButtonGroup>
+        {isSelectionMode ? (
+          <SaveButton onClick={onSaveClick} disabled={!canSave}>
+            코디 저장
+          </SaveButton>
+        ) : (
+          <SelectButton onClick={onSelectClick}>코디 선택</SelectButton>
+        )}
+        <DownloadButton onClick={onDownloadClick}>
+          <Download
+            style={{
+              width: '16px',
+              height: '16px',
+              color: '#ffffff',
+              strokeWidth: 1.5,
+            }}
+          />
+        </DownloadButton>
+      </CoordinateButtonGroup>
     </ActionButtonsContainer>
   )
 }
@@ -135,6 +150,30 @@ const SelectButton = styled.button`
 
   &:hover {
     background-color: #1e7e34;
+  }
+`
+
+const CoordinateButtonGroup = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+`
+
+const DownloadButton = styled.button`
+  width: 40px;
+  height: 32px;
+  background-color: #6c757d;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background-color: #5a6268;
   }
 `
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import styled from '@emotion/styled'
 import { AxiosError } from 'axios'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
@@ -95,7 +95,7 @@ const MyPage = () => {
   }
 
   // 마네킹 목록 가져오기 함수 (실제 API 스펙에 맞게 수정)
-  const fetchMannequins = async () => {
+  const fetchMannequins = useCallback(async () => {
     if (!isLoggedIn) return
 
     try {
@@ -115,7 +115,7 @@ const MyPage = () => {
     } catch (error) {
       console.error('마네킹 목록 조회 실패:', error)
     }
-  }
+  }, [isLoggedIn])
 
   // 로그인된 경우에만 데이터 가져오기
   useEffect(() => {
@@ -124,7 +124,7 @@ const MyPage = () => {
       fetchCoordination()
       fetchMannequins()
     }
-  }, [isLoggedIn, fetchWishlist, fetchCoordination])
+  }, [isLoggedIn, fetchWishlist, fetchCoordination, fetchMannequins])
 
   // 스토어의 activeCategory와 로컬 상태 동기화
   useEffect(() => {
@@ -194,7 +194,7 @@ const MyPage = () => {
       setIsDeleting(true)
 
       // 삭제 API 호출
-      const result = await deleteMannequin(selectedMannequin.mannequinId)
+      await deleteMannequin(selectedMannequin.mannequinId)
 
       // 마네킹 목록 데이터를 'default_mannequin_image'로 업데이트
       const updatedMannequins = [...mannequins]
@@ -427,25 +427,8 @@ const MyPage = () => {
         }
       }
 
-      // 디버깅: 전송할 데이터 확인
-      console.log('🔍 시착하기 요청 데이터:', {
-        selectedMannequin,
-        itemId,
-        itemType,
-        tryOnData,
-      })
-
       // 시착하기 API 호출
       const response = await tryOnClothes(tryOnData)
-
-      // 🔍 디버깅: API 응답 전체 구조 확인
-      console.log('🔍 API 응답 전체:', response)
-      console.log('🔍 응답 키들:', Object.keys(response))
-      console.log('🔍 data 객체:', response.data)
-      console.log(
-        '🔍 data 키들:',
-        response.data ? Object.keys(response.data) : 'data 없음',
-      )
 
       // 마네킹 이미지 즉시 업데이트 - data 객체에서 찾기
       const imageUrl =
@@ -467,11 +450,6 @@ const MyPage = () => {
       // 캐시 방지를 위한 타임스탬프 추가
       const cacheBustingUrl = `${imageUrl}?t=${Date.now()}`
 
-      console.log('🔍 시착 이미지 업데이트 시작:', {
-        이전_이미지: mannequinImage,
-        새_이미지: cacheBustingUrl,
-      })
-
       setMannequinImage(cacheBustingUrl)
 
       // 로컬 상태에서도 마네킹 이미지 업데이트
@@ -482,25 +460,16 @@ const MyPage = () => {
       }
       setMannequins(updatedMannequins)
 
-      // 추가: 즉시 강제 리렌더링으로 ModelImage까지 확실히 업데이트
+      // 즉시 강제 리렌더링으로 ModelImage까지 확실히 업데이트
       setTimeout(() => {
-        console.log('🔍 강제 리렌더링 실행:', cacheBustingUrl)
         setMannequinImage(cacheBustingUrl)
         updateMannequinImage(selectedMannequinIndex)
       }, 50)
 
-      // 추가: 더블 체크 - React 상태 업데이트 확실히 보장
+      // 더블 체크 - React 상태 업데이트 확실히 보장
       setTimeout(() => {
-        console.log('🔍 더블 체크 실행:', cacheBustingUrl)
         setMannequinImage(`${imageUrl}?t=${Date.now() + 1}`)
       }, 200)
-
-      console.log('✅ 시착하기 성공 - 이미지 업데이트 완료:', {
-        originalImageUrl: imageUrl,
-        cacheBustingUrl: cacheBustingUrl,
-        mannequinIndex: selectedMannequinIndex,
-        fullResponse: response,
-      })
     } catch (error) {
       console.error('시착하기 실패:', error)
 
@@ -632,6 +601,43 @@ const MyPage = () => {
     }
   }
 
+  // 마네킹 이미지 다운로드 함수 (Canvas 우회)
+  const handleDownloadClick = async () => {
+    try {
+      // 현재 표시되고 있는 마네킹 이미지 URL 가져오기
+      const imageUrl = mannequinImage
+
+      if (!imageUrl || imageUrl === defaultMannequinImage) {
+        alert('다운로드할 마네킹 이미지가 없습니다.')
+        return
+      }
+
+      const fileName = `mannequin-image-${Date.now()}.png`
+
+      // Canvas 사용 시 Tainted 오류 발생하므로 직접 다운로드 방식 사용
+      console.log('이미지 다운로드를 시작합니다:', imageUrl)
+
+      // 브라우저의 네이티브 다운로드 기능 사용
+      const link = document.createElement('a')
+      link.href = imageUrl
+      link.download = fileName
+      link.style.display = 'none'
+
+      // 브라우저가 다운로드로 처리하도록 속성 설정
+      link.setAttribute('target', '_self')
+      link.setAttribute('rel', 'noopener')
+
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+
+      console.log('이미지 다운로드가 시작되었습니다.')
+    } catch (error) {
+      console.error('이미지 다운로드 실패:', error)
+      alert('이미지 다운로드에 실패했습니다.')
+    }
+  }
+
   return (
     <MyPageContainer>
       <MainContent>
@@ -649,6 +655,7 @@ const MyPage = () => {
             onDeleteClick={handleDeleteClick}
             onSaveClick={handleSaveClick}
             onSelectClick={handleSelectClick}
+            onDownloadClick={handleDownloadClick}
             isSelectionMode={isSelectionMode}
             canSave={canSave}
             isUploading={isUploading}

@@ -46,6 +46,23 @@ const HybridScrollGrid = ({
   const pageInfoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const itemsPerPage = 8
 
+  // 호버 상태 추적 (카드ID별로 어떤 영역이 호버되었는지 추적)
+  const [hoveredAreaState, setHoveredAreaState] = useState<{
+    [cardId: string]: 'try-on' | 'detail' | null
+  }>({})
+
+  // 호버 이벤트 핸들러
+  const handleAreaHover = useCallback(
+    (cardId: string, area: 'try-on' | 'detail') => {
+      setHoveredAreaState((prev) => ({ ...prev, [cardId]: area }))
+    },
+    [],
+  )
+
+  const handleAreaLeave = useCallback((cardId: string) => {
+    setHoveredAreaState((prev) => ({ ...prev, [cardId]: null }))
+  }, [])
+
   // 카테고리별 필터링
   const filteredItems = useMemo(() => {
     if (activeCategory === '전체') {
@@ -292,6 +309,9 @@ const HybridScrollGrid = ({
               const codiItem = isCodiItem ? (item as CodiClothingItem) : null
               const cardId = `${item.id}-${pageIndex}-${itemIndex}`
 
+              // 현재 카드의 호버 상태 가져오기
+              const currentHoveredArea = hoveredAreaState[cardId]
+
               // 이미지 URL들을 직접 계산 (최적화를 위해 상수로 추출)
               const upperImage = codiItem?.upperImage
               const lowerImage = codiItem?.lowerImage
@@ -335,7 +355,14 @@ const HybridScrollGrid = ({
 
                   {/* 호버 시 나타나는 버튼 오버레이 */}
                   <HoverOverlay data-hover-overlay>
-                    <TryOnArea data-try-on-area className="try-on-area">
+                    <TryOnArea
+                      data-try-on-area
+                      className="try-on-area"
+                      $isHovered={currentHoveredArea === 'try-on'}
+                      $isOtherHovered={currentHoveredArea === 'detail'}
+                      onMouseEnter={() => handleAreaHover(cardId, 'try-on')}
+                      onMouseLeave={() => handleAreaLeave(cardId)}
+                    >
                       <TryOnButton
                         data-try-on-button
                         onClick={(e) => {
@@ -349,13 +376,19 @@ const HybridScrollGrid = ({
                         {isTryingOn ? 'AI 처리중... (최대 1분)' : '시착하기'}
                       </TryOnButton>
                     </TryOnArea>
-                    <DetailArea data-detail-area className="detail-area">
+                    <DetailArea
+                      data-detail-area
+                      className="detail-area"
+                      $isHovered={currentHoveredArea === 'detail'}
+                      $isOtherHovered={currentHoveredArea === 'try-on'}
+                      onMouseEnter={() => handleAreaHover(cardId, 'detail')}
+                      onMouseLeave={() => handleAreaLeave(cardId)}
+                    >
                       <DetailButton
                         data-detail-button
                         onClick={(e) => {
                           e.stopPropagation()
                           // TODO: 상세페이지 이동 로직 예정
-                          console.log('상세페이지 클릭:', item.id)
                         }}
                       >
                         상세 페이지
@@ -876,23 +909,47 @@ const Checkbox = styled.input`
 `
 
 // 시착하기 영역 (상단 50%)
-const TryOnArea = styled.div`
+const TryOnArea = styled.div<{
+  $isHovered?: boolean
+  $isOtherHovered?: boolean
+}>`
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 14px 14px 0 0;
   position: relative;
+  background: ${(props: {
+    $isOtherHovered?: boolean
+    $isHovered?: boolean
+  }) => {
+    if (props.$isOtherHovered) return 'rgba(40, 40, 40, 0.9)' // 다른 영역 호버 시 어둡게
+    if (props.$isHovered) return 'rgba(187, 191, 202, 0.3)' // 자신 호버 시
+    return 'rgba(187, 191, 202, 0.5)' // 기본 상태
+  }};
+  transition: background 0.3s ease;
 `
 
 // 상세페이지 영역 (하단 50%)
-const DetailArea = styled.div`
+const DetailArea = styled.div<{
+  $isHovered?: boolean
+  $isOtherHovered?: boolean
+}>`
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 0 0 14px 14px;
   position: relative;
+  background: ${(props: {
+    $isOtherHovered?: boolean
+    $isHovered?: boolean
+  }) => {
+    if (props.$isOtherHovered) return 'rgba(40, 40, 40, 0.9)' // 다른 영역 호버 시 어둡게
+    if (props.$isHovered) return 'rgba(187, 191, 202, 0.3)' // 자신 호버 시
+    return 'rgba(187, 191, 202, 0.5)' // 기본 상태
+  }};
+  transition: background 0.3s ease;
 `
 
 // 호버 오버레이 - 버튼들을 포함하는 컨테이너
