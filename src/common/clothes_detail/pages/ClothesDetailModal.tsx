@@ -7,21 +7,26 @@ import ClothesInfo from '@/common/clothes_detail/components/ClothesInfo'
 import {
   getProductDetail,
   toggleProductLike,
+  getLikedProducts,
 } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { useAuthStore } from '@/common/auth'
 
 type ClothesDetailModalProps = {
   open: boolean
   onClose: () => void
   data: ClothesData
+  onLikeChange?: (productId: string, isLiked: boolean) => void
 }
 
 export default function ClothesDetailModal({
   open,
   onClose,
   data,
+  onLikeChange,
 }: ClothesDetailModalProps) {
   const navigate = useNavigate()
+  const { isLoggedIn } = useAuthStore()
   const [productDetail, setProductDetail] = useState<ClothesData | null>(null)
   const [isLiked, setIsLiked] = useState(false)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
@@ -45,7 +50,7 @@ export default function ClothesDetailModal({
           liked: response.data.isLiked,
         }
         setProductDetail(productData)
-        setIsLiked(response.data.isLiked)
+        // 찜 상태는 fetchLikedStatus에서 별도로 설정
       } else {
         setError(response.message || '상품 정보를 불러오는데 실패했습니다.')
         // API 실패 시 전달받은 데이터 사용
@@ -61,19 +66,46 @@ export default function ClothesDetailModal({
     }
   }, [data])
 
-  // 모달이 열릴 때 상품 상세 정보 가져오기
+  // 찜 목록 조회하여 하트 상태 설정
+  const fetchLikedStatus = useCallback(async () => {
+    if (!isLoggedIn || !data.productId) {
+      setIsLiked(false)
+      return
+    }
+
+    try {
+      const likedProducts = await getLikedProducts()
+      const isProductLiked = likedProducts.some(
+        (item) => item.productId === data.productId,
+      )
+      setIsLiked(isProductLiked)
+    } catch (err) {
+      console.error('찜 목록 조회 실패:', err)
+      setIsLiked(false)
+    }
+  }, [isLoggedIn, data.productId])
+
+  // 모달이 열릴 때 상품 상세 정보와 찜 상태 가져오기
   useEffect(() => {
     if (open && data.productId) {
+      // 찜 상태를 먼저 조회하여 정확한 하트 상태 표시
+      fetchLikedStatus()
       fetchProductDetail()
     }
-  }, [open, data.productId, fetchProductDetail])
+  }, [open, data.productId, fetchProductDetail, fetchLikedStatus])
 
   const handleToggleLike = async () => {
     try {
       const response = await toggleProductLike(data.productId)
 
       if (response.success) {
-        setIsLiked(!isLiked)
+        // 찜 상태를 다시 조회하여 정확한 상태 설정
+        await fetchLikedStatus()
+
+        // 부모 컴포넌트에 찜 상태 변경 알림
+        if (onLikeChange) {
+          onLikeChange(data.productId, !isLiked)
+        }
       }
     } catch (err) {
       console.error('찜하기 토글 실패:', err)
