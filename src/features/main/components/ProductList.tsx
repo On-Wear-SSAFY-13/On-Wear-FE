@@ -158,10 +158,12 @@ export default function ProductList({ category }: { category: string }) {
   }
 
   // 모달에서 하트 상태 동기화
-  const handleModalLikeChange = (productId: string, isLiked: boolean) => {
+  const handleModalLikeChange = (isLiked: boolean) => {
     setProducts((prev) =>
       prev.map((p) =>
-        p.productId === productId ? { ...p, liked: isLiked } : p,
+        p.productId === selectedProduct?.productId
+          ? { ...p, liked: isLiked }
+          : p,
       ),
     )
   }
@@ -259,6 +261,7 @@ export default function ProductList({ category }: { category: string }) {
           open={isModalOpen}
           onClose={handleCloseModal}
           data={selectedProduct}
+          onLikeChange={handleModalLikeChange}
         />
       )}
 
