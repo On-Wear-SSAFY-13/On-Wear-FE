@@ -74,10 +74,10 @@ export default function CategoryTabs({
 
 const stickyTabsStyle = css`
   position: sticky;
-  top: 76px; /* 네비게이션 바 높이만큼 아래로 */
+  top: 0;
   background: #fff;
-  z-index: 10;
-  padding: 20px 0;
+  z-index: 100;
+  padding: 16px 0;
   border-bottom: 1px solid #f0f0f0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 `

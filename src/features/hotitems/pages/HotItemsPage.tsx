@@ -540,10 +540,9 @@ export default function HotItemsPage() {
 const containerStyle = css`
   max-width: 1200px;
   margin: 0 auto;
-  padding: 10px;
+  padding: 0;
 `
 
 const categorySectionStyle = css`
-  margin-top: 20px; /* 스티키 탭과의 간격 */
   margin-bottom: 60px;
 `
