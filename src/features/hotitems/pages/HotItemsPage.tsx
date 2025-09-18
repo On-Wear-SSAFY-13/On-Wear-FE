@@ -14,6 +14,7 @@ import {
 import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type CategoryType = 'upper' | 'lower'
 
@@ -66,6 +67,7 @@ export default function HotItemsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
   const [activeSection, setActiveSection] = useState<string>('upper/hoodie')
+  const [showLoginToast, setShowLoginToast] = useState(false)
   const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
   const observerRef = useRef<IntersectionObserver | null>(null)
   const isManualScrollRef = useRef<boolean>(false)
@@ -364,7 +366,7 @@ export default function HotItemsPage() {
   const handleToggleLike = async (productId: string) => {
     // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
     if (!isLoggedIn) {
-      console.log('로그인이 필요합니다.')
+      setShowLoginToast(true)
       return
     }
 
@@ -495,6 +497,13 @@ export default function HotItemsPage() {
           data={selectedProduct}
         />
       )}
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
     </div>
   )
 }
