@@ -1,8 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import styled from '@emotion/styled'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
+import ProductCard, { type Product } from '@/common/components/ProductCard'
+import {
+  searchProducts,
+  type SearchProduct,
+} from '@/features/search/apis/searchApi'
 
 interface SearchModalProps {
   isOpen: boolean
@@ -12,13 +17,25 @@ interface SearchModalProps {
 export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [recentSearches, setRecentSearches] = useState<string[]>([])
+  const [searchResults, setSearchResults] = useState<SearchProduct[]>([])
+  const [isSearching, setIsSearching] = useState(false)
   const navigate = useNavigate()
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     // localStorage에서 최근 검색어 불러오기
     const saved = localStorage.getItem('recentSearches')
     if (saved) {
       setRecentSearches(JSON.parse(saved))
+    }
+  }, [])
+
+  // 컴포넌트 언마운트 시 타이머 정리
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current)
+      }
     }
   }, [])
 
@@ -59,6 +76,50 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }
 
+  // 검색어 입력 시 실시간 검색 (디바운싱 적용)
+  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    setSearchQuery(value)
+
+    // 이전 타이머 취소
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current)
+    }
+
+    if (value.trim()) {
+      // 300ms 후에 검색 실행
+      searchTimeoutRef.current = setTimeout(() => {
+        performSearch(value.trim())
+      }, 300)
+    } else {
+      setSearchResults([])
+      setIsSearching(false)
+    }
+  }
+
+  // 검색 실행
+  const performSearch = async (searchTerm: string) => {
+    setIsSearching(true)
+    try {
+      const response = await searchProducts({
+        keyword: searchTerm,
+        page: 0,
+        size: 8, // 모달에서는 8개만 표시
+      })
+
+      if (response.success) {
+        setSearchResults(response.data.content)
+      } else {
+        setSearchResults([])
+      }
+    } catch (err) {
+      console.error('Search error:', err)
+      setSearchResults([])
+    } finally {
+      setIsSearching(false)
+    }
+  }
+
   const handleSearch = (query?: string) => {
     const searchTerm = query || searchQuery.trim()
     if (searchTerm) {
@@ -93,6 +154,12 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
   }
 
+  // 검색어 지우기 핸들러
+  const handleClearSearch = () => {
+    setSearchQuery('')
+    setSearchResults([])
+  }
+
   return (
     <ModalOverlay onClick={handleOverlayClick} onKeyDown={handleKeyDown}>
       <ModalContent>
@@ -101,17 +168,38 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
             type="text"
             placeholder="검색어를 입력하세요"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={handleSearchInputChange}
             autoFocus
           />
-          <CloseButton onClick={onClose}>×</CloseButton>
+          {searchQuery && (
+            <CloseButton onClick={handleClearSearch}>×</CloseButton>
+          )}
         </ModalHeader>
 
         <ModalBody>
           {searchQuery ? (
             <div>
               <SectionTitle>검색 결과</SectionTitle>
-              <p>"{searchQuery}"에 대한 검색 결과가 여기에 표시됩니다.</p>
+              {isSearching ? (
+                <LoadingText>검색 중...</LoadingText>
+              ) : searchResults.length > 0 ? (
+                <SearchResultsGrid>
+                  {searchResults.map((product) => (
+                    <ProductCard
+                      key={product.productId}
+                      product={product as Product}
+                      onClick={() => {
+                        navigate(
+                          `/search?q=${encodeURIComponent(product.productName)}`,
+                        )
+                        onClose()
+                      }}
+                    />
+                  ))}
+                </SearchResultsGrid>
+              ) : (
+                <NoResultsText>검색 결과가 없습니다</NoResultsText>
+              )}
             </div>
           ) : (
             <>
@@ -172,13 +260,37 @@ const ModalOverlay = styled.div`
 
 const ModalContent = styled.div`
   background: white;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 70vh;
+  border-radius: 12px;
+  width: 95%;
+  max-width: 800px;
+  max-height: 80vh;
   overflow-y: auto;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   animation: slideDown 0.2s ease-out;
+
+  /* 스크롤바 스타일링 */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 0 8px 8px 0;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #e9ecef;
+    border-radius: 4px;
+    border: 2px solid white;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #dee2e6;
+  }
+
+  /* Firefox용 스크롤바 스타일링 */
+  scrollbar-width: thin;
+  scrollbar-color: #e9ecef transparent;
 
   @keyframes slideDown {
     from {
@@ -193,7 +305,7 @@ const ModalContent = styled.div`
 `
 
 const ModalHeader = styled.div`
-  padding: 16px 20px;
+  padding: 20px 24px;
   border-bottom: 1px solid #f0f0f0;
   display: flex;
   align-items: center;
@@ -229,7 +341,7 @@ const CloseButton = styled.div`
 `
 
 const ModalBody = styled.div`
-  padding: 16px 20px;
+  padding: 20px 24px;
 `
 
 const SectionTitle = styled.h3`
@@ -242,7 +354,7 @@ const SectionTitle = styled.h3`
 const TwoColumnLayout = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 32px;
 `
 
 const Column = styled.div`
@@ -290,4 +402,25 @@ const DeleteButton = styled.span`
   &:hover {
     color: #ff6b6b;
   }
+`
+
+const LoadingText = styled.p`
+  font-size: 14px;
+  color: #666;
+  margin: 10px 0;
+  text-align: center;
+`
+
+const NoResultsText = styled.p`
+  font-size: 14px;
+  color: #666;
+  margin: 10px 0;
+  text-align: center;
+`
+
+const SearchResultsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
 `
