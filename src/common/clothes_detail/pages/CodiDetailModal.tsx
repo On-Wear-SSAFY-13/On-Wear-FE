@@ -3,6 +3,8 @@ import { css } from '@emotion/react'
 import { useState } from 'react'
 import CodiImages from '@/common/clothes_detail/components/CodiImages'
 import CodiDetail from '@/common/clothes_detail/components/CodiInfo'
+import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type ClothesItem = {
   id: string
@@ -41,7 +43,25 @@ export default function CodiDetailModal({
   onToggleLowerLike,
   onTryOn,
 }: CodiDetailModalProps) {
+  const { isLoggedIn } = useAuthStore()
   const [viewMode, setViewMode] = useState<'upper' | 'lower'>('upper')
+  const [showLoginToast, setShowLoginToast] = useState(false)
+
+  // 로그인 체크 공통 함수
+  const checkLoginAndExecute = (callback: () => void) => {
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+    callback()
+  }
+
+  // 찜하기 핸들러 (로그인 체크 포함)
+  const handleToggleUpperLike = () => checkLoginAndExecute(onToggleUpperLike)
+  const handleToggleLowerLike = () => checkLoginAndExecute(onToggleLowerLike)
+
+  // 시착하기 핸들러 (로그인 체크 포함)
+  const handleTryOn = () => checkLoginAndExecute(onTryOn)
 
   if (!open) return null
 
@@ -110,12 +130,21 @@ export default function CodiDetailModal({
             tags={currentItem.tags}
             liked={viewMode === 'upper' ? upperLiked : lowerLiked}
             onToggleLike={
-              viewMode === 'upper' ? onToggleUpperLike : onToggleLowerLike
+              viewMode === 'upper'
+                ? handleToggleUpperLike
+                : handleToggleLowerLike
             }
-            onTryOn={onTryOn}
+            onTryOn={handleTryOn}
           />
         </section>
       </div>
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
     </div>
   )
 }
@@ -218,4 +247,8 @@ const sliderButtonStyle = css`
 const sliderButtonActiveStyle = css`
   color: #333;
 `
-const rightSectionStyle = css``
+const rightSectionStyle = css`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+`

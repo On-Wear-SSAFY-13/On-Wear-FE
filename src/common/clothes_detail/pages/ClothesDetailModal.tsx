@@ -11,6 +11,7 @@ import {
 } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type ClothesDetailModalProps = {
   open: boolean
@@ -31,6 +32,7 @@ export default function ClothesDetailModal({
   const [isLiked, setIsLiked] = useState(false)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showLoginToast, setShowLoginToast] = useState(false)
 
   const fetchProductDetail = useCallback(async () => {
     try {
@@ -95,6 +97,12 @@ export default function ClothesDetailModal({
   }, [open, data.productId, fetchProductDetail, fetchLikedStatus])
 
   const handleToggleLike = async () => {
+    // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+
     try {
       const response = await toggleProductLike(data.productId)
 
@@ -113,6 +121,12 @@ export default function ClothesDetailModal({
   }
 
   const handleTryOn = () => {
+    // 로그인 상태가 아닐 때는 시착하기 기능 비활성화
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+
     // 모달 닫기
     onClose()
     // 마이페이지로 이동
@@ -160,6 +174,13 @@ export default function ClothesDetailModal({
           </>
         )}
       </div>
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
     </div>
   )
 }
