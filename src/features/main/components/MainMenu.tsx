@@ -85,11 +85,10 @@ const titleStyle = css`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: black;
   font-weight: 800;
   font-size: 28px;
   letter-spacing: 0.3px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 `
 
 const overlayStyle = css`
