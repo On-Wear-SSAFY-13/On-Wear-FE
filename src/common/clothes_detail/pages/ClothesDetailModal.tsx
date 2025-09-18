@@ -14,7 +14,7 @@ type ClothesDetailModalProps = {
   open: boolean
   onClose: () => void
   data: ClothesData
-  onLikeChange?: (productId: string, liked: boolean) => void
+  onLikeChange?: (productId: string, isLiked: boolean) => void
 }
 
 export default function ClothesDetailModal({
