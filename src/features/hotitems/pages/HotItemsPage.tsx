@@ -56,7 +56,7 @@ interface CategoryProducts {
 }
 
 export default function HotItemsPage() {
-  const { member } = useAuthStore()
+  const { member, isLoggedIn } = useAuthStore()
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryType>('upper')
   const [categoryProducts, setCategoryProducts] = useState<CategoryProducts>({})
@@ -70,9 +70,15 @@ export default function HotItemsPage() {
   const observerRef = useRef<IntersectionObserver | null>(null)
   const isManualScrollRef = useRef<boolean>(false)
 
-  // 컴포넌트 마운트 시 찜한 상품 목록 가져오기
+  // 컴포넌트 마운트 시 찜한 상품 목록 가져오기 (로그인 상태일 때만)
   useEffect(() => {
     const fetchLikedProducts = async () => {
+      // 로그인 상태가 아닐 때는 찜 목록을 빈 상태로 초기화
+      if (!isLoggedIn) {
+        setLikedProductIds(new Set())
+        return
+      }
+
       try {
         const likedProducts = await getLikedProducts()
         const likedIds = new Set(likedProducts.map((item) => item.productId))
@@ -108,7 +114,7 @@ export default function HotItemsPage() {
     }
 
     fetchLikedProducts()
-  }, [member?.memberId])
+  }, [isLoggedIn, member?.memberId])
 
   // 특정 카테고리의 상품 가져오기
   const fetchCategoryProducts = useCallback(
@@ -356,6 +362,12 @@ export default function HotItemsPage() {
   }
 
   const handleToggleLike = async (productId: string) => {
+    // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
+    if (!isLoggedIn) {
+      console.log('로그인이 필요합니다.')
+      return
+    }
+
     try {
       const response = await addToWishlist(productId)
       if (response.status === 200) {
@@ -468,6 +480,7 @@ export default function HotItemsPage() {
                 onPageChange={(page) =>
                   loadMoreProducts(selectedCategory, category.key, page)
                 }
+                isLoggedIn={isLoggedIn}
               />
             </div>
           )

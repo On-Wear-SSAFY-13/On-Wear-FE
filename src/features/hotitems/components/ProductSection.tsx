@@ -12,6 +12,7 @@ interface ProductSectionProps {
   onProductClick: (productId: string) => void
   onToggleLike: (productId: string) => void
   onPageChange: (page: number) => void
+  isLoggedIn?: boolean
 }
 
 export default function ProductSection({
@@ -22,6 +23,7 @@ export default function ProductSection({
   onProductClick,
   onToggleLike,
   onPageChange,
+  isLoggedIn = true,
 }: ProductSectionProps) {
   return (
     <div css={productSectionStyle}>
@@ -53,7 +55,7 @@ export default function ProductSection({
               productImageUrl: product.productImageUrl,
               productUrl: product.productUrl,
               styleList: product.styleList,
-              liked: product.liked,
+              liked: isLoggedIn ? product.liked : false,
             }}
             onClick={onProductClick}
             onToggleLike={onToggleLike}
