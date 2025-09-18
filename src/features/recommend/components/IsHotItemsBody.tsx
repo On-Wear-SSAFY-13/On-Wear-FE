@@ -214,7 +214,7 @@ const containerStyle = css`
   display: flex;
   flex-direction: column;
   padding: 40px;
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
   overflow: hidden;
 `
@@ -229,7 +229,7 @@ const errorStyle = css`
 const sliderContainerStyle = css`
   position: relative;
   width: 100%;
-  max-width: 1320px;
+  max-width: 1400px;
   padding: 0 60px;
 `
 

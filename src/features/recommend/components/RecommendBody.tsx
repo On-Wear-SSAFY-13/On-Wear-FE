@@ -281,10 +281,11 @@ const containerStyle = css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 1200px;
+  max-width: 100%;
   width: 100%;
-  margin: -4px auto;
+  margin: -4px 0;
   overflow: hidden;
+  padding: 0 10px;
 `
 
 const stateStyle = css`
@@ -319,8 +320,9 @@ const styleTagStyle = css`
 const sliderContainerStyle = css`
   position: relative;
   width: 100%;
-  max-width: 1320px;
+  max-width: 1400px;
   padding: 0 60px;
+  margin: -4px 0;
 `
 
 const sliderButtonStyle = (position: 'left' | 'right') => css`
@@ -364,7 +366,6 @@ const sliderButtonStyle = (position: 'left' | 'right') => css`
 
 const gridStyle = css`
   list-style: none;
-  margin: 0;
   padding: 0;
   display: grid;
   width: 100%;
