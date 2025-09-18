@@ -71,3 +71,29 @@ export const searchProducts = async (
 
   return response.data
 }
+
+// 검색 기록 조회 API
+export const getSearchHistory = async (): Promise<{
+  success: boolean
+  code: number
+  message: string
+  data: string[]
+}> => {
+  const response = await apiInstance.get('/search/history')
+  return response.data
+}
+
+// 검색 기록 삭제 API
+export const deleteSearchHistory = async (
+  keyword: string,
+): Promise<{
+  success: boolean
+  code: number
+  message: string
+  data: null
+}> => {
+  const response = await apiInstance.delete('/search/history', {
+    params: { keyword },
+  })
+  return response.data
+}

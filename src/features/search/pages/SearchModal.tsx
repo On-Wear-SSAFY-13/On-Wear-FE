@@ -6,6 +6,8 @@ import RecommSearchList from '@/features/search/components/RecommSearchList'
 import ProductCard, { type Product } from '@/common/components/ProductCard'
 import {
   searchProducts,
+  getSearchHistory,
+  deleteSearchHistory,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
 
@@ -22,13 +24,24 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const navigate = useNavigate()
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
-  useEffect(() => {
-    // localStorage에서 최근 검색어 불러오기
-    const saved = localStorage.getItem('recentSearches')
-    if (saved) {
-      setRecentSearches(JSON.parse(saved))
+  // 검색 기록 조회
+  const fetchSearchHistory = async () => {
+    try {
+      const response = await getSearchHistory()
+      if (response.success) {
+        setRecentSearches(response.data.slice(0, 5)) // 최대 5개만 표시
+      }
+    } catch (err) {
+      console.error('Failed to fetch search history:', err)
+      setRecentSearches([])
     }
-  }, [])
+  }
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchSearchHistory()
+    }
+  }, [isOpen])
 
   // 컴포넌트 언마운트 시 타이머 정리
   useEffect(() => {
@@ -36,27 +49,6 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current)
       }
-    }
-  }, [])
-
-  // localStorage 변경 감지하여 최근 검색어 동기화
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const saved = localStorage.getItem('recentSearches')
-      if (saved) {
-        setRecentSearches(JSON.parse(saved))
-      }
-    }
-
-    // 다른 탭에서의 변경 감지
-    window.addEventListener('storage', handleStorageChange)
-
-    // 같은 탭에서의 변경 감지를 위한 커스텀 이벤트
-    window.addEventListener('recentSearchesUpdated', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-      window.removeEventListener('recentSearchesUpdated', handleStorageChange)
     }
   }, [])
 
@@ -104,7 +96,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       const response = await searchProducts({
         keyword: searchTerm,
         page: 0,
-        size: 8, // 모달에서는 8개만 표시
+        size: 6, // 모달에서는 8개만 표시
       })
 
       if (response.success) {
@@ -112,8 +104,22 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
       } else {
         setSearchResults([])
       }
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Search error:', err)
+      const error = err as {
+        message?: string
+        code?: string
+      }
+
+      // CORS나 네트워크 에러의 경우 조용히 처리 (사용자에게 에러 표시하지 않음)
+      if (
+        error.code === 'ERR_NETWORK' ||
+        error.message?.includes('Network Error') ||
+        error.message?.includes('CORS')
+      ) {
+        console.warn('Network error in search modal, silently handling')
+      }
+
       setSearchResults([])
     } finally {
       setIsSearching(false)
@@ -123,35 +129,29 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const handleSearch = (query?: string) => {
     const searchTerm = query || searchQuery.trim()
     if (searchTerm) {
-      // 최근 검색어에 추가
-      const newRecentSearches = [
-        searchTerm,
-        ...recentSearches.filter((s) => s !== searchTerm),
-      ].slice(0, 5)
-      setRecentSearches(newRecentSearches)
-      localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches))
-
-      // 커스텀 이벤트 발생시켜 다른 컴포넌트에 알림
-      window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
-
       navigate(`/search?q=${encodeURIComponent(searchTerm)}`)
       onClose()
     }
   }
 
-  const handleDeleteRecentSearch = (
+  const handleDeleteRecentSearch = async (
     searchToDelete: string,
     e: React.MouseEvent,
   ) => {
     e.stopPropagation()
-    const newRecentSearches = recentSearches.filter(
-      (search) => search !== searchToDelete,
-    )
-    setRecentSearches(newRecentSearches)
-    localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches))
-
-    // 커스텀 이벤트 발생시켜 다른 컴포넌트에 알림
-    window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
+    try {
+      const response = await deleteSearchHistory(searchToDelete)
+      if (response.success) {
+        // 삭제 성공 시 로컬 상태에서도 제거
+        setRecentSearches((prev) =>
+          prev.filter((search) => search !== searchToDelete),
+        )
+        // 검색 기록 다시 조회 (뒤에 있던 검색어가 앞으로 올 수 있음)
+        fetchSearchHistory()
+      }
+    } catch (err) {
+      console.error('Failed to delete search history:', err)
+    }
   }
 
   // 검색어 지우기 핸들러
@@ -394,13 +394,23 @@ const RecentSearchText = styled.span`
 
 const DeleteButton = styled.span`
   color: #666;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: all 0.2s ease;
   line-height: 1;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: transparent;
+
   &:hover {
     color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
+    transform: scale(1.1);
   }
 `
 

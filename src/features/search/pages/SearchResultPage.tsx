@@ -11,6 +11,8 @@ import ProductCard, { type Product } from '@/common/components/ProductCard'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   searchProducts,
+  getSearchHistory,
+  deleteSearchHistory,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
 
@@ -82,11 +84,23 @@ export default function SearchResultPage() {
       }
     } catch (err: unknown) {
       console.error('Search error:', err)
-      const error = err as { response?: { data?: { code?: number } } }
+      const error = err as {
+        response?: { data?: { code?: number } }
+        message?: string
+        code?: string
+      }
+
       if (error.response?.data?.code === -10400) {
         setError('검색어를 입력해주세요.')
       } else if (error.response?.data?.code === -10606) {
         setError('검색어에 일치하는 상품이 없습니다.')
+      } else if (
+        error.code === 'ERR_NETWORK' ||
+        error.message?.includes('Network Error')
+      ) {
+        setError('네트워크 연결을 확인해주세요.')
+      } else if (error.message?.includes('CORS')) {
+        setError('서버 연결에 문제가 있습니다. 잠시 후 다시 시도해주세요.')
       } else {
         setError('검색 중 오류가 발생했습니다.')
       }
@@ -95,17 +109,21 @@ export default function SearchResultPage() {
     }
   }
 
+  // 검색 기록 조회
+  const fetchSearchHistory = async () => {
+    try {
+      const response = await getSearchHistory()
+      if (response.success) {
+        setRecentSearches(response.data.slice(0, 5)) // 최대 5개만 표시
+      }
+    } catch (err) {
+      console.error('Failed to fetch search history:', err)
+      setRecentSearches([])
+    }
+  }
+
   useEffect(() => {
     setSearchValue(query)
-    // 현재 검색어를 최근 검색어에 추가
-    if (query && !recentSearches.includes(query)) {
-      const newRecentSearches = [query, ...recentSearches].slice(0, 5) // 최대 5개
-      setRecentSearches(newRecentSearches)
-      localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches))
-
-      // 커스텀 이벤트 발생시켜 다른 컴포넌트에 알림
-      window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
-    }
 
     // 검색어가 있으면 검색 실행
     if (query.trim()) {
@@ -115,35 +133,11 @@ export default function SearchResultPage() {
       setError(null)
       setTotalElements(0)
     }
-  }, [query, recentSearches])
+  }, [query])
 
   useEffect(() => {
-    // localStorage에서 최근 검색어 불러오기
-    const saved = localStorage.getItem('recentSearches')
-    if (saved) {
-      setRecentSearches(JSON.parse(saved))
-    }
-  }, [])
-
-  // localStorage 변경 감지하여 최근 검색어 동기화
-  useEffect(() => {
-    const handleStorageChange = () => {
-      const saved = localStorage.getItem('recentSearches')
-      if (saved) {
-        setRecentSearches(JSON.parse(saved))
-      }
-    }
-
-    // 다른 탭에서의 변경 감지
-    window.addEventListener('storage', handleStorageChange)
-
-    // 같은 탭에서의 변경 감지를 위한 커스텀 이벤트
-    window.addEventListener('recentSearchesUpdated', handleStorageChange)
-
-    return () => {
-      window.removeEventListener('storage', handleStorageChange)
-      window.removeEventListener('recentSearchesUpdated', handleStorageChange)
-    }
+    // 컴포넌트 마운트 시 검색 기록 조회
+    fetchSearchHistory()
   }, [])
 
   useEffect(() => {
@@ -164,17 +158,6 @@ export default function SearchResultPage() {
 
   const handleSearch = (searchTerm: string) => {
     if (searchTerm.trim()) {
-      // 최근 검색어에 추가
-      const newRecentSearches = [
-        searchTerm.trim(),
-        ...recentSearches.filter((s) => s !== searchTerm.trim()),
-      ].slice(0, 5)
-      setRecentSearches(newRecentSearches)
-      localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches))
-
-      // 커스텀 이벤트 발생시켜 다른 컴포넌트에 알림
-      window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
-
       navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`)
       setIsSearchExpanded(false)
     }
@@ -182,6 +165,8 @@ export default function SearchResultPage() {
 
   const handleSearchInputClick = () => {
     setIsSearchExpanded(true)
+    // 검색 드롭다운 열 때마다 최신 검색 기록 조회
+    fetchSearchHistory()
   }
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -200,19 +185,24 @@ export default function SearchResultPage() {
     handleSearch(searchTerm)
   }
 
-  const handleDeleteRecentSearch = (
+  const handleDeleteRecentSearch = async (
     searchToDelete: string,
     e: React.MouseEvent,
   ) => {
     e.stopPropagation()
-    const newRecentSearches = recentSearches.filter(
-      (search) => search !== searchToDelete,
-    )
-    setRecentSearches(newRecentSearches)
-    localStorage.setItem('recentSearches', JSON.stringify(newRecentSearches))
-
-    // 커스텀 이벤트 발생시켜 다른 컴포넌트에 알림
-    window.dispatchEvent(new CustomEvent('recentSearchesUpdated'))
+    try {
+      const response = await deleteSearchHistory(searchToDelete)
+      if (response.success) {
+        // 삭제 성공 시 로컬 상태에서도 제거
+        setRecentSearches((prev) =>
+          prev.filter((search) => search !== searchToDelete),
+        )
+        // 검색 기록 다시 조회 (뒤에 있던 검색어가 앞으로 올 수 있음)
+        fetchSearchHistory()
+      }
+    } catch (err) {
+      console.error('Failed to delete search history:', err)
+    }
   }
 
   const handlePriceRangesChange = (ranges: { min: number; max: number }[]) => {
@@ -577,16 +567,18 @@ const DeleteButton = styled.button`
   font-size: 16px;
   line-height: 1;
   padding: 0;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
+  transition: all 0.2s ease;
 
   &:hover {
-    background: #dee2e6;
-    color: #666;
+    background: rgba(255, 107, 107, 0.1);
+    color: #ff6b6b;
+    transform: scale(1.1);
   }
 `
 
