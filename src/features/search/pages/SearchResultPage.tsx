@@ -79,6 +79,9 @@ export default function SearchResultPage() {
         } else {
           setProducts((prev) => [...prev, ...newProducts])
         }
+
+        // 검색 결과가 없어도 에러가 아님
+        setError(null)
       } else {
         setError(response.message || '검색에 실패했습니다.')
       }
@@ -93,7 +96,11 @@ export default function SearchResultPage() {
       if (error.response?.data?.code === -10400) {
         setError('검색어를 입력해주세요.')
       } else if (error.response?.data?.code === -10606) {
-        setError('검색어에 일치하는 상품이 없습니다.')
+        // 검색 결과가 없는 것은 에러가 아님 - 빈 결과로 처리
+        setProducts([])
+        setTotalElements(0)
+        setHasMore(false)
+        setError(null)
       } else if (
         error.code === 'ERR_NETWORK' ||
         error.message?.includes('Network Error')

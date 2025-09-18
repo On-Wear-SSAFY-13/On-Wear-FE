@@ -13,29 +13,12 @@ export interface SearchProduct {
 }
 
 export interface SearchPageInfo {
-  pageable: {
-    pageNumber: number
-    pageSize: number
-    sort: {
-      empty: boolean
-      sorted: boolean
-      unsorted: boolean
-    }
-    offset: number
-    paged: boolean
-    unpaged: boolean
-  }
   last: boolean
   totalElements: number
   totalPages: number
   first: boolean
   size: number
   number: number
-  sort: {
-    empty: boolean
-    sorted: boolean
-    unsorted: boolean
-  }
   numberOfElements: number
   empty: boolean
 }
@@ -95,5 +78,16 @@ export const deleteSearchHistory = async (
   const response = await apiInstance.delete('/search/history', {
     params: { keyword },
   })
+  return response.data
+}
+
+// 인기 검색어 순위 조회 API
+export const getPopularSearchRank = async (): Promise<{
+  success: boolean
+  code: number
+  message: string
+  data: string[]
+}> => {
+  const response = await apiInstance.get('/search/rank')
   return response.data
 }
