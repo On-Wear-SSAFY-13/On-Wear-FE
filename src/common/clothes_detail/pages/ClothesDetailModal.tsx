@@ -1,6 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import ClothesImage from '@/common/clothes_detail/components/ClothesImage'
 import ClothesInfo from '@/common/clothes_detail/components/ClothesInfo'
@@ -137,7 +138,7 @@ export default function ClothesDetailModal({
 
   const displayData = productDetail || data
 
-  return (
+  return createPortal(
     <div css={backdropStyle} onClick={onClose}>
       <div css={containerStyle} onClick={(e) => e.stopPropagation()}>
         <button css={closeButtonStyle} onClick={onClose}>
@@ -181,18 +182,21 @@ export default function ClothesDetailModal({
         onClose={() => setShowLoginToast(false)}
         message="로그인이 필요합니다."
       />
-    </div>
+    </div>,
+    document.body,
   )
 }
 
 const backdropStyle = css`
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 50;
+  z-index: 2000;
 `
 
 const containerStyle = css`

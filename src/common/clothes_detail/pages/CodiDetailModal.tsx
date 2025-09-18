@@ -1,5 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
+import { createPortal } from 'react-dom'
 import { useState } from 'react'
 import CodiImages from '@/common/clothes_detail/components/CodiImages'
 import CodiDetail from '@/common/clothes_detail/components/CodiInfo'
@@ -82,7 +83,7 @@ export default function CodiDetailModal({
     )
   }
 
-  return (
+  return createPortal(
     <div css={backdropStyle} onClick={onClose}>
       <div css={containerStyle} onClick={(e) => e.stopPropagation()}>
         <button css={closeButtonStyle} onClick={onClose}>
@@ -145,18 +146,21 @@ export default function CodiDetailModal({
         onClose={() => setShowLoginToast(false)}
         message="로그인이 필요합니다."
       />
-    </div>
+    </div>,
+    document.body,
   )
 }
 
 const backdropStyle = css`
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 50;
+  z-index: 2000;
 `
 
 const containerStyle = css`
