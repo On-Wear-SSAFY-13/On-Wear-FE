@@ -158,12 +158,10 @@ export default function ProductList({ category }: { category: string }) {
   }
 
   // 모달에서 하트 상태 동기화
-  const handleModalLikeChange = (isLiked: boolean) => {
+  const handleModalLikeChange = (productId: string, isLiked: boolean) => {
     setProducts((prev) =>
       prev.map((p) =>
-        p.productId === selectedProduct?.productId
-          ? { ...p, liked: isLiked }
-          : p,
+        p.productId === productId ? { ...p, liked: isLiked } : p,
       ),
     )
   }

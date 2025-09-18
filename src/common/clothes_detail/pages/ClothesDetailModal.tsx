@@ -14,13 +14,14 @@ type ClothesDetailModalProps = {
   open: boolean
   onClose: () => void
   data: ClothesData
-  onLikeChange?: (liked: boolean) => void
+  onLikeChange?: (productId: string, liked: boolean) => void
 }
 
 export default function ClothesDetailModal({
   open,
   onClose,
   data,
+  onLikeChange,
 }: ClothesDetailModalProps) {
   const navigate = useNavigate()
   const [productDetail, setProductDetail] = useState<ClothesData | null>(null)
@@ -75,6 +76,7 @@ export default function ClothesDetailModal({
 
       if (response.success) {
         setIsLiked(!isLiked)
+        onLikeChange?.(data.productId, !isLiked)
       }
     } catch (err) {
       console.error('찜하기 토글 실패:', err)
