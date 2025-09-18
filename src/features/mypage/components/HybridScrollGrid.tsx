@@ -9,6 +9,7 @@ import {
   type ClothingItem,
   type CodiClothingItem,
 } from '@/features/mypage/types'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
 interface HybridScrollGridProps {
   items: ClothingItem[] | CodiClothingItem[]
@@ -23,6 +24,7 @@ interface HybridScrollGridProps {
   onItemSelect?: (itemId: string, itemType: string) => void
   onTryOn?: (itemId: string, itemType: string) => void
   isTryingOn?: boolean
+  onDetailClick?: (itemData: ClothesData) => void
 }
 
 const HybridScrollGrid = ({
@@ -38,6 +40,7 @@ const HybridScrollGrid = ({
   onItemSelect,
   onTryOn,
   isTryingOn = false,
+  onDetailClick,
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -412,7 +415,25 @@ const HybridScrollGrid = ({
                         data-detail-button
                         onClick={(e) => {
                           e.stopPropagation()
-                          // 향후 상세페이지 라우팅 구현 예정
+
+                          // 전체 코디인 경우 처리하지 않음
+                          if (item.isFullCoordination) {
+                            return
+                          }
+
+                          // ClothesData 형태로 변환
+                          const clothesData: ClothesData = {
+                            productId: item.productId,
+                            productBrand: item.productBrand,
+                            productName: item.productName,
+                            productPrice: item.productPrice || 0,
+                            productUrl: item.productUrl || '',
+                            productImageUrl: item.productImageUrl,
+                            styleList: item.styleList || [],
+                            liked: item.liked || false,
+                          }
+
+                          onDetailClick?.(clothesData)
                         }}
                       >
                         상세 페이지

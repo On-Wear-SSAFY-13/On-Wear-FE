@@ -11,6 +11,8 @@ import {
   HybridScrollGrid,
   UploadModal,
 } from '@/features/mypage/components'
+import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import { useWishlistStore } from '@/features/mypage/stores/wishlistStore'
 import { useCoordinationStore } from '@/features/mypage/stores/coordinationStore'
 import { type TabType, type CategoryType } from '@/features/mypage/types'
@@ -103,6 +105,11 @@ const MyPage = () => {
   const [isUploading, setIsUploading] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
+
+  // ClothesDetailModal 상태
+  const [showClothesDetailModal, setShowClothesDetailModal] = useState(false)
+  const [selectedClothesData, setSelectedClothesData] =
+    useState<ClothesData | null>(null)
 
   // 마네킹 목록 및 현재 선택된 마네킹 (고정 4개)
   const [mannequins, setMannequins] = useState<Mannequin[]>([])
@@ -760,6 +767,18 @@ const MyPage = () => {
     setIsFirstTryOn(true)
   }
 
+  // 상세페이지 모달 열기
+  const handleDetailClick = (itemData: ClothesData) => {
+    setSelectedClothesData(itemData)
+    setShowClothesDetailModal(true)
+  }
+
+  // 상세페이지 모달 닫기
+  const handleDetailModalClose = () => {
+    setShowClothesDetailModal(false)
+    setSelectedClothesData(null)
+  }
+
   // 마네킹 이미지 다운로드
   const handleDownloadClick = async () => {
     if (isDownloading) return
@@ -940,6 +959,7 @@ const MyPage = () => {
               onItemSelect={handleItemSelect}
               onTryOn={handleTryOn}
               isTryingOn={isTryingOn}
+              onDetailClick={handleDetailClick}
             />
           </GridContainer>
         </SidePanel>
@@ -954,6 +974,14 @@ const MyPage = () => {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       />
+
+      {selectedClothesData && (
+        <ClothesDetailModal
+          open={showClothesDetailModal}
+          onClose={handleDetailModalClose}
+          data={selectedClothesData}
+        />
+      )}
     </MyPageContainer>
   )
 }
