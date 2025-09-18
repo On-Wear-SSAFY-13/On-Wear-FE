@@ -3,7 +3,6 @@ import { css } from '@emotion/react'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import CategoryTabs from '@/features/hotitems/components/CategoryTabs'
 import CategorySection from '@/features/hotitems/components/CategorySection'
-import HotItemsFirst from '@/features/hotitems/components/HotItemsFirst'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   getPopularProducts,
@@ -67,8 +66,6 @@ export default function HotItemsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
   const [activeSection, setActiveSection] = useState<string>('upper/hoodie')
-  const [showCategoryImages, setShowCategoryImages] = useState<boolean>(true)
-  const [isHeroExiting, setIsHeroExiting] = useState<boolean>(false)
   const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
   const observerRef = useRef<IntersectionObserver | null>(null)
   const isManualScrollRef = useRef<boolean>(false)
@@ -255,45 +252,6 @@ export default function HotItemsPage() {
     [],
   )
 
-  const handleCategoryImageClick = (category: CategoryType) => {
-    // Start exit animation
-    setIsHeroExiting(true)
-
-    // 카테고리 변경
-    setSelectedCategory(category)
-
-    // 첫 번째 하위 카테고리로 설정
-    const categories =
-      category === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
-    const firstCategory = categories[0]
-    const sectionId = `${category}/${firstCategory.key}`
-
-    // activeSection을 즉시 설정
-    setActiveSection(sectionId)
-
-    // 수동 스크롤 시작 표시
-    isManualScrollRef.current = true
-
-    // After exit animation, hide hero and reveal main content, then scroll
-    setTimeout(() => {
-      setShowCategoryImages(false)
-      setIsHeroExiting(false)
-
-      // DOM switched, scroll to the chosen section
-      requestAnimationFrame(() => {
-        const target = sectionRefs.current[sectionId]
-        if (target) {
-          const stickyTabsHeight = 76 + 80
-          const elementPosition = target.offsetTop - stickyTabsHeight
-          window.scrollTo({ top: elementPosition, behavior: 'smooth' })
-        }
-        setTimeout(() => {
-          isManualScrollRef.current = false
-        }, 600)
-      })
-    }, 450)
-  }
-
   const handleCategoryChange = (category: CategoryType) => {
     setSelectedCategory(category)
 
@@ -476,63 +434,53 @@ export default function HotItemsPage() {
 
   return (
     <div css={containerStyle}>
-      {/* 첫 화면 - 카테고리 선택 */}
-      {showCategoryImages ? (
-        <HotItemsFirst
-          onCategoryClick={handleCategoryImageClick}
-          isExiting={isHeroExiting}
+      {/* 카테고리 탭 */}
+      <CategoryTabs
+        selectedCategory={selectedCategory}
+        activeSection={activeSection}
+        categories={
+          selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
+        }
+        onCategoryChange={handleCategoryChange}
+        onSubCategoryClick={handleSubCategoryClick}
+      />
+
+      {/* 선택된 카테고리의 하위 카테고리 섹션들 */}
+      <div css={categorySectionStyle}>
+        {(selectedCategory === 'upper'
+          ? UPPER_CATEGORIES
+          : LOWER_CATEGORIES
+        ).map((category) => {
+          const sectionId = `${selectedCategory}/${category.key}`
+          const categoryData = categoryProducts[sectionId]
+
+          return (
+            <div
+              key={sectionId}
+              ref={setSectionRef(sectionId)}
+              data-section={sectionId}
+            >
+              <CategorySection
+                categoryLabel={category.label}
+                categoryData={categoryData}
+                onProductClick={handleProductClick}
+                onToggleLike={handleToggleLike}
+                onPageChange={(page) =>
+                  loadMoreProducts(selectedCategory, category.key, page)
+                }
+              />
+            </div>
+          )
+        })}
+      </div>
+
+      {/* 상품 상세 모달 */}
+      {selectedProduct && (
+        <ClothesDetailModal
+          open={isModalOpen}
+          onClose={handleCloseModal}
+          data={selectedProduct}
         />
-      ) : (
-        <>
-          {/* 카테고리 탭 */}
-          <CategoryTabs
-            selectedCategory={selectedCategory}
-            activeSection={activeSection}
-            categories={
-              selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
-            }
-            onCategoryChange={handleCategoryChange}
-            onSubCategoryClick={handleSubCategoryClick}
-          />
-
-          {/* 선택된 카테고리의 하위 카테고리 섹션들 */}
-          <div css={categorySectionStyle}>
-            {(selectedCategory === 'upper'
-              ? UPPER_CATEGORIES
-              : LOWER_CATEGORIES
-            ).map((category) => {
-              const sectionId = `${selectedCategory}/${category.key}`
-              const categoryData = categoryProducts[sectionId]
-
-              return (
-                <div
-                  key={sectionId}
-                  ref={setSectionRef(sectionId)}
-                  data-section={sectionId}
-                >
-                  <CategorySection
-                    categoryLabel={category.label}
-                    categoryData={categoryData}
-                    onProductClick={handleProductClick}
-                    onToggleLike={handleToggleLike}
-                    onPageChange={(page) =>
-                      loadMoreProducts(selectedCategory, category.key, page)
-                    }
-                  />
-                </div>
-              )
-            })}
-          </div>
-
-          {/* 상품 상세 모달 */}
-          {selectedProduct && (
-            <ClothesDetailModal
-              open={isModalOpen}
-              onClose={handleCloseModal}
-              data={selectedProduct}
-            />
-          )}
-        </>
       )}
     </div>
   )
