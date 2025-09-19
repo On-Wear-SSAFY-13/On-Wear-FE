@@ -53,7 +53,7 @@ export default function MainMenu() {
           onClick={() => navigate('/HotItems')}
         >
           <Crown />
-          Hot Items
+          Hot
           {/* <span css={descriptionStyle}>
             요즘 가장 인기 있는 카테고리별 아이템을 확인해요
           </span> */}
