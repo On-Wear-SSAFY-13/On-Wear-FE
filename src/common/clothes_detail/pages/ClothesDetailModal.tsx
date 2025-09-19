@@ -37,19 +37,11 @@ export default function ClothesDetailModal({
 
   const fetchProductDetail = useCallback(async () => {
     try {
-      console.log(
-        '🔍 ClothesDetailModal: fetchProductDetail 시작, productId:',
-        data.productId,
-      )
       setIsDetailLoading(true)
       setError(null)
-      setIsLiked(false) // API 호출 시작 시 찜하기 상태 초기화
 
       const response = await getProductDetail(data.productId)
-      console.log('📡 API 응답:', response)
-
       if (response.success && response.data) {
-        console.log('✅ API 성공 - isLiked 값:', response.data.isLiked)
         const productData: ClothesData = {
           productId: response.data.productId,
           productBrand: response.data.productBrand,
@@ -63,18 +55,15 @@ export default function ClothesDetailModal({
         setProductDetail(productData)
         // 찜 상태는 fetchLikedStatus에서 별도로 설정
       } else {
-        console.log('❌ API 실패:', response.message)
         setError(response.message || '상품 정보를 불러오는데 실패했습니다.')
-        // API 실패 시 전달받은 데이터 사용하되, 찜하기 상태는 false로 유지
+        // API 실패 시 전달받은 데이터 사용
         setProductDetail(data)
-        setIsLiked(false)
       }
     } catch (err) {
-      console.error('💥 상품 상세 정보 조회 실패:', err)
+      console.error('상품 상세 정보 조회 실패:', err)
       setError('상품 정보를 불러오는데 실패했습니다.')
-      // API 실패 시 전달받은 데이터 사용하되, 찜하기 상태는 false로 유지
+      // API 실패 시 전달받은 데이터 사용
       setProductDetail(data)
-      setIsLiked(false)
     } finally {
       setIsDetailLoading(false)
     }
@@ -101,12 +90,6 @@ export default function ClothesDetailModal({
 
   // 모달이 열릴 때 상품 상세 정보와 찜 상태 가져오기
   useEffect(() => {
-    console.log(
-      '🎬 useEffect 트리거됨 - open:',
-      open,
-      'productId:',
-      data.productId,
-    )
     if (open && data.productId) {
       // 찜 상태를 먼저 조회하여 정확한 하트 상태 표시
       fetchLikedStatus()

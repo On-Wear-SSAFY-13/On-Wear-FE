@@ -26,8 +26,6 @@ export default function ClothesInfo({
   onToggleLike,
   onTryOn,
 }: ClothesInfoProps) {
-  console.log('👔 ClothesInfo 렌더링 - liked 상태:', liked)
-
   return (
     <div css={clothesInfoStyle}>
       <hr css={dividerStyle} />
