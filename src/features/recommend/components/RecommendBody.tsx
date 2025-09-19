@@ -66,7 +66,6 @@ export default function RecommendBody() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [showLoginToast, setShowLoginToast] = useState(false)
   const productsToShow = 10 // 한 번에 보여줄 상품 수
-  const slideInterval = 5000 // 슬라이드 간격 (5초)
   const member_id = member ? member.memberId : 0
 
   // 찜 목록 조회
@@ -151,18 +150,6 @@ export default function RecommendBody() {
   useEffect(() => {
     updateVisibleProducts()
   }, [products, updateVisibleProducts])
-
-  // 자동 슬라이드 효과
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) => {
-        const nextIndex = prevIndex + 1
-        return nextIndex >= products.length ? 0 : nextIndex
-      })
-    }, slideInterval)
-
-    return () => clearInterval(interval)
-  }, [products.length, slideInterval])
 
   useEffect(() => {
     fetchProducts()
@@ -417,12 +404,9 @@ const styleTagStyle = css`
   padding: 8px 16px;
   border-radius: 20px;
   font-size: 14px;
-  font-weight: 600;
+  font-weigh t: 600;
   transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background: #e9ecef;
-  }
+  user-select: none;
 `
 
 const sliderContainerStyle = css`

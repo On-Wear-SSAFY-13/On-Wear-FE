@@ -77,7 +77,7 @@ export default function MainMenu() {
           }
         >
           <Shirt />
-          MyPage
+          Fitting
           {/* <span css={descriptionStyle}>
             {isLoggedIn
               ? '내 마네킹, 찜, 코디를 관리하고 시도해봐요'
