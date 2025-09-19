@@ -53,17 +53,9 @@ export default function RecommSearchList({ onSearch }: RecommSearchListProps) {
         member?.memberId,
       )
 
-      // API 응답 구조에 따라 products 배열과 styleTags 추출
-      const products =
-        response.result?.recommended_products ||
-        response.recommended_products ||
-        response.data?.recommended_products ||
-        []
-      const styleTags =
-        response.result?.styleTags ||
-        response.styleTags ||
-        response.data?.styleTags ||
-        []
+      // API 응답에서 products 배열과 styleTags 추출
+      const products = response.recommended_products || []
+      const styleTags = response.styleTags || []
       const keywords = extractSearchKeywords(products, styleTags)
 
       if (keywords.length > 0) {
