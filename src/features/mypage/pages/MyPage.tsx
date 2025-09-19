@@ -12,7 +12,9 @@ import {
   UploadModal,
 } from '@/features/mypage/components'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
+import CodiDetailModal from '@/common/clothes_detail/pages/CodiDetailModal'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import { useWishlistStore } from '@/features/mypage/stores/wishlistStore'
 import { useCoordinationStore } from '@/features/mypage/stores/coordinationStore'
 import { type TabType, type CategoryType } from '@/features/mypage/types'
@@ -45,6 +47,7 @@ const MyPage = () => {
   // Wishlist store 연동
   const {
     wishlistItems: apiWishlistItems,
+    rawWishlistData,
     isLoading: wishlistLoading,
     error: wishlistError,
     activeCategory: storeActiveCategory,
@@ -110,6 +113,32 @@ const MyPage = () => {
   const [showClothesDetailModal, setShowClothesDetailModal] = useState(false)
   const [selectedClothesData, setSelectedClothesData] =
     useState<ClothesData | null>(null)
+
+  // CodiDetailModal 상태
+  const [showCodiDetailModal, setShowCodiDetailModal] = useState(false)
+  const [selectedCodiData, setSelectedCodiData] = useState<{
+    id: string
+    upper?: {
+      id: string
+      brand: string
+      name: string
+      price: number
+      productUrl: string
+      tags?: string[]
+      imageUrl: string
+    }
+    lower?: {
+      id: string
+      brand: string
+      name: string
+      price: number
+      productUrl: string
+      tags?: string[]
+      imageUrl: string
+    }
+  } | null>(null)
+  const [upperLiked, setUpperLiked] = useState(false)
+  const [lowerLiked, setLowerLiked] = useState(false)
 
   // 마네킹 목록 및 현재 선택된 마네킹 (고정 4개)
   const [mannequins, setMannequins] = useState<Mannequin[]>([])
@@ -768,15 +797,145 @@ const MyPage = () => {
   }
 
   // 상세페이지 모달 열기
-  const handleDetailClick = (itemData: ClothesData) => {
-    setSelectedClothesData(itemData)
-    setShowClothesDetailModal(true)
+  const handleDetailClick = async (itemData: ClothesData) => {
+    if (activeTab === 'wishlist') {
+      // 찜목록 탭: ClothesDetailModal 사용
+      setSelectedClothesData(itemData)
+      setShowClothesDetailModal(true)
+    } else if (activeTab === 'mycodi') {
+      // 내 코디 탭: CodiDetailModal 사용
+      const coordinationId = parseInt(itemData.productId)
+
+      // rawCoordinationData에서 해당 코디 정보 찾기
+      const coordinationItem = rawCoordinationData.find(
+        (item) => item.coordinationId === coordinationId,
+      )
+
+      if (!coordinationItem) {
+        alert('코디 정보를 찾을 수 없습니다.')
+        return
+      }
+
+      // 개별 상품 정보 가져오기 함수
+      const fetchProductInfo = async (productId: string) => {
+        try {
+          const response = await getProductDetail(productId)
+          if (response.success && response.data) {
+            return {
+              brand: response.data.productBrand,
+              name: response.data.productName,
+              price: response.data.productPrice,
+              productUrl: response.data.productUrl,
+              tags: response.data.styleList,
+            }
+          }
+        } catch (error) {
+          console.error(`상품 ${productId} 정보 가져오기 실패:`, error)
+        }
+        return null
+      }
+
+      // 상의와 하의 정보를 동시에 가져오기
+      const [upperInfo, lowerInfo] = await Promise.all([
+        coordinationItem.upperId
+          ? fetchProductInfo(coordinationItem.upperId)
+          : Promise.resolve(null),
+        coordinationItem.lowerId
+          ? fetchProductInfo(coordinationItem.lowerId)
+          : Promise.resolve(null),
+      ])
+
+      // 코디 데이터를 CodiDetailModal 형식으로 변환
+      const codiData = {
+        id: coordinationId.toString(),
+        upper: coordinationItem.upperId
+          ? {
+              id: coordinationItem.upperId,
+              brand: upperInfo?.brand || '브랜드 정보 없음',
+              name: upperInfo?.name || `상의 (ID: ${coordinationItem.upperId})`,
+              price: upperInfo?.price || 0,
+              productUrl: upperInfo?.productUrl || '',
+              tags: upperInfo?.tags || [],
+              imageUrl: coordinationItem.upperImageUrl || '',
+            }
+          : undefined,
+        lower: coordinationItem.lowerId
+          ? {
+              id: coordinationItem.lowerId,
+              brand: lowerInfo?.brand || '브랜드 정보 없음',
+              name: lowerInfo?.name || `하의 (ID: ${coordinationItem.lowerId})`,
+              price: lowerInfo?.price || 0,
+              productUrl: lowerInfo?.productUrl || '',
+              tags: lowerInfo?.tags || [],
+              imageUrl: coordinationItem.lowerImageUrl || '',
+            }
+          : undefined,
+      }
+
+      setSelectedCodiData(codiData)
+      setUpperLiked(false) // TODO: 실제 찜 상태 API 연동 필요
+      setLowerLiked(false) // TODO: 실제 찜 상태 API 연동 필요
+      setShowCodiDetailModal(true)
+    }
   }
 
   // 상세페이지 모달 닫기
   const handleDetailModalClose = () => {
     setShowClothesDetailModal(false)
     setSelectedClothesData(null)
+  }
+
+  // 코디 상세페이지 모달 닫기
+  const handleCodiDetailModalClose = () => {
+    setShowCodiDetailModal(false)
+    setSelectedCodiData(null)
+  }
+
+  // 코디 상의 찜하기/해제
+  const handleToggleUpperLike = async () => {
+    if (!selectedCodiData?.upper) return
+
+    try {
+      // TODO: 실제 API 호출로 대체 필요
+      // const response = await toggleProductLike(selectedCodiData.upper.id)
+      setUpperLiked(!upperLiked)
+    } catch (error) {
+      console.error('상의 찜하기 토글 실패:', error)
+    }
+  }
+
+  // 코디 하의 찜하기/해제
+  const handleToggleLowerLike = async () => {
+    if (!selectedCodiData?.lower) return
+
+    try {
+      // TODO: 실제 API 호출로 대체 필요
+      // const response = await toggleProductLike(selectedCodiData.lower.id)
+      setLowerLiked(!lowerLiked)
+    } catch (error) {
+      console.error('하의 찜하기 토글 실패:', error)
+    }
+  }
+
+  // 코디 시착하기
+  const handleCodiTryOn = () => {
+    if (!selectedCodiData) return
+
+    // 모달 닫기
+    setShowCodiDetailModal(false)
+    setSelectedCodiData(null)
+
+    // 전체 코디 시착하기
+    if (selectedCodiData.upper && selectedCodiData.lower) {
+      // 전체 코디인 경우
+      handleTryOn(`${selectedCodiData.id}-full`, 'full')
+    } else if (selectedCodiData.upper) {
+      // 상의만 있는 경우
+      handleTryOn(selectedCodiData.upper.id, 'top')
+    } else if (selectedCodiData.lower) {
+      // 하의만 있는 경우
+      handleTryOn(selectedCodiData.lower.id, 'bottom')
+    }
   }
 
   // 마네킹 이미지 다운로드
@@ -960,6 +1119,8 @@ const MyPage = () => {
               onTryOn={handleTryOn}
               isTryingOn={isTryingOn}
               onDetailClick={handleDetailClick}
+              rawWishlistData={rawWishlistData}
+              rawCoordinationData={rawCoordinationData}
             />
           </GridContainer>
         </SidePanel>
@@ -980,6 +1141,19 @@ const MyPage = () => {
           open={showClothesDetailModal}
           onClose={handleDetailModalClose}
           data={selectedClothesData}
+        />
+      )}
+
+      {selectedCodiData && (
+        <CodiDetailModal
+          open={showCodiDetailModal}
+          onClose={handleCodiDetailModalClose}
+          data={selectedCodiData}
+          upperLiked={upperLiked}
+          lowerLiked={lowerLiked}
+          onToggleUpperLike={handleToggleUpperLike}
+          onToggleLowerLike={handleToggleLowerLike}
+          onTryOn={handleCodiTryOn}
         />
       )}
     </MyPageContainer>

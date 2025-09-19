@@ -8,6 +8,8 @@ gsap.registerPlugin(Observer)
 import {
   type ClothingItem,
   type CodiClothingItem,
+  type WishlistItem,
+  type CoordinationItem,
 } from '@/features/mypage/types'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 
@@ -25,6 +27,8 @@ interface HybridScrollGridProps {
   onTryOn?: (itemId: string, itemType: string) => void
   isTryingOn?: boolean
   onDetailClick?: (itemData: ClothesData) => void
+  rawWishlistData?: WishlistItem[]
+  rawCoordinationData?: CoordinationItem[]
 }
 
 const HybridScrollGrid = ({
@@ -41,6 +45,8 @@ const HybridScrollGrid = ({
   onTryOn,
   isTryingOn = false,
   onDetailClick,
+  rawWishlistData = [],
+  rawCoordinationData = [],
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -416,21 +422,48 @@ const HybridScrollGrid = ({
                         onClick={(e) => {
                           e.stopPropagation()
 
-                          // 전체 코디인 경우 처리하지 않음
-                          if (item.isFullCoordination) {
-                            return
-                          }
+                          let clothesData: ClothesData
 
-                          // ClothesData 형태로 변환
-                          const clothesData: ClothesData = {
-                            productId: item.productId,
-                            productBrand: item.productBrand,
-                            productName: item.productName,
-                            productPrice: item.productPrice || 0,
-                            productUrl: item.productUrl || '',
-                            productImageUrl: item.productImageUrl,
-                            styleList: item.styleList || [],
-                            liked: item.liked || false,
+                          if (activeTab === 'wishlist') {
+                            // 찜목록: rawWishlistData에서 실제 데이터 찾기
+                            const wishlistItem = rawWishlistData.find(
+                              (raw) => raw.productId === item.id,
+                            )
+
+                            clothesData = {
+                              productId: item.id,
+                              productBrand: 'Unknown Brand', // TODO: API에서 브랜드 정보 추가 필요
+                              productName: 'Unknown Item', // TODO: API에서 상품명 정보 추가 필요
+                              productPrice: 0, // TODO: API에서 가격 정보 추가 필요
+                              productUrl: '', // TODO: API에서 상품 URL 정보 추가 필요
+                              productImageUrl:
+                                wishlistItem?.productImageUrl || item.image,
+                              styleList: [], // TODO: API에서 스타일 정보 추가 필요
+                              liked: true, // 찜 목록에 있는 상품은 이미 찜한 상품
+                            }
+                          } else {
+                            // 코디목록: rawCoordinationData에서 실제 데이터 찾기
+                            const codiItem = item as CodiClothingItem
+                            const coordinationId = codiItem.coordinationId
+                            const coordinationData = rawCoordinationData.find(
+                              (raw) => raw.coordinationId === coordinationId,
+                            )
+
+                            clothesData = {
+                              productId: coordinationId?.toString() || item.id,
+                              productBrand: 'Unknown Brand', // 코디 데이터에는 브랜드 정보 없음
+                              productName: codiItem.isFullCoordination
+                                ? 'Full Coordination'
+                                : 'Single Item',
+                              productPrice: 0, // 코디 데이터에는 가격 정보 없음
+                              productUrl: '',
+                              productImageUrl:
+                                coordinationData?.upperImageUrl ||
+                                coordinationData?.lowerImageUrl ||
+                                item.image,
+                              styleList: [],
+                              liked: false,
+                            }
                           }
 
                           onDetailClick?.(clothesData)
