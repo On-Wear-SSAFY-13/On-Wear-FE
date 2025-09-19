@@ -1,31 +1,39 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import ClothesImage from '@/common/clothes_detail/components/ClothesImage'
 import ClothesInfo from '@/common/clothes_detail/components/ClothesInfo'
 import {
   getProductDetail,
   toggleProductLike,
+  getLikedProducts,
 } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type ClothesDetailModalProps = {
   open: boolean
   onClose: () => void
   data: ClothesData
+  onLikeChange?: (productId: string, isLiked: boolean) => void
 }
 
 export default function ClothesDetailModal({
   open,
   onClose,
   data,
+  onLikeChange,
 }: ClothesDetailModalProps) {
   const navigate = useNavigate()
+  const { isLoggedIn } = useAuthStore()
   const [productDetail, setProductDetail] = useState<ClothesData | null>(null)
   const [isLiked, setIsLiked] = useState(false)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [showLoginToast, setShowLoginToast] = useState(false)
 
   const fetchProductDetail = useCallback(async () => {
     try {
@@ -53,8 +61,7 @@ export default function ClothesDetailModal({
           liked: response.data.isLiked,
         }
         setProductDetail(productData)
-        setIsLiked(response.data.isLiked)
-        console.log('🎯 setIsLiked 호출됨:', response.data.isLiked)
+        // 찜 상태는 fetchLikedStatus에서 별도로 설정
       } else {
         console.log('❌ API 실패:', response.message)
         setError(response.message || '상품 정보를 불러오는데 실패했습니다.')
@@ -73,7 +80,26 @@ export default function ClothesDetailModal({
     }
   }, [data])
 
-  // 모달이 열릴 때 상품 상세 정보 가져오기
+  // 찜 목록 조회하여 하트 상태 설정
+  const fetchLikedStatus = useCallback(async () => {
+    if (!isLoggedIn || !data.productId) {
+      setIsLiked(false)
+      return
+    }
+
+    try {
+      const likedProducts = await getLikedProducts()
+      const isProductLiked = likedProducts.some(
+        (item) => item.productId === data.productId,
+      )
+      setIsLiked(isProductLiked)
+    } catch (err) {
+      console.error('찜 목록 조회 실패:', err)
+      setIsLiked(false)
+    }
+  }, [isLoggedIn, data.productId])
+
+  // 모달이 열릴 때 상품 상세 정보와 찜 상태 가져오기
   useEffect(() => {
     console.log(
       '🎬 useEffect 트리거됨 - open:',
@@ -82,20 +108,30 @@ export default function ClothesDetailModal({
       data.productId,
     )
     if (open && data.productId) {
-      console.log('🚀 fetchProductDetail 호출됨')
+      // 찜 상태를 먼저 조회하여 정확한 하트 상태 표시
+      fetchLikedStatus()
       fetchProductDetail()
     }
-  }, [open, data.productId, fetchProductDetail])
-
-  // 초기 찜하기 상태는 API 호출 결과만 사용
-  // data.liked 값으로 덮어쓰지 않음
+  }, [open, data.productId, fetchProductDetail, fetchLikedStatus])
 
   const handleToggleLike = async () => {
+    // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+
     try {
       const response = await toggleProductLike(data.productId)
 
       if (response.success) {
-        setIsLiked(!isLiked)
+        // 찜 상태를 다시 조회하여 정확한 상태 설정
+        await fetchLikedStatus()
+
+        // 부모 컴포넌트에 찜 상태 변경 알림
+        if (onLikeChange) {
+          onLikeChange(data.productId, !isLiked)
+        }
       }
     } catch (err) {
       console.error('찜하기 토글 실패:', err)
@@ -103,6 +139,12 @@ export default function ClothesDetailModal({
   }
 
   const handleTryOn = () => {
+    // 로그인 상태가 아닐 때는 시착하기 기능 비활성화
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+
     // 모달 닫기
     onClose()
     // 마이페이지로 이동
@@ -113,14 +155,7 @@ export default function ClothesDetailModal({
 
   const displayData = productDetail || data
 
-  console.log(
-    '🎨 렌더링 시점 - isLiked 상태:',
-    isLiked,
-    'isDetailLoading:',
-    isDetailLoading,
-  )
-
-  return (
+  return createPortal(
     <div css={backdropStyle} onClick={onClose}>
       <div css={containerStyle} onClick={(e) => e.stopPropagation()}>
         <button css={closeButtonStyle} onClick={onClose}>
@@ -157,18 +192,28 @@ export default function ClothesDetailModal({
           </>
         )}
       </div>
-    </div>
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
+    </div>,
+    document.body,
   )
 }
 
 const backdropStyle = css`
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 50;
+  z-index: 2000;
 `
 
 const containerStyle = css`
