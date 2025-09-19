@@ -14,12 +14,13 @@ export interface SearchProduct {
 }
 
 // SearchProduct를 Product 타입으로 변환하는 유틸리티 함수
-export const convertSearchProductToProduct = (
-  searchProduct: SearchProduct,
-) => ({
-  ...searchProduct,
-  liked: searchProduct.isLiked,
-})
+export const convertSearchProductToProduct = (searchProduct: SearchProduct) => {
+  const { isLiked, ...rest } = searchProduct
+  return {
+    ...rest,
+    liked: isLiked,
+  }
+}
 
 export interface SearchPageInfo {
   last: boolean
@@ -269,4 +270,15 @@ export const extractSearchKeywords = (
   )
 
   return result
+}
+
+// 찜하기 토글 API (핫아이템과 동일한 패턴)
+export const toggleProductLike = (productId: string) => {
+  return apiInstance.post(`/products/likes/${productId}`)
+}
+
+// 찜 목록 조회 API
+export const getWishlist = async () => {
+  const response = await apiInstance.get('/my/likes')
+  return response
 }
