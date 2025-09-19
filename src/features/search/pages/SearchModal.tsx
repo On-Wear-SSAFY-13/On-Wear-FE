@@ -257,9 +257,9 @@ const ModalOverlay = styled.div`
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 1000;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding-top: 100px;
+  padding: 20px;
 `
 
 const ModalContent = styled.div`
