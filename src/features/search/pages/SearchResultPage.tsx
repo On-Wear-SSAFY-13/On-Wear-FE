@@ -7,12 +7,13 @@ import PriceFilter from '@/features/search/components/PriceFilter'
 import SortFilter, {
   type SortOption,
 } from '@/features/search/components/SortFilter'
-import ProductCard, { type Product } from '@/common/components/ProductCard'
+import ProductCard from '@/common/components/ProductCard'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   searchProducts,
   getSearchHistory,
   deleteSearchHistory,
+  convertSearchProductToProduct,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
 
@@ -239,7 +240,7 @@ export default function SearchResultPage() {
   const handleToggleLike = (productId: string) => {
     setProducts((prev) =>
       prev.map((p) =>
-        p.productId === productId ? { ...p, liked: !p.liked } : p,
+        p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
       ),
     )
   }
@@ -248,7 +249,7 @@ export default function SearchResultPage() {
   const handleModalLikeChange = (productId: string, isLiked: boolean) => {
     setProducts((prev) =>
       prev.map((p) =>
-        p.productId === productId ? { ...p, liked: isLiked } : p,
+        p.productId === productId ? { ...p, isLiked: isLiked } : p,
       ),
     )
   }
@@ -421,7 +422,7 @@ export default function SearchResultPage() {
             {products.map((product) => (
               <ProductCard
                 key={product.productId}
-                product={product as Product}
+                product={convertSearchProductToProduct(product)}
                 onClick={handleProductClick}
                 onToggleLike={handleToggleLike}
               />
@@ -443,7 +444,7 @@ export default function SearchResultPage() {
         <ClothesDetailModal
           open={isModalOpen}
           onClose={handleCloseModal}
-          data={selectedProduct as Product}
+          data={convertSearchProductToProduct(selectedProduct)}
           onLikeChange={handleModalLikeChange}
         />
       )}

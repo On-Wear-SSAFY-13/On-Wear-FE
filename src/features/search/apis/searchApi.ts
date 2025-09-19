@@ -10,8 +10,16 @@ export interface SearchProduct {
   productPrice: number
   productUrl: string
   styleList: string[]
-  liked: boolean
+  isLiked: boolean
 }
+
+// SearchProduct를 Product 타입으로 변환하는 유틸리티 함수
+export const convertSearchProductToProduct = (
+  searchProduct: SearchProduct,
+) => ({
+  ...searchProduct,
+  liked: searchProduct.isLiked, // API 응답의 isLiked를 Product 타입의 liked로 매핑
+})
 
 export interface SearchPageInfo {
   last: boolean

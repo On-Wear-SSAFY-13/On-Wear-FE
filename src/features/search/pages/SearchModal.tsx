@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import styled from '@emotion/styled'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
-import ProductCard, { type Product } from '@/common/components/ProductCard'
+import ProductCard from '@/common/components/ProductCard'
 import {
   searchProducts,
   getSearchHistory,
   deleteSearchHistory,
+  convertSearchProductToProduct,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
 
@@ -40,6 +41,9 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
   useEffect(() => {
     if (isOpen) {
       fetchSearchHistory()
+      // 검색 모달이 열릴 때마다 검색어 초기화
+      setSearchQuery('')
+      setSearchResults([])
     }
   }, [isOpen])
 
@@ -89,14 +93,14 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
     }
   }
 
-  // 검색 실행
+  // 검색 실행 (실시간 검색용)
   const performSearch = async (searchTerm: string) => {
     setIsSearching(true)
     try {
       const response = await searchProducts({
         keyword: searchTerm,
         page: 0,
-        size: 6, // 모달에서는 8개만 표시
+        size: 6, // 모달에서는 6개만 표시
       })
 
       if (response.success) {
@@ -187,7 +191,7 @@ export default function SearchModal({ isOpen, onClose }: SearchModalProps) {
                   {searchResults.map((product) => (
                     <ProductCard
                       key={product.productId}
-                      product={product as Product}
+                      product={convertSearchProductToProduct(product)}
                       onClick={() => {
                         navigate(
                           `/search?q=${encodeURIComponent(product.productName)}`,
