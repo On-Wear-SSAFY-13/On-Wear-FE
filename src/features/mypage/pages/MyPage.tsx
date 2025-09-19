@@ -14,7 +14,11 @@ import {
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import CodiDetailModal from '@/common/clothes_detail/pages/CodiDetailModal'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
-import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
+import {
+  getProductDetail,
+  getLikedProducts,
+  toggleProductLike,
+} from '@/common/clothes_detail/apis/clothesDetailApi'
 import { useWishlistStore } from '@/features/mypage/stores/wishlistStore'
 import { useCoordinationStore } from '@/features/mypage/stores/coordinationStore'
 import { type TabType, type CategoryType } from '@/features/mypage/types'
@@ -803,7 +807,7 @@ const MyPage = () => {
       setSelectedClothesData(itemData)
       setShowClothesDetailModal(true)
     } else if (activeTab === 'mycodi') {
-      // 내 코디 탭: CodiDetailModal 사용
+      // 내 코디 탭: 단일 상품인지 전체 코디인지 구분하여 처리
       const coordinationId = parseInt(itemData.productId)
 
       // rawCoordinationData에서 해당 코디 정보 찾기
@@ -816,66 +820,138 @@ const MyPage = () => {
         return
       }
 
-      // 개별 상품 정보 가져오기 함수
-      const fetchProductInfo = async (productId: string) => {
+      // 단일 상품인지 전체 코디인지 구분
+      const isSingleItem =
+        !coordinationItem.upperId || !coordinationItem.lowerId
+      const isFullCoordination =
+        coordinationItem.upperId && coordinationItem.lowerId
+
+      if (isSingleItem) {
+        // 단일 상품인 경우: ClothesDetailModal 사용
+        const singleProductId =
+          coordinationItem.upperId || coordinationItem.lowerId
+
+        if (!singleProductId) {
+          alert('상품 정보를 찾을 수 없습니다.')
+          return
+        }
+
         try {
-          const response = await getProductDetail(productId)
+          // 단일 상품 정보 가져오기
+          const response = await getProductDetail(singleProductId)
           if (response.success && response.data) {
-            return {
-              brand: response.data.productBrand,
-              name: response.data.productName,
-              price: response.data.productPrice,
+            const singleProductData: ClothesData = {
+              productId: response.data.productId,
+              productBrand: response.data.productBrand,
+              productName: response.data.productName,
+              productPrice: response.data.productPrice,
               productUrl: response.data.productUrl,
-              tags: response.data.styleList,
+              styleList: response.data.styleList,
+              productImageUrl: response.data.productImageUrl,
+              liked: response.data.isLiked,
             }
+            setSelectedClothesData(singleProductData)
+            setShowClothesDetailModal(true)
+          } else {
+            alert('상품 정보를 불러오는데 실패했습니다.')
           }
         } catch (error) {
-          console.error(`상품 ${productId} 정보 가져오기 실패:`, error)
+          console.error('단일 상품 정보 조회 실패:', error)
+          alert('상품 정보를 불러오는데 실패했습니다.')
         }
-        return null
-      }
+      } else if (isFullCoordination) {
+        // 전체 코디인 경우: CodiDetailModal 사용 (찜하기 정보 API 연동)
 
-      // 상의와 하의 정보를 동시에 가져오기
-      const [upperInfo, lowerInfo] = await Promise.all([
-        coordinationItem.upperId
-          ? fetchProductInfo(coordinationItem.upperId)
-          : Promise.resolve(null),
-        coordinationItem.lowerId
-          ? fetchProductInfo(coordinationItem.lowerId)
-          : Promise.resolve(null),
-      ])
-
-      // 코디 데이터를 CodiDetailModal 형식으로 변환
-      const codiData = {
-        id: coordinationId.toString(),
-        upper: coordinationItem.upperId
-          ? {
-              id: coordinationItem.upperId,
-              brand: upperInfo?.brand || '브랜드 정보 없음',
-              name: upperInfo?.name || `상의 (ID: ${coordinationItem.upperId})`,
-              price: upperInfo?.price || 0,
-              productUrl: upperInfo?.productUrl || '',
-              tags: upperInfo?.tags || [],
-              imageUrl: coordinationItem.upperImageUrl || '',
+        // 개별 상품 정보 가져오기 함수
+        const fetchProductInfo = async (productId: string) => {
+          try {
+            const response = await getProductDetail(productId)
+            if (response.success && response.data) {
+              return {
+                brand: response.data.productBrand,
+                name: response.data.productName,
+                price: response.data.productPrice,
+                productUrl: response.data.productUrl,
+                tags: response.data.styleList,
+              }
             }
-          : undefined,
-        lower: coordinationItem.lowerId
-          ? {
-              id: coordinationItem.lowerId,
-              brand: lowerInfo?.brand || '브랜드 정보 없음',
-              name: lowerInfo?.name || `하의 (ID: ${coordinationItem.lowerId})`,
-              price: lowerInfo?.price || 0,
-              productUrl: lowerInfo?.productUrl || '',
-              tags: lowerInfo?.tags || [],
-              imageUrl: coordinationItem.lowerImageUrl || '',
-            }
-          : undefined,
-      }
+          } catch (error) {
+            console.error(`상품 ${productId} 정보 가져오기 실패:`, error)
+          }
+          return null
+        }
 
-      setSelectedCodiData(codiData)
-      setUpperLiked(false) // TODO: 실제 찜 상태 API 연동 필요
-      setLowerLiked(false) // TODO: 실제 찜 상태 API 연동 필요
-      setShowCodiDetailModal(true)
+        // 찜 목록 조회하여 찜하기 상태 확인
+        const fetchLikedStatus = async () => {
+          try {
+            const likedProducts = await getLikedProducts()
+            const upperLiked = coordinationItem.upperId
+              ? likedProducts.some(
+                  (item) => item.productId === coordinationItem.upperId,
+                )
+              : false
+            const lowerLiked = coordinationItem.lowerId
+              ? likedProducts.some(
+                  (item) => item.productId === coordinationItem.lowerId,
+                )
+              : false
+            return { upperLiked, lowerLiked }
+          } catch (error) {
+            console.error('찜 목록 조회 실패:', error)
+            return { upperLiked: false, lowerLiked: false }
+          }
+        }
+
+        try {
+          // 상품 정보와 찜 상태를 동시에 가져오기
+          const [upperInfo, lowerInfo, likedStatus] = await Promise.all([
+            coordinationItem.upperId
+              ? fetchProductInfo(coordinationItem.upperId)
+              : Promise.resolve(null),
+            coordinationItem.lowerId
+              ? fetchProductInfo(coordinationItem.lowerId)
+              : Promise.resolve(null),
+            fetchLikedStatus(),
+          ])
+
+          // 코디 데이터를 CodiDetailModal 형식으로 변환
+          const codiData = {
+            id: coordinationId.toString(),
+            upper: coordinationItem.upperId
+              ? {
+                  id: coordinationItem.upperId,
+                  brand: upperInfo?.brand || '브랜드 정보 없음',
+                  name:
+                    upperInfo?.name || `상의 (ID: ${coordinationItem.upperId})`,
+                  price: upperInfo?.price || 0,
+                  productUrl: upperInfo?.productUrl || '',
+                  tags: upperInfo?.tags || [],
+                  imageUrl: coordinationItem.upperImageUrl || '',
+                }
+              : undefined,
+            lower: coordinationItem.lowerId
+              ? {
+                  id: coordinationItem.lowerId,
+                  brand: lowerInfo?.brand || '브랜드 정보 없음',
+                  name:
+                    lowerInfo?.name || `하의 (ID: ${coordinationItem.lowerId})`,
+                  price: lowerInfo?.price || 0,
+                  productUrl: lowerInfo?.productUrl || '',
+                  tags: lowerInfo?.tags || [],
+                  imageUrl: coordinationItem.lowerImageUrl || '',
+                }
+              : undefined,
+          }
+
+          setSelectedCodiData(codiData)
+          setUpperLiked(likedStatus.upperLiked)
+          setLowerLiked(likedStatus.lowerLiked)
+          setShowCodiDetailModal(true)
+        } catch (error) {
+          console.error('전체 코디 정보 조회 실패:', error)
+          alert('코디 정보를 불러오는데 실패했습니다.')
+        }
+      }
     }
   }
 
@@ -896,9 +972,20 @@ const MyPage = () => {
     if (!selectedCodiData?.upper) return
 
     try {
-      // TODO: 실제 API 호출로 대체 필요
-      // const response = await toggleProductLike(selectedCodiData.upper.id)
-      setUpperLiked(!upperLiked)
+      // 실제 API 호출로 찜하기 토글
+      const response = await toggleProductLike(selectedCodiData.upper.id)
+
+      if (response.success) {
+        // 성공적으로 토글된 경우 상태 업데이트
+        setUpperLiked(!upperLiked)
+
+        // 찜목록도 새로고침하여 데이터 동기화
+        if (activeTab === 'wishlist') {
+          fetchWishlist()
+        }
+      } else {
+        console.error('상의 찜하기 토글 실패:', response.message)
+      }
     } catch (error) {
       console.error('상의 찜하기 토글 실패:', error)
     }
@@ -909,9 +996,20 @@ const MyPage = () => {
     if (!selectedCodiData?.lower) return
 
     try {
-      // TODO: 실제 API 호출로 대체 필요
-      // const response = await toggleProductLike(selectedCodiData.lower.id)
-      setLowerLiked(!lowerLiked)
+      // 실제 API 호출로 찜하기 토글
+      const response = await toggleProductLike(selectedCodiData.lower.id)
+
+      if (response.success) {
+        // 성공적으로 토글된 경우 상태 업데이트
+        setLowerLiked(!lowerLiked)
+
+        // 찜목록도 새로고침하여 데이터 동기화
+        if (activeTab === 'wishlist') {
+          fetchWishlist()
+        }
+      } else {
+        console.error('하의 찜하기 토글 실패:', response.message)
+      }
     } catch (error) {
       console.error('하의 찜하기 토글 실패:', error)
     }
