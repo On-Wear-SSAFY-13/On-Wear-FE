@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { Outlet } from 'react-router-dom'
-import MainMenu from '@/features/main/components/MainMenu'
+import MainMenu from '@/common/navbar/MainMenu'
 
 export default function MainLayout() {
   return (

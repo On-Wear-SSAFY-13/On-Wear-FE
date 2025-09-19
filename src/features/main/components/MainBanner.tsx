@@ -62,7 +62,7 @@ const mainBannerStyle = css`
   height: 100vh;
   display: flex;
   align-items: center;
-  background: #072bed;
+  background: linear-gradient(90deg, #4dabf7, #072bed);
   overflow: hidden;
   position: relative;
 `

@@ -6,6 +6,7 @@ import Logo from '@/common/navbar/Logo'
 import Google from '@/common/assets/Google__G__logo.svg'
 import { useAuthStore, startGoogleLogin } from '@/common/auth'
 import SearchModal from '@/features/search/pages/SearchModal'
+import { Search, Crown, Target, Shirt } from 'lucide-react'
 
 export default function MainMenu() {
   const navigate = useNavigate()
@@ -44,28 +45,29 @@ export default function MainMenu() {
           ]}
           onClick={handleSearchClick}
         >
-          🔍︎ Search
-          <span css={descriptionStyle}>원하는 상품을 검색해보세요</span>
+          <Search />
         </button>
 
         <button
           css={[menuItemStyle, isActive('/hotitems') && activeMenuItemStyle]}
           onClick={() => navigate('/HotItems')}
         >
+          <Crown />
           Hot Items
-          <span css={descriptionStyle}>
+          {/* <span css={descriptionStyle}>
             요즘 가장 인기 있는 카테고리별 아이템을 확인해요
-          </span>
+          </span> */}
         </button>
 
         <button
           css={[menuItemStyle, isActive('/recommend') && activeMenuItemStyle]}
           onClick={() => navigate('/recommend')}
         >
+          <Target />
           Recommend
-          <span css={descriptionStyle}>
+          {/* <span css={descriptionStyle}>
             취향 기반 맞춤 추천 아이템을 만나보세요
-          </span>
+          </span> */}
         </button>
 
         <button
@@ -74,12 +76,13 @@ export default function MainMenu() {
             isLoggedIn ? navigate('/mypage') : startGoogleLogin()
           }
         >
+          <Shirt />
           MyPage
-          <span css={descriptionStyle}>
+          {/* <span css={descriptionStyle}>
             {isLoggedIn
               ? '내 마네킹, 찜, 코디를 관리하고 시도해봐요'
               : '로그인하여 마이페이지를 이용해보세요'}
-          </span>
+          </span> */}
         </button>
       </div>
 
@@ -87,7 +90,7 @@ export default function MainMenu() {
         {!isLoggedIn ? (
           <button css={googleButtonStyle} onClick={startGoogleLogin}>
             <img src={Google} alt="Google Logo" css={googleLogoStyle} />
-            Sign In with Google
+            Sign in with Google
           </button>
         ) : (
           <button css={logoutButtonStyle} onClick={storeLogout}>
@@ -143,7 +146,7 @@ const menuItemStyle = css`
   position: relative;
 
   &:hover {
-    background: #072bed;
+    background: linear-gradient(90deg, #3b82f6 0%, #34d399 100%);
     transform: translateX(8px);
     color: white;
     box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
@@ -155,7 +158,7 @@ const menuItemStyle = css`
 `
 
 const activeMenuItemStyle = css`
-  background: #072bed;
+  background: linear-gradient(90deg, #3b82f6 0%, #34d399 100%);
   transform: translateX(8px);
   color: white;
   box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
@@ -169,13 +172,6 @@ const activeMenuItemStyle = css`
   }
 `
 
-const descriptionStyle = css`
-  font-size: 12px;
-  font-weight: 400;
-  color: #868e96;
-  transition: color 0.3s ease;
-`
-
 const authContainerStyle = css`
   margin-top: auto;
   padding: 16px 0;
@@ -184,23 +180,31 @@ const authContainerStyle = css`
 
 const googleButtonStyle = css`
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: white;
-  color: #333;
-  font-size: 14px;
-  font-weight: 500;
+  text-align: left;
+  padding: 16px;
+  background: none;
+  border: none;
+  border-radius: 12px;
   cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  transition: all 0.3s ease;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.2s ease;
+  gap: 12px;
+  position: relative;
 
   &:hover {
-    background: #f8f9fa;
-    border-color: #adb5bd;
+    background: linear-gradient(90deg, #3b82f6 0%, #34d399 100%);
+    transform: translateX(8px);
+    color: white;
+    box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
+
+    span {
+      color: rgba(255, 255, 255, 0.8);
+    }
   }
 `
 
@@ -211,56 +215,30 @@ const googleLogoStyle = css`
 
 const logoutButtonStyle = css`
   width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: #f8f9fa;
-  color: #333;
-  font-size: 14px;
-  font-weight: 500;
+  text-align: left;
+  padding: 16px;
+  background: none;
+  border: none;
+  border-radius: 12px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  position: relative;
 
   &:hover {
-    background: #f1f3f5;
-    border-color: #adb5bd;
+    background: linear-gradient(135deg, #fb7185 0%, #fbbf24 100%);
+    transform: translateX(8px);
+    color: white;
+    box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
+
+    span {
+      color: rgba(255, 255, 255, 0.8);
+    }
   }
-  gap: 16px;
 `
-
-// const cardStyle = css`
-//   position: relative;
-//   border-radius: 16px;
-//   overflow: hidden;
-//   padding: 20px;
-//   cursor: pointer;
-//   background: #f8f9fa;
-//   transition: all 200ms ease;
-
-//   &:hover {
-//     background: #f1f3f5;
-//     transform: translateX(8px);
-//   }
-
-//   &:hover > .overlay {
-//     opacity: 1;
-//   }
-// `
-
-// const titleStyle = css`
-//   color: #343a40;
-//   font-weight: 700;
-//   font-size: 20px;
-//   margin-bottom: 8px;
-// `
-
-// const overlayStyle = css`
-//   opacity: 0;
-//   transition: opacity 200ms ease;
-// `
-
-// const overlayTextStyle = css`
-//   color: #868e96;
-//   font-size: 14px;
-//   line-height: 1.4;
-// `
