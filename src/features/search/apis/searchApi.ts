@@ -119,11 +119,18 @@ export interface RecommendProduct {
 }
 
 export interface RecommendResponse {
-  recommended_products: RecommendProduct[]
-  styleTags: Array<[string, number]>
-  pagination: {
-    current_page: number
-    total_pages: number
+  status: number
+  message: string
+  result: {
+    recommended_products: RecommendProduct[]
+    styleTags: Array<[string, number]>
+    pagination: {
+      current_page: number
+      page_size: number
+      total_items: number
+      total_pages: number
+      has_next: boolean
+    }
   }
 }
 
