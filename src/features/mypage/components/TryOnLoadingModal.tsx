@@ -131,10 +131,12 @@ const loadingContainerStyle = css`
   @keyframes move {
     0% {
       left: 0;
+      top: 20px;
       opacity: 0;
     }
     35% {
       left: 41%;
+      top: 0px;
       -moz-transform: rotate(0deg);
       -webkit-transform: rotate(0deg);
       -o-transform: rotate(0deg);
@@ -143,6 +145,7 @@ const loadingContainerStyle = css`
     }
     65% {
       left: 59%;
+      top: 0px;
       -moz-transform: rotate(0deg);
       -webkit-transform: rotate(0deg);
       -o-transform: rotate(0deg);
@@ -151,6 +154,7 @@ const loadingContainerStyle = css`
     }
     100% {
       left: 100%;
+      top: 20px;
       -moz-transform: rotate(-180deg);
       -webkit-transform: rotate(-180deg);
       -o-transform: rotate(-180deg);
@@ -162,22 +166,26 @@ const loadingContainerStyle = css`
   @-moz-keyframes move {
     0% {
       left: 0;
+      top: 20px;
       opacity: 0;
     }
     35% {
       left: 41%;
+      top: 0px;
       -moz-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     65% {
       left: 59%;
+      top: 0px;
       -moz-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     100% {
       left: 100%;
+      top: 20px;
       -moz-transform: rotate(-180deg);
       transform: rotate(-180deg);
       opacity: 0;
@@ -187,22 +195,26 @@ const loadingContainerStyle = css`
   @-webkit-keyframes move {
     0% {
       left: 0;
+      top: 20px;
       opacity: 0;
     }
     35% {
       left: 41%;
+      top: 0px;
       -webkit-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     65% {
       left: 59%;
+      top: 0px;
       -webkit-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     100% {
       left: 100%;
+      top: 20px;
       -webkit-transform: rotate(-180deg);
       transform: rotate(-180deg);
       opacity: 0;
@@ -212,22 +224,26 @@ const loadingContainerStyle = css`
   @-o-keyframes move {
     0% {
       left: 0;
+      top: 20px;
       opacity: 0;
     }
     35% {
       left: 41%;
+      top: 0px;
       -o-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     65% {
       left: 59%;
+      top: 0px;
       -o-transform: rotate(0deg);
       transform: rotate(0deg);
       opacity: 1;
     }
     100% {
       left: 100%;
+      top: 20px;
       -o-transform: rotate(-180deg);
       transform: rotate(-180deg);
       opacity: 0;
