@@ -13,22 +13,25 @@ function App() {
   const { show, message, hideToast } = useToastStore()
 
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<MainPage />} />
-        <Route path="/main" element={<MainPage />} />
-        <Route
-          path="/mypage"
-          element={
-            <ProtectedRoute>
-              <MyPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/search" element={<SearchResultPage />} />
-        <Route path="/recommend" element={<RecommendPage />} />
-        <Route path="/hotitems" element={<HotItemsPage />} />
-        <Route path="/login" element={<MainPage />} />
+    <>
+      <Routes>
+        <Route element={<MainLayout />}>
+          <Route path="/" element={<MainPage />} />
+          <Route path="/main" element={<MainPage />} />
+          <Route
+            path="/mypage"
+            element={
+              <ProtectedRoute>
+                <MyPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/search" element={<SearchResultPage />} />
+          <Route path="/recommend" element={<RecommendPage />} />
+          <Route path="/hotitems" element={<HotItemsPage />} />
+          <Route path="/login" element={<MainPage />} />
+          <Route path="/auth/callback" element={<AuthCallback />} />
+        </Route>
       </Routes>
 
       {/* 전역 토스트 메시지 */}
