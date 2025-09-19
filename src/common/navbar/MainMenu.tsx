@@ -146,8 +146,7 @@ const menuItemStyle = css`
   position: relative;
 
   &:hover {
-    background: linear-gradient(90deg, #3b82f6 0%, #34d399 100%);
-    transform: translateX(8px);
+    background: linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%);
     color: white;
     box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
 
@@ -158,8 +157,7 @@ const menuItemStyle = css`
 `
 
 const activeMenuItemStyle = css`
-  background: linear-gradient(90deg, #3b82f6 0%, #34d399 100%);
-  transform: translateX(8px);
+  background: linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%);
   color: white;
   box-shadow: 0 2px 8px rgba(7, 43, 237, 0.2);
 

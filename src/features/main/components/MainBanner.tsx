@@ -29,7 +29,9 @@ export default function MainBanner() {
           ]}
         >
           <span>ON-WEAR&nbsp;</span>
-          <span>ON-WEAR&nbsp;</span>
+          <span>FASHION&nbsp;</span>
+          <span>STYLE&nbsp;</span>
+          <span>TREND&nbsp;</span>
         </div>
         <div
           ref={(el) => {
@@ -42,15 +44,65 @@ export default function MainBanner() {
             `,
           ]}
         >
-          <span>ON-WEAR&nbsp;</span>
-          <span>ON-WEAR&nbsp;</span>
+          <span>LOOK&nbsp;</span>
+          <span>WEAR&nbsp;</span>
+          <span>CHIC&nbsp;</span>
+          <span>COOL&nbsp;</span>
+        </div>
+        <div
+          ref={(el) => {
+            parentRefs.current[2] = el
+          }}
+          css={[
+            animateTextStyle,
+            css`
+              animation-direction: normal;
+            `,
+          ]}
+        >
+          <span>TRENDY&nbsp;</span>
+          <span>MODERN&nbsp;</span>
+          <span>CHIC&nbsp;</span>
+          <span>STYLE&nbsp;</span>
+        </div>
+        <div
+          ref={(el) => {
+            parentRefs.current[3] = el
+          }}
+          css={[
+            animateTextStyle,
+            css`
+              animation-direction: reverse;
+            `,
+          ]}
+        >
+          <span>FASHION&nbsp;</span>
+          <span>SKRRRR&nbsp;</span>
+          <span>LOOK&nbsp;</span>
+          <span>CASUAL&nbsp;</span>
+        </div>
+        <div
+          ref={(el) => {
+            parentRefs.current[4] = el
+          }}
+          css={[
+            animateTextStyle,
+            css`
+              animation-direction: normal;
+            `,
+          ]}
+        >
+          <span>TRENDY&nbsp;</span>
+          <span>CLASSY&nbsp;</span>
+          <span>YOUR FIT&nbsp;</span>
+          <span>STYLE&nbsp;</span>
         </div>
       </div>
 
       <div css={containerStyle}>
         <div css={colStyle}>
+          <p css={descStyle}>스타일의 시작,</p>
           <h1 css={titleStyle}>ON-WEAR</h1>
-          <p css={descStyle}>AI 시착 서비스, 개인화 추천 알고리즘 사용</p>
         </div>
       </div>
     </div>
@@ -63,7 +115,7 @@ const mainBannerStyle = css`
   display: flex;
   align-items: center;
   background: linear-gradient(90deg, #4dabf7, #072bed);
-  overflow: hidden;
+  overflow: visible;
   position: relative;
 `
 
@@ -76,7 +128,7 @@ const bgTextContainerStyle = css`
   z-index: 0;
   display: flex;
   flex-direction: column;
-  gap: 100px;
+  gap: 40px;
   opacity: 0.6;
 `
 
@@ -88,12 +140,12 @@ const animateTextStyle = css`
   white-space: nowrap;
 
   span {
-    font-size: 280px;
+    font-size: 200px;
     color: transparent;
     -webkit-text-stroke: 2px #a8e840;
     text-transform: uppercase;
     display: inline-block;
-    line-height: 1;
+    line-height: 0.5;
     min-width: auto;
     font-weight: 800;
     font-family: 'Montserrat', sans-serif;
@@ -127,18 +179,24 @@ const colStyle = css`
 const titleStyle = css`
   font-size: 120px;
   margin: 0 0 20px;
-  color: #fff;
   font-family: 'Montserrat', sans-serif;
   font-weight: 800;
   letter-spacing: -2px;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  color: #ffffff;
+  text-shadow:
+    2px 2px 0 #d1d5db,
+    /* 은은한 회색 엣지 */ 4px 4px 8px rgba(0, 0, 0, 0.25),
+    /* 깊이감 */ 6px 6px 16px rgba(0, 0, 0, 0.2); /* 부드러운 블러 */
+  transform: perspective(800px) rotateX(4deg);
 `
 
 const descStyle = css`
   font-size: 24px;
-  font-weight: 300;
+  font-weight: 800;
   margin: 0;
-  color: #fff;
-  opacity: 0.9;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  color: #ffffff;
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 4px 8px rgba(0, 0, 0, 0.2);
+  transform: perspective(600px) rotateX(5deg);
 `

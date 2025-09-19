@@ -370,7 +370,7 @@ const progressBarStyle = css`
 
 const progressFillStyle = css`
   height: 100%;
-  background: linear-gradient(90deg, #4dabf7, #339af0);
+  background: linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%);
   border-radius: 4px;
   transition: width 0.3s ease-in-out;
   position: relative;
