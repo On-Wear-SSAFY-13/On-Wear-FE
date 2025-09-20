@@ -49,6 +49,7 @@ export default function IsHotItemsBody() {
   const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
     null,
   )
+  const [wishlist, setWishlist] = useState<LikedProduct[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
