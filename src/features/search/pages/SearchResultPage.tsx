@@ -7,6 +7,7 @@ import SearchHeader from '@/features/search/components/SearchHeader'
 import FilterSection from '@/features/search/components/FilterSection'
 import ActiveFilters from '@/features/search/components/ActiveFilters'
 import ProductGrid from '@/features/search/components/ProductGrid'
+import { SectionTitle } from '@/features/search/components/SearchItemStyles'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   searchProducts,
@@ -632,13 +633,6 @@ const SearchDropdown = styled.div`
   z-index: 1000;
   margin-top: 8px;
   padding: 20px;
-`
-
-const SectionTitle = styled.h3`
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-  margin: 0 0 12px 0;
 `
 
 const RecentSearches = styled.div`
