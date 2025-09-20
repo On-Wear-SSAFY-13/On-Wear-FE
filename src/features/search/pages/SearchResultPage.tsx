@@ -42,6 +42,7 @@ export default function SearchResultPage() {
   const [error, setError] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
+  const [totalElements, setTotalElements] = useState(0)
 
   // 찜한 상품 관리 (핫아이템 패턴)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
@@ -138,6 +139,11 @@ export default function SearchResultPage() {
           setHasMore(!response.data.last)
           setCurrentPage(page)
 
+          // 총 검색 결과 수 저장 (첫 페이지에서만)
+          if (reset) {
+            setTotalElements(response.data.totalElements)
+          }
+
           // 찜 상태 적용 (현재 likedProductIds 상태 사용)
           setProducts((prevProducts) => {
             const productsWithLikedStatus = newProducts.map(
@@ -173,6 +179,7 @@ export default function SearchResultPage() {
           // 검색 결과가 없는 것은 에러가 아님 - 빈 결과로 처리
           setProducts([])
           setHasMore(false)
+          setTotalElements(0)
           setError(null)
         } else if (
           error.code === 'ERR_NETWORK' ||
@@ -492,7 +499,7 @@ export default function SearchResultPage() {
       </SearchBar>
 
       {/* 검색 결과 헤더 */}
-      <SearchHeader query={query} resultCount={sortedProducts.length} />
+      <SearchHeader query={query} resultCount={totalElements} />
 
       {/* 필터 섹션 */}
       <FilterSection
