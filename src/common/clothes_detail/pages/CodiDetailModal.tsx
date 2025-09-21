@@ -2,10 +2,12 @@
 import { css } from '@emotion/react'
 import { createPortal } from 'react-dom'
 import { useState } from 'react'
+import { Shirt } from 'lucide-react'
 import CodiImages from '@/common/clothes_detail/components/CodiImages'
 import CodiDetail from '@/common/clothes_detail/components/CodiInfo'
 import { useAuthStore } from '@/common/auth'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
+import PantsIcon from '@/common/assets/pants.svg'
 
 type ClothesItem = {
   id: string
@@ -108,7 +110,8 @@ export default function CodiDetailModal({
               ]}
               onClick={() => setViewMode('upper')}
             >
-              상의
+              <Shirt size={16} />
+              {viewMode === 'upper' && <span>상의</span>}
             </button>
             <button
               css={[
@@ -117,7 +120,8 @@ export default function CodiDetailModal({
               ]}
               onClick={() => setViewMode('lower')}
             >
-              하의
+              <img src={PantsIcon} alt="하의" width={16} height={16} />
+              {viewMode === 'lower' && <span>하의</span>}
             </button>
           </div>
         </section>
@@ -246,6 +250,10 @@ const sliderButtonStyle = css`
   z-index: 1;
   border-radius: 14px;
   min-width: 50px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
 `
 
 const sliderButtonActiveStyle = css`

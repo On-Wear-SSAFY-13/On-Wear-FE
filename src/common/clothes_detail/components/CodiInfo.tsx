@@ -61,7 +61,7 @@ export default function CodiDetail({
             <div css={tagsContainerStyle}>
               {tags.map((tag, index) => (
                 <span key={index} css={tagStyle}>
-                  #{tag}
+                  {tag}
                 </span>
               ))}
             </div>
