@@ -68,16 +68,23 @@ const TooltipContent = styled.div<{
   position: 'top' | 'bottom' | 'left' | 'right'
 }>`
   position: absolute;
-  background: rgba(0, 0, 0, 0.9);
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.92) 0%,
+    rgba(139, 92, 246, 0.92) 100%
+  );
+  backdrop-filter: blur(10px);
   color: white;
   padding: 12px 16px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
   z-index: 1000;
   pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
 
   /* 초기 상태는 보이지 않음 */
   opacity: 0;
@@ -102,7 +109,7 @@ const TooltipContent = styled.div<{
             left: 50%;
             transform: translateX(-50%);
             border: 6px solid transparent;
-            border-top-color: rgba(0, 0, 0, 0.9);
+            border-top-color: rgba(99, 102, 241, 0.92);
           }
         `
       case 'bottom':
@@ -119,7 +126,7 @@ const TooltipContent = styled.div<{
             left: 50%;
             transform: translateX(-50%);
             border: 6px solid transparent;
-            border-bottom-color: rgba(0, 0, 0, 0.9);
+            border-bottom-color: rgba(99, 102, 241, 0.92);
           }
         `
       case 'left':
@@ -136,7 +143,7 @@ const TooltipContent = styled.div<{
             top: 50%;
             transform: translateY(-50%);
             border: 6px solid transparent;
-            border-left-color: rgba(0, 0, 0, 0.9);
+            border-left-color: rgba(99, 102, 241, 0.92);
           }
         `
       case 'right':
@@ -153,7 +160,7 @@ const TooltipContent = styled.div<{
             top: 50%;
             transform: translateY(-50%);
             border: 6px solid transparent;
-            border-right-color: rgba(0, 0, 0, 0.9);
+            border-right-color: rgba(99, 102, 241, 0.92);
           }
         `
       default:

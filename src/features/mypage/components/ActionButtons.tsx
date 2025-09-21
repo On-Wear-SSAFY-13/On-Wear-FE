@@ -118,52 +118,57 @@ const BaseButtonStyles = css`
   }
 `
 
-// Neumorphism button style
-const createNeumorphismEffect = (color: string) => css`
-  color: ${color};
-  border-radius: 5px;
-  padding: 10px 25px;
-  background: transparent;
+// Powerful gradient button style for 힘한 느낌
+const createPowerfulGradientEffect = (gradientColors: string) => css`
+  color: white;
+  border-radius: 12px;
+  padding: 12px 24px;
+  background: ${gradientColors};
   transition: all 0.3s ease;
   position: relative;
-  box-shadow:
-    inset 2px 2px 2px 0px rgba(255, 255, 255, 0.5),
-    7px 7px 20px 0px rgba(0, 0, 0, 0.1),
-    4px 4px 5px 0px rgba(0, 0, 0, 0.1);
-  outline: none;
   border: none;
+  outline: none;
+  box-shadow: 0 4px 20px rgba(39, 75, 201, 0.4);
+  overflow: hidden;
+  font-weight: 700;
 
-  &:after {
-    position: absolute;
+  &:before {
     content: '';
-    width: 0;
-    height: 100%;
+    position: absolute;
     top: 0;
-    left: 0;
-    direction: rtl;
-    z-index: -1;
-    box-shadow:
-      -7px -7px 20px 0px rgba(255, 255, 255, 0.6),
-      -4px -4px 5px 0px rgba(255, 255, 255, 0.6),
-      7px 7px 20px 0px rgba(0, 0, 0, 0.13),
-      4px 4px 5px 0px rgba(0, 0, 0, 0.07);
-    transition: all 0.3s ease;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    transition: left 0.5s ease;
   }
 
   &:hover:not(:disabled) {
-    &:after {
-      left: auto;
-      right: 0;
-      width: 100%;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(39, 75, 201, 0.6);
+
+    &:before {
+      left: 100%;
     }
   }
 
   &:active:not(:disabled) {
-    top: 2px;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(39, 75, 201, 0.5);
   }
 
   &:disabled {
-    &:after {
+    background: linear-gradient(135deg, #9ca3af 0%, #d1d5db 100%);
+    color: #6b7280;
+    box-shadow: none;
+    transform: none;
+
+    &:before {
       display: none;
     }
   }
@@ -175,81 +180,82 @@ const ActionButtonsContainer = styled.div`
   justify-content: center;
   align-items: center;
   margin-top: 24px;
-  padding: 16px 24px;
+  padding: 20px 28px;
   position: sticky;
   bottom: 20px;
   z-index: 10;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  border-radius: 24px;
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.1),
-    0 4px 16px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(15px);
+  border-radius: 28px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+
+  /* 미묘한 테두리 효과 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    bottom: -1px;
+    background: linear-gradient(
+      135deg,
+      rgba(99, 102, 241, 0.08) 0%,
+      rgba(139, 92, 246, 0.05) 100%
+    );
+    border-radius: 29px;
+    z-index: -1;
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px 20px;
+    gap: 12px;
+    border-radius: 24px;
+
+    &::before {
+      border-radius: 26px;
+    }
+  }
 `
 
 const UploadButton = styled.button<{ disabled?: boolean }>`
   ${BaseButtonStyles}
-  ${createNeumorphismEffect('#667eea')}
+  ${createPowerfulGradientEffect(
+    'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)',
+  )}
   width: 140px;
-  height: 44px;
-
-  &:disabled {
-    background-color: #cccccc;
-    color: #999999;
-    box-shadow: none;
-  }
+  height: 48px;
+  font-size: 11px;
 `
 
 const DeleteButton = styled.button<{ disabled?: boolean }>`
   ${BaseButtonStyles}
-  ${createNeumorphismEffect('#ff6b6b')}
+  ${createPowerfulGradientEffect(
+    'linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #f87171 100%)',
+  )}
   width: 140px;
-  height: 44px;
-
-  &:disabled {
-    background-color: #cccccc !important;
-    color: #999999 !important;
-    box-shadow: none !important;
-    cursor: not-allowed !important;
-
-    &:after {
-      display: none !important;
-    }
-
-    &:hover {
-      background-color: #cccccc !important;
-      color: #999999 !important;
-      box-shadow: none !important;
-    }
-
-    &:active {
-      top: 0 !important;
-      transform: none !important;
-    }
-  }
+  height: 48px;
+  font-size: 11px;
 `
 
 const SaveButton = styled.button<{ disabled?: boolean }>`
   ${BaseButtonStyles}
-  ${createNeumorphismEffect('#00b894')}
+  ${createPowerfulGradientEffect(
+    'linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%)',
+  )}
   width: 100px;
-  height: 44px;
-  font-size: 13px;
-
-  &:disabled {
-    background-color: #cccccc;
-    color: #999999;
-    box-shadow: none;
-  }
+  height: 48px;
+  font-size: 12px;
 `
 
 const SelectButton = styled.button`
   ${BaseButtonStyles}
-  ${createNeumorphismEffect('#56ab2f')}
+  ${createPowerfulGradientEffect(
+    'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)',
+  )}
   width: 100px;
-  height: 44px;
-  font-size: 13px;
+  height: 48px;
+  font-size: 12px;
 `
 
 const DownloadButton = styled.button<{ disabled?: boolean }>`
@@ -257,34 +263,63 @@ const DownloadButton = styled.button<{ disabled?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   appearance: none;
-  background-color: ${(props) => (props.disabled ? '#cccccc' : '#e17055')};
-  color: ${(props) => (props.disabled ? '#999' : '#ffffff')};
+  background: ${(props) =>
+    props.disabled
+      ? 'linear-gradient(135deg, #9ca3af 0%, #d1d5db 100%)'
+      : 'linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #fbbf24 100%)'};
+  color: ${(props) => (props.disabled ? '#6b7280' : '#ffffff')};
   border-radius: 50%;
   border: none;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
   position: relative;
-  transition:
-    transform ease-in 0.1s,
-    box-shadow ease-in 0.25s;
+  transition: all 0.3s ease;
   box-shadow: ${(props) =>
-    props.disabled ? 'none' : '0 2px 25px rgba(225, 112, 85, 0.5)'};
+    props.disabled ? 'none' : '0 4px 20px rgba(245, 158, 11, 0.4)'};
   overflow: hidden;
+
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    transition: left 0.5s ease;
+  }
 
   &:focus {
     outline: 0;
   }
 
+  &:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(245, 158, 11, 0.6);
+
+    &:before {
+      left: 100%;
+    }
+  }
+
   &:active:not(:disabled) {
-    transform: scale(0.9);
-    background-color: #d63031;
-    box-shadow: 0 2px 25px rgba(225, 112, 85, 0.2);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5);
   }
 
   &:disabled {
-    opacity: 0.6;
+    transform: none;
+
+    &:before {
+      display: none;
+    }
   }
 `
 

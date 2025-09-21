@@ -72,16 +72,21 @@ const CategoryTabContainer = styled.div`
 
 const CategoryTabButtons = styled.div`
   display: flex;
-  background: rgba(255, 255, 255, 0.7); /* 배경 불투명도 증가 */
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(237, 237, 237, 0.5); /* 테두리 더 명확하게 */
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 100px;
-  padding: 6px; /* 패딩 증가로 버튼 크기 확보 */
-  width: 294px;
-  height: 35px; /* 높이 증가 */
+  padding: 6px;
+  width: 310px;
+  height: 40px;
   align-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); /* 그림자 추가로 구분감 증대 */
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px rgba(39, 75, 201, 0.12);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 6px 25px rgba(39, 75, 201, 0.2);
+    transform: translateY(-1px);
+  }
 
   /* 데스크탑 (1200px 이상) */
   @media (min-width: 1201px) {
@@ -114,30 +119,42 @@ const CategoryTabButtons = styled.div`
 
 const CategoryTab = styled.button<{ $active?: boolean }>`
   flex: 1;
-  height: 23px; /* 높이 증가 */
+  height: 28px;
   border: none;
   border-radius: 100px;
-  background: ${(props) => (props.$active ? '#ededed' : 'transparent')};
-  color: ${(props) => (props.$active ? '#404040' : '#8c8c8c')};
+  background: ${(props) =>
+    props.$active
+      ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
+      : 'transparent'};
+  color: ${(props) => (props.$active ? 'white' : '#6b7280')};
   font-family: 'NanumSquare', sans-serif;
-  font-weight: ${(props) => (props.$active ? 590 : 510)};
-  font-size: 11px; /* 폰트 크기 증가 */
-  letter-spacing: ${(props) => (props.$active ? '-0.1px' : '0px')};
+  font-weight: ${(props) => (props.$active ? 700 : 500)};
+  font-size: 11px;
+  letter-spacing: ${(props) => (props.$active ? '0.2px' : '0px')};
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 23px; /* 최소 높이 보장 */
+  min-height: 28px;
+  position: relative;
+  box-shadow: ${(props) =>
+    props.$active ? '0 2px 10px rgba(39, 75, 201, 0.3)' : 'none'};
 
   &:hover {
     background: ${(props) =>
-      props.$active ? '#e0e0e0' : 'rgba(237, 237, 237, 0.4)'};
-    transform: translateY(-1px); /* 호버 시 살짝 위로 이동 효과 */
+      props.$active
+        ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
+        : 'rgba(39, 75, 201, 0.1)'};
+    transform: ${(props) => (props.$active ? 'translateY(-1px)' : 'none')};
+    box-shadow: ${(props) =>
+      props.$active
+        ? '0 4px 15px rgba(39, 75, 201, 0.4)'
+        : '0 2px 8px rgba(39, 75, 201, 0.15)'};
   }
 
   &:active {
-    transform: translateY(0); /* 클릭 시 원래 위치 */
+    transform: translateY(0);
   }
 
   /* 데스크탑 (1200px 이상) */

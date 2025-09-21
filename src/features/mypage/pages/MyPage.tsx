@@ -1276,11 +1276,40 @@ const MyPageContainer = styled.div`
   min-height: 100vh;
   margin: 0;
   padding: 24px;
-  background-color: #ffffff;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 30%, #cbd5e1 100%);
   border: none;
   border-radius: 0;
   overflow: hidden;
   position: relative;
+
+  /* 미묘한 색상 힌트 추가 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+      radial-gradient(
+        circle at 20% 80%,
+        rgba(99, 102, 241, 0.03) 0%,
+        transparent 60%
+      ),
+      radial-gradient(
+        circle at 80% 20%,
+        rgba(139, 92, 246, 0.02) 0%,
+        transparent 60%
+      );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 모든 직접 자식들이 배경 위에 표시되도록 */
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 `
 
 const MainContent = styled.div`
@@ -1358,19 +1387,26 @@ const SidePanel = styled.div`
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   position: relative;
   min-width: 0;
-  border-left: 1px solid #d0d0d0;
-  padding-left: 24px;
+  padding: 24px;
+  margin-left: 24px;
 
   @media (max-width: 1024px) {
     width: 100%;
-    border-left: none;
-    border-top: 1px solid #d0d0d0;
-    padding-left: 0;
-    padding-top: 24px;
+    margin-left: 0;
     margin-top: 24px;
+    padding: 20px;
+  }
+
+  @media (max-width: 768px) {
+    border-radius: 16px;
+    padding: 16px;
   }
 `
 
