@@ -1,6 +1,7 @@
 import styled from '@emotion/styled'
 import { css } from '@emotion/react'
 import { Download } from 'lucide-react'
+import TutorialTooltip from './TutorialTooltip'
 
 interface ActionButtonsProps {
   onUploadClick: () => void
@@ -31,40 +32,72 @@ const ActionButtons = ({
 }: ActionButtonsProps) => {
   return (
     <ActionButtonsContainer>
-      <UploadButton
-        onClick={onUploadClick}
+      <TutorialTooltip
+        content="나만의 마네킹 이미지를 업로드하여 가상 피팅을 체험해보세요"
+        position="top"
         disabled={isUploading || isDeleting}
       >
-        {isUploading ? '변경 중...' : '마네킹 이미지 등록'}
-      </UploadButton>
-      <DeleteButton
-        onClick={onDeleteClick}
+        <UploadButton
+          onClick={onUploadClick}
+          disabled={isUploading || isDeleting}
+        >
+          {isUploading ? '변경 중...' : '마네킹 이미지 등록'}
+        </UploadButton>
+      </TutorialTooltip>
+
+      <TutorialTooltip
+        content="현재 등록된 마네킹 이미지를 삭제하고 기본 이미지로 되돌립니다"
+        position="top"
         disabled={isDeleting || isUploading || isDefaultMannequin}
       >
-        {isDeleting ? '삭제 중...' : '마네킹 이미지 삭제'}
-      </DeleteButton>
+        <DeleteButton
+          onClick={onDeleteClick}
+          disabled={isDeleting || isUploading || isDefaultMannequin}
+        >
+          {isDeleting ? '삭제 중...' : '마네킹 이미지 삭제'}
+        </DeleteButton>
+      </TutorialTooltip>
+
       {isSelectionMode ? (
-        <SaveButton onClick={onSaveClick} disabled={!canSave}>
-          코디 저장
-        </SaveButton>
+        <TutorialTooltip
+          content="선택한 의류 아이템을 조합하여 나만의 코디로 저장합니다"
+          position="top"
+          disabled={!canSave}
+        >
+          <SaveButton onClick={onSaveClick} disabled={!canSave}>
+            코디 저장
+          </SaveButton>
+        </TutorialTooltip>
       ) : (
-        <SelectButton onClick={onSelectClick}>코디 선택</SelectButton>
+        <TutorialTooltip
+          content="찜한 의류를 선택하여 나만의 코디를 저장할 수 있습니다"
+          position="top"
+        >
+          <SelectButton onClick={onSelectClick}>코디 선택</SelectButton>
+        </TutorialTooltip>
       )}
-      <DownloadButton
-        onClick={onDownloadClick}
+
+      <TutorialTooltip
+        content="현재 마네킹 이미지를 내 기기에 저장합니다"
+        position="top"
         disabled={isDownloading}
-        title={isDownloading ? '다운로드 중...' : '마네킹 이미지 다운로드'}
       >
-        <Download
-          style={{
-            width: '16px',
-            height: '16px',
-            color: '#ffffff',
-            strokeWidth: 1.5,
-            opacity: isDownloading ? 0.6 : 1,
-          }}
-        />
-      </DownloadButton>
+        <DownloadButton
+          onClick={onDownloadClick}
+          disabled={isDownloading}
+          title={isDownloading ? '다운로드 중...' : '마네킹 이미지 다운로드'}
+        >
+          <Download
+            style={{
+              width: '16px',
+              height: '16px',
+              color: '#ffffff',
+              strokeWidth: 1.5,
+              opacity: isDownloading ? 0.6 : 1,
+            }}
+          />
+        </DownloadButton>
+      </TutorialTooltip>
     </ActionButtonsContainer>
   )
 }
