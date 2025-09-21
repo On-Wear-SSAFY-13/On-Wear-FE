@@ -18,7 +18,7 @@ import {
   getWishlist,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
-import { sendUserMetrics } from '@/features/main/apis/mainApi'
+import { sendUserMetrics } from '@/features/search/apis/searchApi'
 import { type SortOption } from '@/features/search/components/SortFilter'
 import { useAuthStore } from '@/common/auth'
 

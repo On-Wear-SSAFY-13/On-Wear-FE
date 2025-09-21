@@ -282,3 +282,17 @@ export const getWishlist = async () => {
   const response = await apiInstance.get('/my/likes')
   return response
 }
+
+// 사용자 지표 타입 정의
+type UserMetrics = {
+  userId: number
+  timestamp: string
+  actionType: string
+  productId: string | null
+  searchTerm: string | null
+}
+
+// 사용자 지표 전송 API
+export const sendUserMetrics = (data: UserMetrics[]) => {
+  return fastApi.post('/user/save', data)
+}
