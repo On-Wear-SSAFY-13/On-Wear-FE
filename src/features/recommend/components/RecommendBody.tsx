@@ -370,11 +370,10 @@ const containerStyle = css`
   align-items: center;
   max-width: 100%;
   width: 100%;
-  margin: -4px 0;
   overflow: hidden;
   padding: 0 10px;
   position: relative;
-  min-height: 100vh;
+  flex: 1;
 `
 
 const stateStyle = css`
