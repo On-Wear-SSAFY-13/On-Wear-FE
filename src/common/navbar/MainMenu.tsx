@@ -65,9 +65,7 @@ export default function MainMenu({ onSearchClick }: MainMenuProps) {
 
         <button
           css={[menuItemStyle, isActive('/mypage') && activeMenuItemStyle]}
-          onClick={() =>
-            isLoggedIn ? navigate('/mypage') : startGoogleLogin()
-          }
+          onClick={() => navigate('/mypage')}
         >
           <Shirt />
           MyPage
