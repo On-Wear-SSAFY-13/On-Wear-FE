@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import styled from '@emotion/styled'
-import PriceFilter from './PriceFilter'
-import SortFilter, { type SortOption } from './SortFilter'
-import BrandFilter from './BrandFilter'
-import StyleFilter from './StyleFilter'
-import WishlistFilter from './WishlistFilter'
+import PriceFilter from '@/features/search/components/PriceFilter'
+import SortFilter, {
+  type SortOption,
+} from '@/features/search/components/SortFilter'
+import BrandFilter from '@/features/search/components/BrandFilter'
+import StyleFilter from '@/features/search/components/StyleFilter'
+import WishlistFilter from '@/features/search/components/WishlistFilter'
 
 interface FilterSectionProps {
   priceRanges: { min: number; max: number }[]

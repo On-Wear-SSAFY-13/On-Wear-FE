@@ -18,13 +18,22 @@ import {
   getWishlist,
   type SearchProduct,
 } from '@/features/search/apis/searchApi'
+import { sendUserMetrics } from '@/features/main/apis/mainApi'
 import { type SortOption } from '@/features/search/components/SortFilter'
 import { useAuthStore } from '@/common/auth'
+
+type LikeActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike'
+  productId: string | null
+  searchTerm: string | null
+}
 
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const isLoggedIn = useAuthStore((state) => state.isLoggedIn)
+  const { isLoggedIn, member } = useAuthStore()
   const [priceRanges, setPriceRanges] = useState<
     { min: number; max: number }[]
   >([])
@@ -222,7 +231,7 @@ export default function SearchResultPage() {
       setProducts([])
       setError(null)
     }
-  }, [query, likedProductsLoaded, fetchSearchResults])
+  }, [query, likedProductsLoaded]) // fetchSearchResults dependency 제거
 
   // 찜한 상품 목록 초기 로드 (핫아이템 패턴)
   useEffect(() => {
@@ -354,7 +363,7 @@ export default function SearchResultPage() {
     setSelectedProduct(null)
   }
 
-  // 찜하기 토글 핸들러 (핫아이템 패턴)
+  // 찜하기 토글 핸들러 (메인페이지/핫아이템 패턴)
   const handleToggleLike = async (productId: string) => {
     if (!isLoggedIn) {
       navigate('/login')
@@ -381,6 +390,49 @@ export default function SearchResultPage() {
             p.productId === productId ? { ...p, isLiked: !p.isLiked } : p,
           ),
         )
+      }
+
+      // 세션 스토리지에 찜하기 로그 저장 (메인페이지/핫아이템 패턴)
+      const existingLogs: LikeActionLog[] = JSON.parse(
+        sessionStorage.getItem('liked_products') || '[]',
+      )
+
+      // 해당 상품이 이미 찜 목록에 있는지 확인
+      const isAlreadyLiked = existingLogs.some(
+        (log) => log.productId === productId,
+      )
+
+      const newLog: LikeActionLog = {
+        userId: member?.memberId || 0,
+        timestamp: new Date().toISOString(),
+        actionType: isAlreadyLiked ? 'unlike' : 'like',
+        productId: productId,
+        searchTerm: query, // 검색어를 searchTerm으로 저장
+      }
+
+      // filter로 새로운 배열 반환하기 때문에 사용
+      let updatedLogs: LikeActionLog[]
+
+      if (!isAlreadyLiked) {
+        // 찜하기: 로그 추가
+        updatedLogs = [...existingLogs, newLog]
+      } else {
+        // 찜 취소: 해당 상품 로그 제거
+        updatedLogs = existingLogs.filter((log) => log.productId !== productId)
+      }
+
+      // 로그를 세션 스토리지에 저장
+      sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+
+      // 찜한 상품이 5개 이상이면 서버에 저장
+      if (updatedLogs.length >= 5) {
+        try {
+          await sendUserMetrics(updatedLogs)
+          // 저장 후 세션 스토리지 비우기 등 추가 로직
+          sessionStorage.removeItem('liked_products')
+        } catch (error) {
+          console.error('서버 저장 중 오류 발생:', error)
+        }
       }
     } catch (error) {
       console.error('Failed to toggle wishlist:', error)

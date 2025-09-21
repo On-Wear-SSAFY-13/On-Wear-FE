@@ -3,7 +3,7 @@ import ProductCard from '@/common/components/ProductCard'
 import {
   convertSearchProductToProduct,
   type SearchProduct,
-} from '../apis/searchApi'
+} from '@/features/search/apis/searchApi'
 
 interface ProductGridProps {
   products: SearchProduct[]

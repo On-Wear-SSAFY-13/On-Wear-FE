@@ -1,5 +1,5 @@
 import styled from '@emotion/styled'
-import { type SortOption } from './SortFilter'
+import { type SortOption } from '@/features/search/components/SortFilter'
 
 interface ActiveFiltersProps {
   priceRanges: { min: number; max: number }[]
