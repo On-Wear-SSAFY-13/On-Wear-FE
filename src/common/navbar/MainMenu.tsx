@@ -71,7 +71,7 @@ export default function MainMenu({ onSearchClick }: MainMenuProps) {
             menuItemStyle,
             location.pathname === '/search' && activeMenuItemStyle,
           ]}
-          onClick={handleSearchClick}
+          onClick={onSearchClick}
         >
           <Search />
         </button>

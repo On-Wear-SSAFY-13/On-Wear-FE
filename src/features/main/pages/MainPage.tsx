@@ -3,6 +3,8 @@
 import MainBanner from '@/features/main/components/MainBanner'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
 import { useAuthStore } from '@/common/auth'
+import { useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 
 export default function MainPage() {
   const location = useLocation()
