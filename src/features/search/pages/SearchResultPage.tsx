@@ -55,6 +55,9 @@ export default function SearchResultPage() {
   const [hasMore, setHasMore] = useState(false)
   const [totalElements, setTotalElements] = useState(0)
 
+  // 필터링된 상품 페이지네이션 상태
+  const [filteredCurrentPage, setFilteredCurrentPage] = useState(0)
+
   // 찜한 상품 관리 (핫아이템 패턴)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
   const [likedProductsLoaded, setLikedProductsLoaded] = useState(false)
@@ -127,6 +130,13 @@ export default function SearchResultPage() {
         return 0
     }
   })
+
+  // 필터링된 상품들에 페이지네이션 적용
+  const itemsPerPage = 20
+  const startIndex = filteredCurrentPage * itemsPerPage
+  const endIndex = startIndex + itemsPerPage
+  const paginatedProducts = sortedProducts.slice(0, endIndex)
+  const hasMoreFiltered = endIndex < sortedProducts.length
 
   // 검색 API 호출
   const fetchSearchResults = useCallback(
@@ -233,11 +243,11 @@ export default function SearchResultPage() {
         setLoading(false)
       }
     },
-    [likedProductIds],
+    [likedProductIds, isLoggedIn],
   )
 
   // 검색 기록 조회
-  const fetchSearchHistory = async () => {
+  const fetchSearchHistory = useCallback(async () => {
     if (isLoggedIn) {
       // 회원: API에서 검색 기록 조회
       try {
@@ -264,7 +274,7 @@ export default function SearchResultPage() {
         setRecentSearches([])
       }
     }
-  }
+  }, [isLoggedIn])
 
   useEffect(() => {
     setSearchValue(query)
@@ -276,7 +286,12 @@ export default function SearchResultPage() {
       setProducts([])
       setError(null)
     }
-  }, [query, likedProductsLoaded]) // fetchSearchResults dependency 제거
+  }, [query, likedProductsLoaded, fetchSearchResults])
+
+  // 필터가 변경될 때 필터링된 상품 페이지 초기화
+  useEffect(() => {
+    setFilteredCurrentPage(0)
+  }, [priceRanges, selectedBrands, selectedStyles, wishlistOnly, sortOption])
 
   // 찜한 상품 목록 초기 로드 (핫아이템 패턴)
   useEffect(() => {
@@ -318,7 +333,7 @@ export default function SearchResultPage() {
   useEffect(() => {
     // 컴포넌트 마운트 시 검색 기록 조회
     fetchSearchHistory()
-  }, [])
+  }, [fetchSearchHistory])
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -531,8 +546,21 @@ export default function SearchResultPage() {
 
   // 더보기 버튼 핸들러
   const handleLoadMore = () => {
-    if (hasMore && !loading) {
-      fetchSearchResults(query, currentPage + 1, false)
+    // 필터가 적용된 경우: 필터링된 상품 페이지네이션
+    if (
+      priceRanges.length > 0 ||
+      selectedBrands.length > 0 ||
+      selectedStyles.length > 0 ||
+      wishlistOnly
+    ) {
+      if (hasMoreFiltered && !loading) {
+        setFilteredCurrentPage((prev) => prev + 1)
+      }
+    } else {
+      // 필터가 없는 경우: 기존 API 페이지네이션
+      if (hasMore && !loading) {
+        fetchSearchResults(query, currentPage + 1, false)
+      }
     }
   }
 
@@ -657,10 +685,17 @@ export default function SearchResultPage() {
 
       {/* 검색 결과 */}
       <ProductGrid
-        products={sortedProducts}
+        products={paginatedProducts}
         loading={loading}
         error={error}
-        hasMore={hasMore}
+        hasMore={
+          priceRanges.length > 0 ||
+          selectedBrands.length > 0 ||
+          selectedStyles.length > 0 ||
+          wishlistOnly
+            ? hasMoreFiltered
+            : hasMore
+        }
         onProductClick={handleProductClick}
         onToggleLike={handleToggleLike}
         onLoadMore={handleLoadMore}

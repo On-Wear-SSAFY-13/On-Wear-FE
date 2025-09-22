@@ -46,25 +46,34 @@ export default function FilterSection({
       <FilterTabs>
         <FilterTab
           isActive={activeFilter === 'price'}
-          onClick={() =>
+          onClick={() => {
             setActiveFilter(activeFilter === 'price' ? null : 'price')
-          }
+            if (activeFilter !== 'price') {
+              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
+            }
+          }}
         >
           가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
         </FilterTab>
         <FilterTab
           isActive={activeFilter === 'brand'}
-          onClick={() =>
+          onClick={() => {
             setActiveFilter(activeFilter === 'brand' ? null : 'brand')
-          }
+            if (activeFilter !== 'brand') {
+              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
+            }
+          }}
         >
           브랜드별 {selectedBrands.length > 0 && `(${selectedBrands.length})`}
         </FilterTab>
         <FilterTab
           isActive={activeFilter === 'style'}
-          onClick={() =>
+          onClick={() => {
             setActiveFilter(activeFilter === 'style' ? null : 'style')
-          }
+            if (activeFilter !== 'style') {
+              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
+            }
+          }}
         >
           스타일별 {selectedStyles.length > 0 && `(${selectedStyles.length})`}
         </FilterTab>
@@ -85,9 +94,12 @@ export default function FilterSection({
         </FilterTab>
         <FilterTab
           isActive={activeFilter === 'sort'}
-          onClick={() =>
+          onClick={() => {
             setActiveFilter(activeFilter === 'sort' ? null : 'sort')
-          }
+            if (activeFilter !== 'sort') {
+              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
+            }
+          }}
         >
           정렬 {sortOption && '(선택됨)'}
         </FilterTab>

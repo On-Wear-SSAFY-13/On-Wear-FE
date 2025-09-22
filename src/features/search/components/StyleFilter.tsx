@@ -55,11 +55,6 @@ export default function StyleFilter({
     }
   }
 
-  const handleClearAll = () => {
-    setInternalSelectedStyles(new Set())
-    onStylesChange([])
-  }
-
   return (
     <StyleFilterContainer>
       <FilterHeader>
@@ -70,7 +65,6 @@ export default function StyleFilter({
               ? '전체 해제'
               : '전체 선택'}
           </ActionButton>
-          <ActionButton onClick={handleClearAll}>초기화</ActionButton>
         </FilterActions>
       </FilterHeader>
 
