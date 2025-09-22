@@ -63,7 +63,7 @@ const ModelFrame = styled.div`
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-bottom: 16px;
+  margin-top: 16px;
 
   @media (max-width: 768px) {
     width: 280px;

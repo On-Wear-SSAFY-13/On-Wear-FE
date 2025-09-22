@@ -548,6 +548,7 @@ const HybridContainer = styled.div`
   height: auto;
   overflow: visible;
   background: transparent;
+  margin-top: 16px;
 `
 
 const PageSection = styled.div`
@@ -579,7 +580,7 @@ const ProductGrid = styled.div`
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 15px;
-  padding: 20px 10px 45px 0;
+  padding: 20px 60px 45px 0; /* 우측 패딩 증가 (10px → 60px) */
   max-width: 650px;
   width: 100%;
   height: auto;
@@ -592,7 +593,7 @@ const ProductGrid = styled.div`
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     gap: 16px;
-    padding: 20px 15px 40px 10px;
+    padding: 20px 55px 40px 10px; /* 우측 패딩 증가 (15px → 55px) */
     max-width: 550px;
   }
 
@@ -601,7 +602,7 @@ const ProductGrid = styled.div`
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: 14px;
-    padding: 18px 10px 35px 5px;
+    padding: 18px 50px 35px 5px; /* 우측 패딩 증가 (10px → 50px) */
     max-width: 400px;
   }
 `
