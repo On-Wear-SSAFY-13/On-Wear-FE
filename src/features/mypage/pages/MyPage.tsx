@@ -36,6 +36,7 @@ import {
 } from '@/features/mypage/apis/mannequinApi'
 import { tryOnClothes, type TryOnRequest } from '@/features/mypage/apis/tryOn'
 import { useAuthStore } from '@/common/auth/stores/authStore'
+import SplitText from '@/common/components/SplitText'
 
 const MyPage = () => {
   const navigate = useNavigate()
@@ -1167,6 +1168,22 @@ const MyPage = () => {
 
   return (
     <MyPageContainer>
+      {/* 헤더 텍스트 */}
+      <HeaderSection>
+        <SplitText
+          text={`${member?.memberName || '사용자'}님의 Fitting Room`}
+          tag="h1"
+          className="fitting-room-title"
+          delay={80}
+          duration={0.8}
+          ease="power3.out"
+          splitType="chars"
+          from={{ opacity: 0, y: 50, rotateX: -90 }}
+          to={{ opacity: 1, y: 0, rotateX: 0 }}
+          threshold={0.2}
+          textAlign="center"
+        />
+      </HeaderSection>
       <MainContent>
         <ModelSection>
           <ModelViewerContainer>
@@ -1322,35 +1339,38 @@ const MyPageContainer = styled.div`
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 100px); /* 뷰포트 높이에서 헤더 공간과 패딩 제외 */
-  min-height: 550px; /* 최소 높이 조정 */
-  padding-top: 100px;
-  gap: 24px;
+  height: calc(100vh - 100px); /* 뷰포트에서 헤더와 여백 제외 */
+  min-height: 400px; /* 최소 높이 대폭 줄임 */
+  padding-bottom: 20px;
+  gap: 16px; /* 간격도 줄임 */
+  overflow: hidden; /* 넘치는 부분 숨김 */
 
-  /* 반응형 최대 높이 설정 */
+  /* 반응형 최대 높이 설정 - 모든 화면에서 컴팩트하게 */
   /* 매우 큰 화면 (1600px 이상) */
   @media (min-width: 1600px) {
-    max-height: 1300px;
+    max-height: 1200px; /* 큰 화면에서도 제한 */
   }
 
   /* 큰 화면 (1440px-1599px) */
   @media (min-width: 1440px) and (max-width: 1599px) {
-    max-height: 1150px;
+    max-height: 1050px;
   }
 
   /* 중간 큰 화면 (1200px-1439px) */
   @media (min-width: 1200px) and (max-width: 1439px) {
-    max-height: 1050px;
+    max-height: 950px;
   }
 
   /* 표준 화면 (1024px-1199px) */
   @media (min-width: 1024px) and (max-width: 1199px) {
-    max-height: 950px;
+    max-height: 850px;
   }
 
   /* 기본 화면 (1024px 미만) */
   @media (max-width: 1023px) {
-    max-height: 850px;
+    max-height: 750px;
+    flex-direction: column;
+    height: auto; /* 모바일에서는 자동 높이 */
   }
 
   @media (max-width: 1024px) {
@@ -1372,7 +1392,6 @@ const ModelSection = styled.div`
     width: 100%;
     align-items: center;
     height: auto; /* 모바일에서는 자동 높이 */
-    gap: 16px; /* 모바일에서는 적당한 간격 */
   }
 `
 
@@ -1438,12 +1457,11 @@ const SidePanel = styled.div`
   border: 1px solid rgba(255, 255, 255, 0.4);
   position: relative;
   min-width: 0;
-  padding: 10px;
 
   @media (max-width: 1024px) {
     width: 100%;
     margin-left: 0;
-    margin-top: 24px;
+    margin-top: 24px; /* 간격 줄임 */
     padding: 10px;
     height: auto; /* 모바일에서는 자동 높이 */
   }
@@ -1487,6 +1505,42 @@ const TabsContainer = styled.div`
 
   @media (max-width: 480px) {
     padding-bottom: 6px; /* 모바일에서 컴팩트한 간격 */
+  }
+`
+
+const HeaderSection = styled.div`
+  width: 100%;
+  padding: 10px 0 20px 0;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+
+  .fitting-room-title {
+    font-family: 'NanumSquare', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1a1a1a;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  /* 반응형 조정 */
+  @media (max-width: 768px) {
+    padding: 8px 0 15px 0;
+
+    .fitting-room-title {
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 5px 0 12px 0;
+
+    .fitting-room-title {
+      font-size: 1.5rem;
+    }
   }
 `
 

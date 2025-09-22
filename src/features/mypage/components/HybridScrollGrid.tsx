@@ -634,8 +634,8 @@ const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 15px;
-  padding: 20px 25px 0px 0;
+  gap: 8px;
+  padding: 12px 16px 0px 0;
   max-width: 100%;
   width: 100%;
   height: fit-content;
@@ -643,20 +643,22 @@ const ProductGrid = styled.div`
   justify-items: center;
   isolation: isolate;
 
-  /* 큰 화면에서 간격 조정 - 하단 잘림 방지 */
+  /* 큰 화면에서 간격 조정 - 4열 레이아웃 최적화 */
   @media (min-width: 1200px) {
-    gap: 12px;
+    gap: 6px;
+    padding: 10px 14px 0px 0;
   }
 
   @media (min-width: 1440px) {
-    gap: 10px;
+    gap: 5px;
+    padding: 8px 12px 0px 0;
   }
 `
 
 const ClothingItemCard = styled.div`
   position: relative; /* 체크박스 위치를 위해 필요 */
   width: 100%;
-  aspect-ratio: 85/125; /* 조금 더 큰 비율로 변경 */
+  aspect-ratio: 90/110; /* 4열 레이아웃에서 세로가 긴 비율 */
   border-radius: 14px; /* 더 둥근 모서리 */
   overflow: visible; /* 체크박스가 잘리지 않도록 visible로 변경 */
   cursor: pointer;
@@ -664,17 +666,17 @@ const ClothingItemCard = styled.div`
   background: #f8f8f8; /* 더 연한 배경색 */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); /* 기본 그림자 추가 */
 
-  /* 큰 화면에서 카드 높이 비율 조정 - 하단 잘림 방지 */
+  /* 큰 화면에서 카드 비율 조정 - 4열 레이아웃에서 세로가 긴 비율 유지 */
   @media (min-width: 1200px) {
-    aspect-ratio: 85/110; /* 카드를 조금 더 납작하게 */
+    aspect-ratio: 85/115; /* 세로가 긴 비율 */
   }
 
   @media (min-width: 1440px) {
-    aspect-ratio: 85/105; /* 더 큰 화면에서 더 납작하게 */
+    aspect-ratio: 80/120; /* 큰 화면에서 세로가 더 긴 비율 */
   }
 
   @media (min-width: 1600px) {
-    aspect-ratio: 85/100; /* 초대형 화면에서 가장 납작하게 */
+    aspect-ratio: 75/125; /* 초대형 화면에서 세로가 매우 긴 비율 */
   }
 
   &:hover {
