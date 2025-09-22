@@ -44,6 +44,23 @@ export default function ClothesDetailModal({
   const [error, setError] = useState<string | null>(null)
   const [showLoginToast, setShowLoginToast] = useState(false)
 
+  // ESC 키로 모달 닫기
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener('keydown', handleKeyDown)
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, onClose])
+
   const fetchProductDetail = useCallback(async () => {
     try {
       setIsDetailLoading(true)

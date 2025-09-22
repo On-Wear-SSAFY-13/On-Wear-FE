@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { createPortal } from 'react-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Shirt } from 'lucide-react'
 import CodiImages from '@/common/clothes_detail/components/CodiImages'
 import CodiDetail from '@/common/clothes_detail/components/CodiInfo'
@@ -58,6 +58,23 @@ export default function CodiDetailModal({
   const { isLoggedIn, member } = useAuthStore()
   const [viewMode, setViewMode] = useState<'upper' | 'lower'>('upper')
   const [showLoginToast, setShowLoginToast] = useState(false)
+
+  // ESC 키로 모달 닫기
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener('keydown', handleKeyDown)
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, onClose])
 
   // 로그인 체크 공통 함수
   const checkLoginAndExecute = (callback: () => void) => {
