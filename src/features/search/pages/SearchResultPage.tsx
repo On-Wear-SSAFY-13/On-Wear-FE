@@ -147,21 +147,6 @@ export default function SearchResultPage() {
     ? paginatedProducts.length < sortedProducts.length
     : false
 
-  // 디버깅 로그
-  console.log('필터링 디버깅:', {
-    isFilterApplied,
-    productsLength: products.length,
-    filteredProductsLength: filteredProducts.length,
-    sortedProductsLength: sortedProducts.length,
-    paginatedProductsLength: paginatedProducts.length,
-    hasMoreFiltered,
-    filteredCurrentPage,
-    priceRanges: priceRanges.length,
-    selectedBrands: selectedBrands.length,
-    selectedStyles: selectedStyles.length,
-    wishlistOnly,
-  })
-
   // 검색 API 호출
   const fetchSearchResults = useCallback(
     async (keyword: string, page: number = 0, reset: boolean = true) => {
@@ -460,7 +445,7 @@ export default function SearchResultPage() {
 
   // 상품 클릭 핸들러
   const handleProductClick = (productId: string) => {
-    const product = products.find((p) => p.productId === productId)
+    const product = paginatedProducts.find((p) => p.productId === productId)
     if (product) {
       setSelectedProduct(product)
       setIsModalOpen(true)
@@ -566,6 +551,9 @@ export default function SearchResultPage() {
     setProducts((prev) =>
       prev.map((p) => (p.productId === productId ? { ...p, isLiked } : p)),
     )
+
+    // selectedProduct도 업데이트 (모달에서 즉시 반영)
+    setSelectedProduct((prev) => (prev ? { ...prev, isLiked } : null))
   }
 
   // 더보기 버튼 핸들러

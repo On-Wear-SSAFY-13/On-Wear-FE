@@ -117,11 +117,30 @@ export default function ClothesDetailModal({
   // 모달이 열릴 때 상품 상세 정보와 찜 상태 가져오기
   useEffect(() => {
     if (open && data.productId) {
-      // 찜 상태를 먼저 조회하여 정확한 하트 상태 표시
-      fetchLikedStatus()
-      fetchProductDetail()
+      // 이미 데이터가 있으면 API 호출하지 않음
+      if (data.productId && data.productName && data.productBrand) {
+        setProductDetail(data)
+        setIsDetailLoading(false)
+      } else {
+        fetchProductDetail()
+      }
+
+      // 이미 찜 상태가 있으면 API 호출하지 않음
+      if (data.liked !== undefined) {
+        setIsLiked(data.liked)
+      } else {
+        fetchLikedStatus()
+      }
     }
-  }, [open, data.productId, fetchProductDetail, fetchLikedStatus])
+  }, [
+    open,
+    data.productId,
+    data.productName,
+    data.productBrand,
+    data.liked,
+    fetchProductDetail,
+    fetchLikedStatus,
+  ])
 
   const handleToggleLike = async () => {
     // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
