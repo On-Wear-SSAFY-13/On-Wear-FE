@@ -61,11 +61,6 @@ export default function BrandFilter({
     }
   }
 
-  const handleClearAll = () => {
-    setInternalSelectedBrands(new Set())
-    onBrandsChange([])
-  }
-
   return (
     <BrandFilterContainer>
       <FilterHeader>
@@ -76,7 +71,6 @@ export default function BrandFilter({
               ? '전체 해제'
               : '전체 선택'}
           </ActionButton>
-          <ActionButton onClick={handleClearAll}>초기화</ActionButton>
         </FilterActions>
       </FilterHeader>
 
