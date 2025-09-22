@@ -154,6 +154,32 @@ export default function SearchResultPage() {
           // 총 검색 결과 수 저장 (첫 페이지에서만)
           if (reset) {
             setTotalElements(response.data.totalElements)
+
+            // 비회원: 세션스토리지에 검색어 저장
+            if (!isLoggedIn) {
+              try {
+                const sessionSearches = sessionStorage.getItem('recentSearches')
+                let searches = sessionSearches
+                  ? JSON.parse(sessionSearches)
+                  : []
+
+                // 중복 제거 및 최신 검색어를 맨 앞에 추가
+                searches = searches.filter(
+                  (search: string) => search !== keyword.trim(),
+                )
+                searches.unshift(keyword.trim())
+
+                // 최대 10개까지만 저장
+                searches = searches.slice(0, 10)
+
+                sessionStorage.setItem(
+                  'recentSearches',
+                  JSON.stringify(searches),
+                )
+              } catch (err) {
+                console.error('Failed to save search to session storage:', err)
+              }
+            }
           }
 
           // 찜 상태 적용 (현재 likedProductIds 상태 사용)
@@ -212,14 +238,31 @@ export default function SearchResultPage() {
 
   // 검색 기록 조회
   const fetchSearchHistory = async () => {
-    try {
-      const response = await getSearchHistory()
-      if (response.success) {
-        setRecentSearches(response.data.slice(0, 5)) // 최대 5개만 표시
+    if (isLoggedIn) {
+      // 회원: API에서 검색 기록 조회
+      try {
+        const response = await getSearchHistory()
+        if (response.success) {
+          setRecentSearches(response.data.slice(0, 5)) // 최대 5개만 표시
+        }
+      } catch (err) {
+        console.error('Failed to fetch search history:', err)
+        setRecentSearches([])
       }
-    } catch (err) {
-      console.error('Failed to fetch search history:', err)
-      setRecentSearches([])
+    } else {
+      // 비회원: 세션스토리지에서 검색 기록 조회
+      try {
+        const sessionSearches = sessionStorage.getItem('recentSearches')
+        if (sessionSearches) {
+          const searches = JSON.parse(sessionSearches)
+          setRecentSearches(searches.slice(0, 5)) // 최대 5개만 표시
+        } else {
+          setRecentSearches([])
+        }
+      } catch (err) {
+        console.error('Failed to fetch session search history:', err)
+        setRecentSearches([])
+      }
     }
   }
 
@@ -327,18 +370,44 @@ export default function SearchResultPage() {
     e: React.MouseEvent,
   ) => {
     e.stopPropagation()
-    try {
-      const response = await deleteSearchHistory(searchToDelete)
-      if (response.success) {
-        // 삭제 성공 시 로컬 상태에서도 제거
-        setRecentSearches((prev) =>
-          prev.filter((search) => search !== searchToDelete),
-        )
-        // 검색 기록 다시 조회 (뒤에 있던 검색어가 앞으로 올 수 있음)
-        fetchSearchHistory()
+
+    if (isLoggedIn) {
+      // 회원: API로 검색 기록 삭제
+      try {
+        const response = await deleteSearchHistory(searchToDelete)
+        if (response.success) {
+          // 삭제 성공 시 로컬 상태에서도 제거
+          setRecentSearches((prev) =>
+            prev.filter((search) => search !== searchToDelete),
+          )
+          // 검색 기록 다시 조회 (뒤에 있던 검색어가 앞으로 올 수 있음)
+          fetchSearchHistory()
+        }
+      } catch (err) {
+        console.error('Failed to delete search history:', err)
       }
-    } catch (err) {
-      console.error('Failed to delete search history:', err)
+    } else {
+      // 비회원: 세션스토리지에서 검색 기록 삭제
+      try {
+        const sessionSearches = sessionStorage.getItem('recentSearches')
+        if (sessionSearches) {
+          const searches = JSON.parse(sessionSearches)
+          const updatedSearches = searches.filter(
+            (search: string) => search !== searchToDelete,
+          )
+          sessionStorage.setItem(
+            'recentSearches',
+            JSON.stringify(updatedSearches),
+          )
+
+          // 로컬 상태에서도 제거
+          setRecentSearches((prev) =>
+            prev.filter((search) => search !== searchToDelete),
+          )
+        }
+      } catch (err) {
+        console.error('Failed to delete session search history:', err)
+      }
     }
   }
 
