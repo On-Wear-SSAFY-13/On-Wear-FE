@@ -293,7 +293,7 @@ const sliderThumbStyle = css`
   position: absolute;
   top: 0;
   left: 0;
-  width: 50%;
+  width: 60%; /* 50%에서 60%로 증가 */
   height: 100%;
   background: #fff;
   border-radius: 16px;
@@ -302,7 +302,7 @@ const sliderThumbStyle = css`
 `
 
 const sliderThumbActiveStyle = css`
-  transform: translateX(100%);
+  transform: translateX(66.67%); /* 60% 크기이므로 40%/60% = 66.67% 이동 */
 `
 
 const sliderButtonStyle = css`
@@ -319,7 +319,7 @@ const sliderButtonStyle = css`
   border-radius: 14px;
   min-width: 50px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row; /* 가로 방향으로 변경 */
   align-items: center;
   gap: 4px;
   justify-content: center;
