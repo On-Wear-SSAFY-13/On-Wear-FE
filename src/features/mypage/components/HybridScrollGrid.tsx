@@ -580,7 +580,7 @@ const ProductGrid = styled.div`
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 15px;
-  padding: 20px 60px 45px 0; /* 우측 패딩 증가 (10px → 60px) */
+  padding: 20px 25px 0px 0; /* 우측 패딩 증가 (10px → 60px) */
   max-width: 650px;
   width: 100%;
   height: auto;
@@ -593,7 +593,7 @@ const ProductGrid = styled.div`
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     gap: 16px;
-    padding: 20px 55px 40px 10px; /* 우측 패딩 증가 (15px → 55px) */
+    padding: 20px 15px 40px 10px;
     max-width: 550px;
   }
 
@@ -602,7 +602,7 @@ const ProductGrid = styled.div`
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: 14px;
-    padding: 18px 50px 35px 5px; /* 우측 패딩 증가 (10px → 50px) */
+    padding: 18px 10px 35px 5px;
     max-width: 400px;
   }
 `
@@ -833,7 +833,7 @@ const RetryButton = styled.button`
 
 const PageSidebar = styled.div`
   position: absolute;
-  right: 20px;
+  right: 0px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -847,14 +847,14 @@ const PageSidebar = styled.div`
   z-index: 10;
 
   @media (max-width: 768px) {
-    right: 12px;
+    right: 0px;
     padding: 12px 6px;
     gap: 8px;
     border-radius: 20px;
   }
 
   @media (max-width: 480px) {
-    right: 8px;
+    right: 0px;
     padding: 10px 5px;
     gap: 6px;
     border-radius: 16px;

@@ -202,8 +202,8 @@ const ActionButtonsContainer = styled.div`
   flex-direction: column;
   gap: 8px;
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 0px; /* ModelFrame 상단에 정확히 맞춤 */
+  left: 0px; /* ModelViewer 왼쪽 모서리에 완전히 붙임 */
   z-index: 12;
   padding: 8px;
   background: rgba(255, 255, 255, 0.85);

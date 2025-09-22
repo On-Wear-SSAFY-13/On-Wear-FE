@@ -1322,30 +1322,41 @@ const MyPageContainer = styled.div`
 const MainContent = styled.div`
   display: flex;
   width: 100%;
+  height: calc(100vh - 124px); /* 뷰포트 높이에서 헤더 공간과 패딩 제외 */
+  max-height: 650px; /* 최대 높이 조정 */
+  min-height: 550px; /* 최소 높이 조정 */
+  padding-top: 100px;
   gap: 24px;
 
   @media (max-width: 1024px) {
     flex-direction: column;
+    height: auto; /* 모바일에서는 자동 높이 */
   }
 `
 
 const ModelSection = styled.div`
   flex: 1;
+  height: 100%; /* SidePanel과 동일한 높이 보장 */
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 0px; /* 여분 공간 제거 */
   position: relative;
   min-width: 0;
 
   @media (max-width: 1024px) {
     width: 100%;
     align-items: center;
+    height: auto; /* 모바일에서는 자동 높이 */
+    gap: 16px; /* 모바일에서는 적당한 간격 */
   }
 `
 
 const ModelViewerContainer = styled.div`
   position: relative;
   width: 100%;
+  flex: 1; /* 전체 ModelSection 공간을 차지 */
+  display: flex;
+  flex-direction: column;
 `
 
 const ResetButton = styled.button`
@@ -1392,6 +1403,7 @@ const ResetButton = styled.button`
 
 const SidePanel = styled.div`
   flex: 1;
+  height: 100%; /* ModelSection과 동일한 높이 보장 */
   display: flex;
   flex-direction: column;
   background: rgba(255, 255, 255, 0.7);
@@ -1401,19 +1413,19 @@ const SidePanel = styled.div`
   border: 1px solid rgba(255, 255, 255, 0.4);
   position: relative;
   min-width: 0;
-  padding: 24px;
-  margin-left: 24px;
+  padding: 10px;
 
   @media (max-width: 1024px) {
     width: 100%;
     margin-left: 0;
     margin-top: 24px;
-    padding: 20px;
+    padding: 10px;
+    height: auto; /* 모바일에서는 자동 높이 */
   }
 
   @media (max-width: 768px) {
     border-radius: 16px;
-    padding: 16px;
+    padding: 10px;
   }
 `
 
@@ -1459,7 +1471,6 @@ const GridContainer = styled.div`
   overflow: visible; /* PageInfo 표시를 위해 visible로 변경 */
   min-height: 0; /* flexbox에서 필요한 설정 */
   padding: 0; /* 패딩 제거 */
-  padding-bottom: 100px; /* PageInfo를 위한 하단 공간 확보 */
   background-color: transparent; /* 배경색 제거 */
   margin-top: 8px; /* 기본 상단 간격 */
 
