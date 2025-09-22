@@ -1322,11 +1322,36 @@ const MyPageContainer = styled.div`
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 124px); /* 뷰포트 높이에서 헤더 공간과 패딩 제외 */
-  max-height: 650px; /* 최대 높이 조정 */
+  height: calc(100vh - 100px); /* 뷰포트 높이에서 헤더 공간과 패딩 제외 */
   min-height: 550px; /* 최소 높이 조정 */
   padding-top: 100px;
   gap: 24px;
+
+  /* 반응형 최대 높이 설정 */
+  /* 매우 큰 화면 (1600px 이상) */
+  @media (min-width: 1600px) {
+    max-height: 1300px;
+  }
+
+  /* 큰 화면 (1440px-1599px) */
+  @media (min-width: 1440px) and (max-width: 1599px) {
+    max-height: 1150px;
+  }
+
+  /* 중간 큰 화면 (1200px-1439px) */
+  @media (min-width: 1200px) and (max-width: 1439px) {
+    max-height: 1050px;
+  }
+
+  /* 표준 화면 (1024px-1199px) */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    max-height: 950px;
+  }
+
+  /* 기본 화면 (1024px 미만) */
+  @media (max-width: 1023px) {
+    max-height: 850px;
+  }
 
   @media (max-width: 1024px) {
     flex-direction: column;

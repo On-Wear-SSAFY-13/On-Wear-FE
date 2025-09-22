@@ -12,6 +12,7 @@ import {
   type CoordinationItem,
 } from '@/features/mypage/types'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 
 interface HybridScrollGridProps {
   items: ClothingItem[] | CodiClothingItem[]
@@ -419,27 +420,72 @@ const HybridScrollGrid = ({
                     >
                       <DetailButton
                         data-detail-button
-                        onClick={(e) => {
+                        onClick={async (e) => {
                           e.stopPropagation()
 
                           let clothesData: ClothesData
 
                           if (activeTab === 'wishlist') {
-                            // 찜목록: rawWishlistData에서 실제 데이터 찾기
-                            const wishlistItem = rawWishlistData.find(
-                              (raw) => raw.productId === item.id,
-                            )
+                            // 찜목록: API 호출을 통해 실제 상품 정보 가져오기
+                            try {
+                              const productDetailResponse =
+                                await getProductDetail(item.id)
 
-                            clothesData = {
-                              productId: item.id,
-                              productBrand: 'Unknown Brand', // TODO: API에서 브랜드 정보 추가 필요
-                              productName: 'Unknown Item', // TODO: API에서 상품명 정보 추가 필요
-                              productPrice: 0, // TODO: API에서 가격 정보 추가 필요
-                              productUrl: '', // TODO: API에서 상품 URL 정보 추가 필요
-                              productImageUrl:
-                                wishlistItem?.productImageUrl || item.image,
-                              styleList: [], // TODO: API에서 스타일 정보 추가 필요
-                              liked: true, // 찜 목록에 있는 상품은 이미 찜한 상품
+                              if (
+                                productDetailResponse.success &&
+                                productDetailResponse.data
+                              ) {
+                                clothesData = {
+                                  productId:
+                                    productDetailResponse.data.productId,
+                                  productBrand:
+                                    productDetailResponse.data.productBrand,
+                                  productName:
+                                    productDetailResponse.data.productName,
+                                  productPrice:
+                                    productDetailResponse.data.productPrice,
+                                  productUrl:
+                                    productDetailResponse.data.productUrl,
+                                  productImageUrl:
+                                    productDetailResponse.data.productImageUrl,
+                                  styleList:
+                                    productDetailResponse.data.styleList,
+                                  liked: productDetailResponse.data.isLiked,
+                                }
+                              } else {
+                                // API 호출 실패 시 기본값 사용
+                                const wishlistItem = rawWishlistData.find(
+                                  (raw) => raw.productId === item.id,
+                                )
+                                clothesData = {
+                                  productId: item.id,
+                                  productBrand: 'Unknown Brand',
+                                  productName: 'Unknown Item',
+                                  productPrice: 0,
+                                  productUrl: '',
+                                  productImageUrl:
+                                    wishlistItem?.productImageUrl || item.image,
+                                  styleList: [],
+                                  liked: true,
+                                }
+                              }
+                            } catch (error) {
+                              console.error('상품 상세 정보 조회 실패:', error)
+                              // 에러 발생 시 기본값 사용
+                              const wishlistItem = rawWishlistData.find(
+                                (raw) => raw.productId === item.id,
+                              )
+                              clothesData = {
+                                productId: item.id,
+                                productBrand: 'Unknown Brand',
+                                productName: 'Unknown Item',
+                                productPrice: 0,
+                                productUrl: '',
+                                productImageUrl:
+                                  wishlistItem?.productImageUrl || item.image,
+                                styleList: [],
+                                liked: true,
+                              }
                             }
                           } else {
                             // 코디목록: rawCoordinationData에서 실제 데이터 찾기
@@ -544,18 +590,27 @@ const HybridScrollGrid = ({
 const HybridContainer = styled.div`
   position: relative;
   width: 100%;
-  min-height: 100%;
-  height: auto;
-  overflow: visible;
+  height: 100%;
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
   background: transparent;
   margin-top: 16px;
+
+  /* 반응형 높이 조정 */
+  @media (max-width: 768px) {
+    max-height: calc(100vh - 140px);
+  }
+
+  @media (max-width: 480px) {
+    max-height: calc(100vh - 120px);
+  }
 `
 
 const PageSection = styled.div`
   position: relative; /* absolute → relative로 변경하여 컨테이너 내에 제대로 배치 */
   width: 100%;
-  min-height: 400px; /* 최소 높이 설정 */
-  height: auto; /* 내용에 따라 높이 조정 */
+  height: fit-content;
+  max-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -580,30 +635,21 @@ const ProductGrid = styled.div`
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
   gap: 15px;
-  padding: 20px 25px 0px 0; /* 우측 패딩 증가 (10px → 60px) */
-  max-width: 650px;
+  padding: 20px 25px 0px 0;
+  max-width: 100%;
   width: 100%;
-  height: auto;
+  height: fit-content;
   align-items: center;
   justify-items: center;
   isolation: isolate;
 
-  /* 태블릿 (768px 이하) - 3x3 그리드 */
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    gap: 16px;
-    padding: 20px 15px 40px 10px;
-    max-width: 550px;
+  /* 큰 화면에서 간격 조정 - 하단 잘림 방지 */
+  @media (min-width: 1200px) {
+    gap: 12px;
   }
 
-  /* 모바일 (480px 이하) - 2x4 그리드 */
-  @media (max-width: 480px) {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(4, 1fr);
-    gap: 14px;
-    padding: 18px 10px 35px 5px;
-    max-width: 400px;
+  @media (min-width: 1440px) {
+    gap: 10px;
   }
 `
 
@@ -617,6 +663,19 @@ const ClothingItemCard = styled.div`
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   background: #f8f8f8; /* 더 연한 배경색 */
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); /* 기본 그림자 추가 */
+
+  /* 큰 화면에서 카드 높이 비율 조정 - 하단 잘림 방지 */
+  @media (min-width: 1200px) {
+    aspect-ratio: 85/110; /* 카드를 조금 더 납작하게 */
+  }
+
+  @media (min-width: 1440px) {
+    aspect-ratio: 85/105; /* 더 큰 화면에서 더 납작하게 */
+  }
+
+  @media (min-width: 1600px) {
+    aspect-ratio: 85/100; /* 초대형 화면에서 가장 납작하게 */
+  }
 
   &:hover {
     transform: scale(1.03) translateY(-2px); /* 덜 강한 호버 효과 */
