@@ -651,7 +651,17 @@ export default function SearchResultPage() {
       </SearchBar>
 
       {/* 검색 결과 헤더 */}
-      <SearchHeader query={query} resultCount={totalElements} />
+      <SearchHeader
+        query={query}
+        resultCount={
+          priceRanges.length > 0 ||
+          selectedBrands.length > 0 ||
+          selectedStyles.length > 0 ||
+          wishlistOnly
+            ? sortedProducts.length
+            : totalElements
+        }
+      />
 
       {/* 필터 섹션 */}
       <FilterSection
