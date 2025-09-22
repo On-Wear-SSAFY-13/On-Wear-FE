@@ -251,6 +251,7 @@ const sliderButtonStyle = css`
   border-radius: 14px;
   min-width: 50px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   gap: 4px;
   justify-content: center;
