@@ -67,7 +67,7 @@ export default function BrandFilter({
         <FilterTitle>브랜드</FilterTitle>
         <FilterActions>
           <ActionButton onClick={handleSelectAll}>
-            {selectedBrands.size === filteredBrands.length
+            {selectedBrands.length === filteredBrands.length
               ? '전체 해제'
               : '전체 선택'}
           </ActionButton>
