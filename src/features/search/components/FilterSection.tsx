@@ -89,13 +89,17 @@ export default function FilterSection({
 
       {/* 필터 컴포넌트들 */}
       {activeFilter === 'price' && (
-        <PriceFilter onPriceRangesChange={onPriceRangesChange} />
+        <PriceFilter
+          onPriceRangesChange={onPriceRangesChange}
+          priceRanges={priceRanges}
+        />
       )}
 
       {activeFilter === 'brand' && (
         <BrandFilter
           onBrandsChange={onBrandsChange}
           availableBrands={availableBrands}
+          selectedBrands={selectedBrands}
         />
       )}
 
@@ -103,14 +107,20 @@ export default function FilterSection({
         <StyleFilter
           onStylesChange={onStylesChange}
           availableStyles={availableStyles}
+          selectedStyles={selectedStyles}
         />
       )}
 
       {activeFilter === 'wishlist' && (
-        <WishlistFilter onWishlistChange={onWishlistChange} />
+        <WishlistFilter
+          onWishlistChange={onWishlistChange}
+          wishlistOnly={wishlistOnly}
+        />
       )}
 
-      {activeFilter === 'sort' && <SortFilter onSortChange={onSortChange} />}
+      {activeFilter === 'sort' && (
+        <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
+      )}
     </FilterSectionContainer>
   )
 }

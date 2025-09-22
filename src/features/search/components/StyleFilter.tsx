@@ -1,19 +1,36 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import styled from '@emotion/styled'
 
 interface StyleFilterProps {
   onStylesChange: (styles: string[]) => void
   availableStyles: string[]
+  selectedStyles?: string[] // 현재 선택된 스타일들
 }
 
 export default function StyleFilter({
   onStylesChange,
   availableStyles,
+  selectedStyles = [],
 }: StyleFilterProps) {
-  const [selectedStyles, setSelectedStyles] = useState<Set<string>>(new Set())
+  const [internalSelectedStyles, setInternalSelectedStyles] = useState<
+    Set<string>
+  >(new Set())
+
+  // prop으로 받은 selectedStyles와 내부 상태 동기화
+  const currentSelectedStyles =
+    selectedStyles.length > 0 ? new Set(selectedStyles) : internalSelectedStyles
+
+  // prop이 변경될 때 내부 상태 동기화
+  useEffect(() => {
+    if (selectedStyles.length > 0) {
+      setInternalSelectedStyles(new Set(selectedStyles))
+    } else {
+      setInternalSelectedStyles(new Set())
+    }
+  }, [selectedStyles])
 
   const handleStyleToggle = (style: string) => {
-    const newSelectedStyles = new Set(selectedStyles)
+    const newSelectedStyles = new Set(currentSelectedStyles)
 
     if (newSelectedStyles.has(style)) {
       newSelectedStyles.delete(style)
@@ -21,25 +38,25 @@ export default function StyleFilter({
       newSelectedStyles.add(style)
     }
 
-    setSelectedStyles(newSelectedStyles)
+    setInternalSelectedStyles(newSelectedStyles)
     onStylesChange(Array.from(newSelectedStyles))
   }
 
   const handleSelectAll = () => {
-    if (selectedStyles.size === availableStyles.length) {
+    if (currentSelectedStyles.size === availableStyles.length) {
       // 모두 선택된 상태면 모두 해제
-      setSelectedStyles(new Set())
+      setInternalSelectedStyles(new Set())
       onStylesChange([])
     } else {
       // 모두 선택
       const allStyles = new Set(availableStyles)
-      setSelectedStyles(allStyles)
+      setInternalSelectedStyles(allStyles)
       onStylesChange(availableStyles)
     }
   }
 
   const handleClearAll = () => {
-    setSelectedStyles(new Set())
+    setInternalSelectedStyles(new Set())
     onStylesChange([])
   }
 
@@ -61,7 +78,7 @@ export default function StyleFilter({
         {availableStyles.map((style) => (
           <StyleTag
             key={style}
-            isSelected={selectedStyles.has(style)}
+            isSelected={currentSelectedStyles.has(style)}
             onClick={() => handleStyleToggle(style)}
           >
             {style}

@@ -1,16 +1,33 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import styled from '@emotion/styled'
 
 interface BrandFilterProps {
   onBrandsChange: (brands: string[]) => void
   availableBrands: string[]
+  selectedBrands?: string[] // 현재 선택된 브랜드들
 }
 
 export default function BrandFilter({
   onBrandsChange,
   availableBrands,
+  selectedBrands = [],
 }: BrandFilterProps) {
-  const [selectedBrands, setSelectedBrands] = useState<Set<string>>(new Set())
+  const [internalSelectedBrands, setInternalSelectedBrands] = useState<
+    Set<string>
+  >(new Set())
+
+  // prop으로 받은 selectedBrands와 내부 상태 동기화
+  const currentSelectedBrands =
+    selectedBrands.length > 0 ? new Set(selectedBrands) : internalSelectedBrands
+
+  // prop이 변경될 때 내부 상태 동기화
+  useEffect(() => {
+    if (selectedBrands.length > 0) {
+      setInternalSelectedBrands(new Set(selectedBrands))
+    } else {
+      setInternalSelectedBrands(new Set())
+    }
+  }, [selectedBrands])
   const [searchTerm, setSearchTerm] = useState('')
 
   // 검색어에 따라 브랜드 필터링
@@ -19,7 +36,7 @@ export default function BrandFilter({
   )
 
   const handleBrandToggle = (brand: string) => {
-    const newSelectedBrands = new Set(selectedBrands)
+    const newSelectedBrands = new Set(currentSelectedBrands)
 
     if (newSelectedBrands.has(brand)) {
       newSelectedBrands.delete(brand)
@@ -27,25 +44,25 @@ export default function BrandFilter({
       newSelectedBrands.add(brand)
     }
 
-    setSelectedBrands(newSelectedBrands)
+    setInternalSelectedBrands(newSelectedBrands)
     onBrandsChange(Array.from(newSelectedBrands))
   }
 
   const handleSelectAll = () => {
-    if (selectedBrands.size === filteredBrands.length) {
+    if (currentSelectedBrands.size === filteredBrands.length) {
       // 모두 선택된 상태면 모두 해제
-      setSelectedBrands(new Set())
+      setInternalSelectedBrands(new Set())
       onBrandsChange([])
     } else {
       // 모두 선택
       const allBrands = new Set(filteredBrands)
-      setSelectedBrands(allBrands)
+      setInternalSelectedBrands(allBrands)
       onBrandsChange(filteredBrands)
     }
   }
 
   const handleClearAll = () => {
-    setSelectedBrands(new Set())
+    setInternalSelectedBrands(new Set())
     onBrandsChange([])
   }
 
@@ -76,7 +93,7 @@ export default function BrandFilter({
             <BrandCheckbox
               type="checkbox"
               id={`brand-${brand}`}
-              checked={selectedBrands.has(brand)}
+              checked={currentSelectedBrands.has(brand)}
               onChange={() => handleBrandToggle(brand)}
             />
             <BrandLabel htmlFor={`brand-${brand}`}>{brand}</BrandLabel>
