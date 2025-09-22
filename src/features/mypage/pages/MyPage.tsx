@@ -1420,7 +1420,7 @@ const SidePanel = styled.div`
 const TabsContainer = styled.div`
   flex-shrink: 0; /* 탭 영역이 줄어들지 않도록 고정 */
   z-index: 10; /* 상품 영역보다 위에 표시 */
-  background-color: #ffffff;
+  background-color: transparent;
   padding-bottom: 8px; /* FHD 호환성을 위해 기본 간격 대폭 축소 */
 
   /* 큰 화면 (height ≥ 1200px) - 4K, 큰 모니터 */
