@@ -740,6 +740,12 @@ const MyPage = () => {
   const canSave =
     Boolean(selectedItems.upperId || selectedItems.lowerId) && !isSaving
 
+  // 코디 선택 취소 처리
+  const handleCancelClick = () => {
+    setIsSelectionMode(false)
+    setSelectedItems({})
+  }
+
   // 마네킹 선택 핸들러들
   const handleLeftArrow = () => {
     const newIndex =
@@ -1172,6 +1178,15 @@ const MyPage = () => {
               onRightArrow={handleRightArrow}
               onThumbnailClick={handleThumbnailClick}
             />
+            <ActionButtons
+              onUploadClick={handleUploadClick}
+              onDeleteClick={handleDeleteClick}
+              onDownloadClick={handleDownloadClick}
+              isUploading={isUploading}
+              isDeleting={isDeleting}
+              isDownloading={isDownloading}
+              isDefaultMannequin={isDefaultMannequinImage(mannequinImage)}
+            />
             <ResetButton
               onClick={handleResetMannequin}
               title="마네킹 이미지 초기화"
@@ -1179,19 +1194,6 @@ const MyPage = () => {
               <RefreshCw size={20} />
             </ResetButton>
           </ModelViewerContainer>
-          <ActionButtons
-            onUploadClick={handleUploadClick}
-            onDeleteClick={handleDeleteClick}
-            onSaveClick={handleSaveClick}
-            onSelectClick={handleSelectClick}
-            onDownloadClick={handleDownloadClick}
-            isSelectionMode={isSelectionMode}
-            canSave={canSave}
-            isUploading={isUploading}
-            isDeleting={isDeleting}
-            isDownloading={isDownloading}
-            isDefaultMannequin={isDefaultMannequinImage(mannequinImage)}
-          />
         </ModelSection>
 
         <SidePanel>
@@ -1201,6 +1203,11 @@ const MyPage = () => {
             <CategoryTabs
               activeCategory={activeCategory}
               onCategoryClick={handleCategoryClick}
+              isSelectionMode={isSelectionMode}
+              onSelectClick={handleSelectClick}
+              onSaveClick={handleSaveClick}
+              onCancelClick={handleCancelClick}
+              canSave={canSave}
             />
           </TabsContainer>
 
@@ -1357,7 +1364,7 @@ const ResetButton = styled.button`
   justify-content: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
-  z-index: 10;
+  z-index: 12;
 
   &:hover {
     background-color: rgba(255, 255, 255, 1);
