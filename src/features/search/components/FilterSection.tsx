@@ -6,7 +6,6 @@ import SortFilter, {
 } from '@/features/search/components/SortFilter'
 import BrandFilter from '@/features/search/components/BrandFilter'
 import StyleFilter from '@/features/search/components/StyleFilter'
-import WishlistFilter from '@/features/search/components/WishlistFilter'
 
 interface FilterSectionProps {
   priceRanges: { min: number; max: number }[]
@@ -71,9 +70,16 @@ export default function FilterSection({
         </FilterTab>
         <FilterTab
           isActive={activeFilter === 'wishlist'}
-          onClick={() =>
-            setActiveFilter(activeFilter === 'wishlist' ? null : 'wishlist')
-          }
+          onClick={() => {
+            if (activeFilter === 'wishlist') {
+              // 이미 활성화된 경우: 필터 닫기
+              setActiveFilter(null)
+            } else {
+              // 활성화되지 않은 경우: 필터 열고 찜한 상품만 보기 활성화
+              setActiveFilter('wishlist')
+              onWishlistChange(true)
+            }
+          }}
         >
           찜한 상품 {wishlistOnly && '(선택됨)'}
         </FilterTab>
@@ -108,13 +114,6 @@ export default function FilterSection({
           onStylesChange={onStylesChange}
           availableStyles={availableStyles}
           selectedStyles={selectedStyles}
-        />
-      )}
-
-      {activeFilter === 'wishlist' && (
-        <WishlistFilter
-          onWishlistChange={onWishlistChange}
-          wishlistOnly={wishlistOnly}
         />
       )}
 
