@@ -1,123 +1,20 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState } from 'react'
-import ProductCard from '@/common/components/ProductCard'
+import ProductCard, { type Product } from '@/common/components/ProductCard'
 
 type ProductSectionsProps = {
+  uppers: Product[]
+  lowers: Product[]
   onProductClick: (productId: string) => void
+  onToggleLike: (productId: string, section: 'tops' | 'bottoms') => void
 }
 
-// 임시 데이터 (나중에 API로 교체) - 실제 Hot 페이지 데이터 구조 적용
-const initialTopsData = [
-  {
-    productId: '4302685',
-    productName: 'SORANO Basic Logo HOODIE [6Color]',
-    productBrand: '소라노',
-    productPrice: 119000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/upper/Hoodie/4302685.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: '4345043', 
-    productName: 'T-Logo Hoodie Heather Grey',
-    productBrand: '디스이즈네버댓',
-    productPrice: 95000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/upper/Hoodie/4345043.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: '3039177',
-    productName: 'PLUR LOGO HOODIE BLACK(CV2BFUM402A)',
-    productBrand: '카비시', 
-    productPrice: 79000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/upper/Hoodie/3039177.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: '2759813',
-    productName: 'SP 팀 로고 후드-멜란지 그레이',
-    productBrand: '세인트페인',
-    productPrice: 85000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/upper/Hoodie/2759813.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: true
-  },
-  {
-    productId: '4281004',
-    productName: '빅 트위치 로고 후드 티셔츠 네이비',
-    productBrand: '리',
-    productPrice: 89000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/upper/Hoodie/4281004.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  }
-]
-
-const initialBottomsData = [
-  {
-    productId: 'denim001',
-    productName: 'Classic Blue Denim Jeans',
-    productBrand: '리바이스',
-    productPrice: 129000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/lower/Denim/denim001.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: 'denim002',
-    productName: 'Skinny Fit Black Jeans',
-    productBrand: '유니클로',
-    productPrice: 59000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/lower/Denim/denim002.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: 'denim003',
-    productName: 'Wide Leg Vintage Jeans',
-    productBrand: '무지',
-    productPrice: 89000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/lower/Denim/denim003.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: true
-  },
-  {
-    productId: 'denim004',
-    productName: 'High Waist Mom Jeans',
-    productBrand: '에이치앤엠',
-    productPrice: 79000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/lower/Denim/denim004.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  },
-  {
-    productId: 'denim005',
-    productName: 'Distressed Light Blue Jeans',
-    productBrand: '갭',
-    productPrice: 99000,
-    productImageUrl: 'https://myssafy.s3.us-east-1.amazonaws.com/lower/Denim/denim005.jpg',
-    productUrl: '',
-    styleList: null,
-    liked: false
-  }
-]
-
-export default function ProductSections({ onProductClick }: ProductSectionsProps) {
-  const [tops, setTops] = useState(initialTopsData)
-  const [bottoms, setBottoms] = useState(initialBottomsData)
-
+export default function ProductSections({
+  uppers: tops,
+  lowers: bottoms,
+  onProductClick,
+  onToggleLike,
+}: ProductSectionsProps) {
   return (
     <div css={containerStyle}>
       <div css={sectionContainerStyle}>
@@ -131,11 +28,7 @@ export default function ProductSections({ onProductClick }: ProductSectionsProps
                 key={product.productId}
                 product={product}
                 onClick={onProductClick}
-                onToggleLike={(id) =>
-                  setTops((prev) =>
-                    prev.map((p) => (p.productId === id ? { ...p, liked: !p.liked } : p))
-                  )
-                }
+                onToggleLike={(id) => onToggleLike(id, 'tops')}
               />
             ))}
           </div>
@@ -153,11 +46,7 @@ export default function ProductSections({ onProductClick }: ProductSectionsProps
                 key={product.productId}
                 product={product}
                 onClick={onProductClick}
-                onToggleLike={(id) =>
-                  setBottoms((prev) =>
-                    prev.map((p) => (p.productId === id ? { ...p, liked: !p.liked } : p))
-                  )
-                }
+                onToggleLike={(id) => onToggleLike(id, 'bottoms')}
               />
             ))}
           </div>
@@ -172,7 +61,7 @@ const containerStyle = css`
   flex-direction: row;
   gap: 24px;
   height: 100%;
-//   overflow: hidden;
+  //   overflow: hidden;
 `
 
 const sectionContainerStyle = css`

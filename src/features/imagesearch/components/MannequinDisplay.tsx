@@ -1,81 +1,112 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState } from 'react'
+import { useToastStore } from '@/common/stores/toastStore'
+
+type UploadEvent = {
+  target: {
+    files?: File[] | FileList | null
+    value?: string
+  }
+}
 
 type MannequinDisplayProps = {
   uploadedImage?: string | null
-  onImageUpload?: (event: React.ChangeEvent<HTMLInputElement> | any) => void
+  onImageUpload?: (event: UploadEvent) => void
 }
 
-export default function MannequinDisplay({ uploadedImage, onImageUpload }: MannequinDisplayProps) {
+export default function MannequinDisplay({
+  uploadedImage,
+  onImageUpload,
+}: MannequinDisplayProps) {
   const [isDragOver, setIsDragOver] = useState(false)
+  const { showToast } = useToastStore()
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    if (e.dataTransfer) {
+      e.dataTransfer.dropEffect = 'copy'
+    }
+    console.log('[DragOver] 영역 진입')
     setIsDragOver(true)
   }
 
   const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    console.log('[DragLeave] 영역 이탈')
     setIsDragOver(false)
   }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
+    console.log('[Drop] 드롭 이벤트 수신')
     setIsDragOver(false)
-    
+
     const files = e.dataTransfer.files
     const items = e.dataTransfer.items
     let fileToProcess: File | null = null
-    
-    // 파일이 직접 드롭된 경우
+
+    console.log(
+      '[Drop] files.length:',
+      files?.length,
+      ' items.length:',
+      items?.length,
+    )
+
+    // 파일이 직접 드롭된 경우만 허용
     if (files.length > 0) {
+      console.log('[Drop] files 통해 파일 획득')
       fileToProcess = files[0]
-    }
-    // 드래그된 항목들을 확인 (URL 또는 파일)
-    else if (items.length > 0) {
+    } else if (items.length > 0) {
       for (let i = 0; i < items.length; i++) {
         const item = items[i]
-        
-        // 이미지 파일인 경우
+        console.log('[Drop] item', i, 'kind:', item.kind, 'type:', item.type)
         if (item.kind === 'file' && item.type.startsWith('image/')) {
+          console.log('[Drop] items 통해 이미지 파일 획득')
           fileToProcess = item.getAsFile()
           break
         }
-        // 이미지 URL인 경우 (브라우저에서 이미지를 드래그할 때)
-        else if (item.kind === 'string' && item.type === 'text/uri-list') {
+        if (item.kind === 'string' && item.type === 'text/uri-list') {
           item.getAsString((url) => {
-            if (url && (url.startsWith('http') || url.startsWith('data:'))) {
-              const event = {
-                target: {
-                  files: null,
-                  value: url
-                }
-              } as any
-              onImageUpload?.(event)
-            }
+            console.log('[Drop] URL 드롭 감지, URL 전달:', url)
+            const event: UploadEvent = { target: { value: url } }
+            onImageUpload?.(event)
           })
-          return // 비동기 처리이므로 여기서 종료
+          return
         }
       }
     }
-    
-    // 파일이 있으면 업로드 처리
-    if (fileToProcess && fileToProcess.type.startsWith('image/')) {
-      const event = {
-        target: {
-          files: [fileToProcess]
-        }
-      } as any
+
+    const isImageFile = (file: File) => {
+      if (!file) return false
+      if (file.type && file.type.startsWith('image/')) return true
+      // 일부 환경에서 type이 비어 있는 경우 확장자로 판단
+      const name = file.name?.toLowerCase() || ''
+      return /(\.jpg|\.jpeg|\.png|\.webp|\.gif|\.bmp)$/i.test(name)
+    }
+
+    if (fileToProcess && isImageFile(fileToProcess)) {
+      console.log(
+        '[Drop] 업로드 트리거 호출, file:',
+        fileToProcess?.name,
+        fileToProcess?.type,
+        fileToProcess?.size,
+      )
+      const event: UploadEvent = {
+        target: { files: [fileToProcess] },
+      }
       onImageUpload?.(event)
+    } else if (!fileToProcess) {
+      showToast('이미지 파일만 업로드할 수 있습니다')
+      console.warn('[Drop] 처리할 파일 없음')
     }
   }
 
   return (
-    <div 
+    <div
       css={containerStyle}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -83,13 +114,18 @@ export default function MannequinDisplay({ uploadedImage, onImageUpload }: Manne
     >
       <div css={mannequinContainerStyle}>
         {uploadedImage ? (
-          <img 
-            src={uploadedImage} 
-            alt="Uploaded Image" 
+          <img
+            src={uploadedImage}
+            alt="Uploaded Image"
             css={uploadedImageStyle}
           />
         ) : (
-          <div css={[uploadPlaceholderStyle, isDragOver && dragOverStyle]}>
+          <div
+            css={[uploadPlaceholderStyle, isDragOver && dragOverStyle]}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
             <input
               type="file"
               accept="image/*"
@@ -100,8 +136,14 @@ export default function MannequinDisplay({ uploadedImage, onImageUpload }: Manne
             <label htmlFor="mannequin-upload" css={uploadLabelStyle}>
               <div css={uploadTextStyle}>
                 <span css={uploadIconStyle}>📷</span>
-                <p>{isDragOver ? '이미지를 놓으세요' : '이미지를 업로드하세요'}</p>
-                <p css={uploadHintStyle}>또는 클릭하여 파일 선택</p>
+                <p>
+                  {isDragOver
+                    ? '이미지를 놓으세요'
+                    : '이미지 파일을 업로드하세요'}
+                </p>
+                <p css={uploadHintStyle}>
+                  웹 이미지 URL 드롭 불가 • 파일만 지원
+                </p>
               </div>
             </label>
           </div>
@@ -161,7 +203,7 @@ const uploadPlaceholderStyle = css`
 const uploadTextStyle = css`
   text-align: center;
   color: #6c757d;
-  
+
   p {
     margin: 8px 0 0 0;
     font-size: 14px;

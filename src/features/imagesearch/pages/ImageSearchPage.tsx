@@ -1,6 +1,12 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState } from 'react'
+import {
+  postImageSearch,
+  postImageSearchByUrl,
+} from '@/features/imagesearch/apis/imageSearchApi'
+import { useToastStore } from '@/common/stores/toastStore'
+import type { Product } from '@/common/components/ProductCard'
 import MannequinDisplay from '@/features/imagesearch/components/MannequinDisplay'
 import ProductSections from '@/features/imagesearch/components/ProductSections'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
@@ -9,31 +15,179 @@ import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 export default function ImageSearchPage() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null)
   const [isSearching, setIsSearching] = useState(false)
-  const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(null)
+  const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
+    null,
+  )
   const [isModalOpen, setIsModalOpen] = useState(false)
+  const [tops, setTops] = useState<Product[]>([])
+  const [bottoms, setBottoms] = useState<Product[]>([])
+  const { showToast } = useToastStore()
 
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement> | any) => {
-    // 드래그 앤 드롭으로 URL이 전달된 경우
-    if (event.target.value && !event.target.files) {
-      setUploadedImage(event.target.value)
-      setIsSearching(true)
-      // TODO: API 호출하여 유사한 상의/하의 검색
-      setTimeout(() => setIsSearching(false), 2000)
+  type UploadEvent = {
+    target: {
+      files?: File[] | FileList | null
+      value?: string
+    }
+  }
+
+  const handleImageUpload = async (event: UploadEvent) => {
+    console.log(
+      '[Upload] 이벤트 수신, has files:',
+      !!event?.target?.files,
+      ' value:',
+      event?.target?.value,
+    )
+    // URL 드롭 처리 (백엔드 CORS 허용됨)
+    if (event.target?.value && !event.target?.files) {
+      try {
+        const url = String(event.target.value)
+        console.log('[Upload] URL 드롭 수신:', url)
+        // 프리뷰 우선 적용
+        setUploadedImage(url)
+
+        // 개발환경: Vite 프록시(/api/s3)로 S3 CORS 우회 후 blob→File 업로드 시도
+        let proxiedUrl = url
+        if (import.meta.env.DEV) {
+          const s3Prefix = 'https://myssafy.s3.us-east-1.amazonaws.com/'
+          if (url.startsWith(s3Prefix)) {
+            proxiedUrl = '/api/s3/' + url.substring(s3Prefix.length)
+          }
+        }
+
+        setIsSearching(true)
+        console.log('[API] URL→File 업로드 시도 (proxiedUrl):', proxiedUrl)
+        try {
+          const resp = await fetch(proxiedUrl)
+          const blob = await resp.blob()
+          const ext = (blob.type.split('/')[1] || 'jpg').toLowerCase()
+          const fileFromUrl = new File([blob], `dropped.${ext}`, {
+            type: blob.type,
+          })
+          const res = await postImageSearch({ file: fileFromUrl })
+          console.log(
+            '[API] URL→File 응답 수신, upper:',
+            res.upper?.length,
+            ' lower:',
+            res.lower?.length,
+          )
+          const mappedTops: Product[] = res.upper.map((item) => ({
+            productId: item.id,
+            productName: item.name,
+            productBrand: item.brand,
+            productPrice: item.price,
+            productImageUrl: item.thumbnail,
+            productUrl: '',
+            styleList: null,
+            liked: false,
+          }))
+          const mappedBottoms: Product[] = res.lower.map((item) => ({
+            productId: item.id,
+            productName: item.name,
+            productBrand: item.brand,
+            productPrice: item.price,
+            productImageUrl: item.thumbnail,
+            productUrl: '',
+            styleList: null,
+            liked: false,
+          }))
+          setTops(mappedTops)
+          setBottoms(mappedBottoms)
+          return
+        } catch (proxyErr) {
+          console.warn('[API] URL→File 변환 실패, 서버 URL 처리 시도', proxyErr)
+        }
+
+        // 백엔드가 imageUrl 바디를 지원할 경우에만 다음 라인 유지
+        const res = await postImageSearchByUrl(url)
+        console.log(
+          '[API] 응답 수신, upper:',
+          res.upper?.length,
+          ' lower:',
+          res.lower?.length,
+        )
+        const mappedTops: Product[] = res.upper.map((item) => ({
+          productId: item.id,
+          productName: item.name,
+          productBrand: item.brand,
+          productPrice: item.price,
+          productImageUrl: item.thumbnail,
+          productUrl: '',
+          styleList: null,
+          liked: false,
+        }))
+        const mappedBottoms: Product[] = res.lower.map((item) => ({
+          productId: item.id,
+          productName: item.name,
+          productBrand: item.brand,
+          productPrice: item.price,
+          productImageUrl: item.thumbnail,
+          productUrl: '',
+          styleList: null,
+          liked: false,
+        }))
+        setTops(mappedTops)
+        setBottoms(mappedBottoms)
+      } catch (err) {
+        console.error('[Upload] URL 처리 실패', err)
+        showToast(
+          'URL 이미지는 파일 변환/서버 처리 실패. 파일로 업로드해 주세요',
+        )
+      } finally {
+        setIsSearching(false)
+      }
       return
     }
-    
-    // 파일 선택으로 업로드된 경우
+
+    // 파일 업로드 처리
     const file = event.target.files?.[0]
     if (file) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        const result = e.target?.result as string
-        setUploadedImage(result)
-        setIsSearching(true)
-        // TODO: API 호출하여 유사한 상의/하의 검색
-        setTimeout(() => setIsSearching(false), 2000)
+      console.log('[Upload] 파일 선택됨:', file.name, file.type, file.size)
+      setIsSearching(true)
+      try {
+        // 즉시 프리뷰
+        const previewReader = new FileReader()
+        previewReader.onload = (e) => {
+          console.log('[Preview] onload 완료, 프리뷰 적용')
+          setUploadedImage(e.target?.result as string)
+        }
+        previewReader.readAsDataURL(file)
+
+        console.log('[API] 이미지 검색 요청 시작')
+        const res = await postImageSearch({ file })
+        console.log(
+          '[API] 응답 수신, upper:',
+          res.upper?.length,
+          ' lower:',
+          res.lower?.length,
+        )
+        const mappedTops: Product[] = res.upper.map((item) => ({
+          productId: item.id,
+          productName: item.name,
+          productBrand: item.brand,
+          productPrice: item.price,
+          productImageUrl: item.thumbnail,
+          productUrl: '',
+          styleList: null,
+          liked: false,
+        }))
+        const mappedBottoms: Product[] = res.lower.map((item) => ({
+          productId: item.id,
+          productName: item.name,
+          productBrand: item.brand,
+          productPrice: item.price,
+          productImageUrl: item.thumbnail,
+          productUrl: '',
+          styleList: null,
+          liked: false,
+        }))
+        setTops(mappedTops)
+        setBottoms(mappedBottoms)
+      } catch (e) {
+        console.error('[API] 오류', e)
+      } finally {
+        console.log('[API] 처리 종료')
+        setIsSearching(false)
       }
-      reader.readAsDataURL(file)
     }
   }
 
@@ -52,7 +206,7 @@ export default function ImageSearchPage() {
       }
       setSelectedProduct(dummyData)
       setIsModalOpen(true)
-      
+
       // 실제 API 호출 (나중에 활성화)
       // const response = await getProductDetail(productId)
       // if (response.success && response.data) {
@@ -96,20 +250,39 @@ export default function ImageSearchPage() {
           )}
         </div>
       </div>
-      
+
       <div css={contentStyle}>
         <div css={leftPanelStyle}>
           <div css={leftPanelContentStyle}>
-            <MannequinDisplay 
+            <MannequinDisplay
               uploadedImage={uploadedImage}
               onImageUpload={handleImageUpload}
             />
           </div>
         </div>
-        
+
         <div css={rightPanelStyle}>
           <div css={rightPanelContentStyle}>
-            <ProductSections onProductClick={handleProductClick} />
+            <ProductSections
+              uppers={tops}
+              lowers={bottoms}
+              onProductClick={handleProductClick}
+              onToggleLike={(id, section) => {
+                if (section === 'tops') {
+                  setTops((prev) =>
+                    prev.map((p) =>
+                      p.productId === id ? { ...p, liked: !p.liked } : p,
+                    ),
+                  )
+                } else {
+                  setBottoms((prev) =>
+                    prev.map((p) =>
+                      p.productId === id ? { ...p, liked: !p.liked } : p,
+                    ),
+                  )
+                }
+              }}
+            />
           </div>
         </div>
       </div>
@@ -191,7 +364,6 @@ const rightPanelContentStyle = css`
   overflow: hidden;
 `
 
-
 const loadingStyle = css`
   display: flex;
   align-items: center;
@@ -210,7 +382,11 @@ const loadingStyle = css`
   }
 
   @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
 `
