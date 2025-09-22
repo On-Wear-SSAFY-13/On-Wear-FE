@@ -126,8 +126,8 @@ const containerStyle = css`
   gap: 8px;
   width: 80px;
   height: 100%;
-  background: #0a0a0f;
-  box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5);
+  background: #000;
+  box-shadow: 2px 0 20px rgba(0, 0, 0, 0.7);
   transition: width 0.3s ease;
   position: fixed;
   left: 0;
@@ -190,9 +190,9 @@ const menuItemStyle = css`
   /* 기본 상태에서는 텍스트 숨김 */
 
   &:hover {
-    background: rgba(17, 24, 39, 0.8);
+    background: rgba(30, 30, 30, 0.9);
     color: #fff;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
 
     svg {
       filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.4));
@@ -206,9 +206,9 @@ const menuItemStyle = css`
 `
 
 const activeMenuItemStyle = css`
-  background: rgba(17, 24, 39, 0.9);
+  background: rgba(40, 40, 40, 1);
   color: #fff;
-  text-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
+  text-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
 
   svg {
     filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
