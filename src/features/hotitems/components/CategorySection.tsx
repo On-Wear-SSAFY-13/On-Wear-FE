@@ -1,6 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import ProductSection from './ProductSection'
+import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
 import type { PopularProduct } from '@/features/hotitems/apis/hotItemsApi'
 
 interface CategoryData {
@@ -47,9 +48,12 @@ export default function CategorySection({
           isLoggedIn={isLoggedIn}
         />
       ) : categoryData?.loading ? (
-        <div css={loadingPlaceholderStyle}>
-          <div css={loadingSpinnerStyle}></div>
-          <p>상품을 불러오는 중...</p>
+        <div css={productGridStyle}>
+          {Array(10)
+            .fill(null)
+            .map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
         </div>
       ) : null}
     </div>
@@ -57,15 +61,15 @@ export default function CategorySection({
 }
 
 const sectionStyle = css`
-  margin-bottom: 80px; /* 카테고리 섹션 간 간격 증가 */
-  padding: 30px 0; /* 상하 패딩 증가 */
+  margin-bottom: 60px; /* 카테고리 섹션 간 간격 증가 */
+  padding: 10px 0; /* 상하 패딩 증가 */
 `
 
 const categoryNameStyle = css`
   font-size: 20px;
   font-weight: 600;
   color: #333;
-  margin: 50px 0 20px 0; /* 상단 여백 40px 추가 */
+  margin: 0px 0 20px 0;
   text-align: center;
   position: relative;
 
@@ -88,35 +92,23 @@ const errorStyle = css`
   color: #e03131;
 `
 
-const loadingPlaceholderStyle = css`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  min-height: 400px;
+const productGridStyle = css`
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  padding: 20px 0;
 
-  p {
-    margin-top: 16px;
-    font-size: 16px;
-    color: #666;
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(4, 1fr);
   }
-`
 
-const loadingSpinnerStyle = css`
-  width: 40px;
-  height: 40px;
-  border: 3px solid #f3f3f3;
-  border-top: 3px solid #333;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
 
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
+  @media (max-width: 480px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
   }
 `

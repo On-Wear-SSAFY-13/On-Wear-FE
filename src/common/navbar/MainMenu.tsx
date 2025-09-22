@@ -1,18 +1,19 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Logo from '@/common/navbar/Logo'
 import Google from '@/common/assets/Google__G__logo.svg'
 import { useAuthStore, startGoogleLogin } from '@/common/auth'
-import SearchModal from '@/features/search/pages/SearchModal'
 import { Search, Crown, Target, Shirt } from 'lucide-react'
 
-export default function MainMenu() {
+interface MainMenuProps {
+  onSearchClick: () => void
+}
+
+export default function MainMenu({ onSearchClick }: MainMenuProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const { isLoggedIn, logout: storeLogout } = useAuthStore()
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false)
 
   const isActive = (path: string) => {
     const currentPath = location.pathname.toLowerCase()
@@ -23,14 +24,6 @@ export default function MainMenu() {
     )
   }
 
-  const handleSearchClick = () => {
-    setIsSearchModalOpen(true)
-  }
-
-  const handleSearchModalClose = () => {
-    setIsSearchModalOpen(false)
-  }
-
   return (
     <nav css={containerStyle}>
       <div css={logoContainerStyle}>
@@ -39,15 +32,29 @@ export default function MainMenu() {
 
       <div css={menuItemsStyle}>
         <button
-          css={[
-            menuItemStyle,
-            location.pathname === '/search' && activeMenuItemStyle,
-          ]}
-          onClick={handleSearchClick}
+          css={[menuItemStyle, isActive('/mypage') && activeMenuItemStyle]}
+          onClick={() =>
+            isLoggedIn ? navigate('/mypage') : startGoogleLogin()
+          }
         >
-          <Search />
+          <Shirt />
+          Fitting
+          {/* <span css={descriptionStyle}>
+            {isLoggedIn
+              ? '내 마네킹, 찜, 코디를 관리하고 시도해봐요'
+              : '로그인하여 마이페이지를 이용해보세요'}
+          </span> */}
         </button>
-
+        <button
+          css={[menuItemStyle, isActive('/recommend') && activeMenuItemStyle]}
+          onClick={() => navigate('/recommend')}
+        >
+          <Target />
+          Recommend
+          {/* <span css={descriptionStyle}>
+            취향 기반 맞춤 추천 아이템을 만나보세요
+          </span> */}
+        </button>
         <button
           css={[menuItemStyle, isActive('/hotitems') && activeMenuItemStyle]}
           onClick={() => navigate('/HotItems')}
@@ -60,27 +67,13 @@ export default function MainMenu() {
         </button>
 
         <button
-          css={[menuItemStyle, isActive('/recommend') && activeMenuItemStyle]}
-          onClick={() => navigate('/recommend')}
+          css={[
+            menuItemStyle,
+            location.pathname === '/search' && activeMenuItemStyle,
+          ]}
+          onClick={onSearchClick}
         >
-          <Target />
-          Recommend
-          {/* <span css={descriptionStyle}>
-            취향 기반 맞춤 추천 아이템을 만나보세요
-          </span> */}
-        </button>
-
-        <button
-          css={[menuItemStyle, isActive('/mypage') && activeMenuItemStyle]}
-          onClick={() => navigate('/mypage')}
-        >
-          <Shirt />
-          MyPage
-          {/* <span css={descriptionStyle}>
-            {isLoggedIn
-              ? '내 마네킹, 찜, 코디를 관리하고 시도해봐요'
-              : '로그인하여 마이페이지를 이용해보세요'}
-          </span> */}
+          <Search />
         </button>
       </div>
 
@@ -96,11 +89,6 @@ export default function MainMenu() {
           </button>
         )}
       </div>
-
-      <SearchModal
-        isOpen={isSearchModalOpen}
-        onClose={handleSearchModalClose}
-      />
     </nav>
   )
 }
