@@ -133,10 +133,34 @@ export default function SearchResultPage() {
 
   // 필터링된 상품들에 페이지네이션 적용
   const itemsPerPage = 20
-  const startIndex = filteredCurrentPage * itemsPerPage
-  const endIndex = startIndex + itemsPerPage
-  const paginatedProducts = sortedProducts.slice(0, endIndex)
-  const hasMoreFiltered = endIndex < sortedProducts.length
+  const isFilterApplied =
+    priceRanges.length > 0 ||
+    selectedBrands.length > 0 ||
+    selectedStyles.length > 0 ||
+    wishlistOnly
+
+  // 필터가 적용된 경우: 클라이언트 페이지네이션, 필터가 없는 경우: API 페이지네이션
+  const paginatedProducts = isFilterApplied
+    ? sortedProducts.slice(0, (filteredCurrentPage + 1) * itemsPerPage)
+    : products
+  const hasMoreFiltered = isFilterApplied
+    ? paginatedProducts.length < sortedProducts.length
+    : false
+
+  // 디버깅 로그
+  console.log('필터링 디버깅:', {
+    isFilterApplied,
+    productsLength: products.length,
+    filteredProductsLength: filteredProducts.length,
+    sortedProductsLength: sortedProducts.length,
+    paginatedProductsLength: paginatedProducts.length,
+    hasMoreFiltered,
+    filteredCurrentPage,
+    priceRanges: priceRanges.length,
+    selectedBrands: selectedBrands.length,
+    selectedStyles: selectedStyles.length,
+    wishlistOnly,
+  })
 
   // 검색 API 호출
   const fetchSearchResults = useCallback(
@@ -546,13 +570,8 @@ export default function SearchResultPage() {
 
   // 더보기 버튼 핸들러
   const handleLoadMore = () => {
-    // 필터가 적용된 경우: 필터링된 상품 페이지네이션
-    if (
-      priceRanges.length > 0 ||
-      selectedBrands.length > 0 ||
-      selectedStyles.length > 0 ||
-      wishlistOnly
-    ) {
+    // 필터가 적용된 경우: 클라이언트 페이지네이션
+    if (isFilterApplied) {
       if (hasMoreFiltered && !loading) {
         setFilteredCurrentPage((prev) => prev + 1)
       }
@@ -653,14 +672,7 @@ export default function SearchResultPage() {
       {/* 검색 결과 헤더 */}
       <SearchHeader
         query={query}
-        resultCount={
-          priceRanges.length > 0 ||
-          selectedBrands.length > 0 ||
-          selectedStyles.length > 0 ||
-          wishlistOnly
-            ? sortedProducts.length
-            : totalElements
-        }
+        resultCount={isFilterApplied ? sortedProducts.length : totalElements}
       />
 
       {/* 필터 섹션 */}
@@ -698,14 +710,7 @@ export default function SearchResultPage() {
         products={paginatedProducts}
         loading={loading}
         error={error}
-        hasMore={
-          priceRanges.length > 0 ||
-          selectedBrands.length > 0 ||
-          selectedStyles.length > 0 ||
-          wishlistOnly
-            ? hasMoreFiltered
-            : hasMore
-        }
+        hasMore={isFilterApplied ? hasMoreFiltered : hasMore}
         onProductClick={handleProductClick}
         onToggleLike={handleToggleLike}
         onLoadMore={handleLoadMore}
