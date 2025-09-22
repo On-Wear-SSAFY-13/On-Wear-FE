@@ -208,9 +208,9 @@ const PriceButtons = styled.div`
 
 const PriceButton = styled.button<{ isActive: boolean }>`
   padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#6c757d' : '#e9ecef')};
+  border: 1px solid ${(props) => (props.isActive ? '#007bff' : '#e9ecef')};
   border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#6c757d' : 'white')};
+  background: ${(props) => (props.isActive ? '#007bff' : 'white')};
   color: ${(props) => (props.isActive ? 'white' : '#666')};
   font-size: 14px;
   font-weight: 500;
@@ -218,9 +218,9 @@ const PriceButton = styled.button<{ isActive: boolean }>`
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #6c757d;
-    color: ${(props) => (props.isActive ? 'white' : '#6c757d')};
-    background: ${(props) => (props.isActive ? '#5a6268' : '#f8f9fa')};
+    border-color: #007bff;
+    color: ${(props) => (props.isActive ? 'white' : '#007bff')};
+    background: ${(props) => (props.isActive ? '#0056b3' : '#f8f9fa')};
   }
 `
 

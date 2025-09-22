@@ -83,6 +83,7 @@ export default function FilterSection({
             if (activeFilter === 'wishlist') {
               // 이미 활성화된 경우: 필터 닫기
               setActiveFilter(null)
+              onWishlistChange(false) // 찜한 상품 필터 해제
             } else {
               // 활성화되지 않은 경우: 필터 열고 찜한 상품만 보기 활성화
               setActiveFilter('wishlist')
@@ -149,9 +150,9 @@ const FilterTabs = styled.div`
 
 const FilterTab = styled.button<{ isActive: boolean }>`
   padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#6c757d' : '#e9ecef')};
+  border: 1px solid ${(props) => (props.isActive ? '#007bff' : '#e9ecef')};
   border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#6c757d' : 'white')};
+  background: ${(props) => (props.isActive ? '#007bff' : 'white')};
   color: ${(props) => (props.isActive ? 'white' : '#666')};
   font-size: 14px;
   font-weight: 500;
@@ -159,8 +160,8 @@ const FilterTab = styled.button<{ isActive: boolean }>`
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #6c757d;
-    color: ${(props) => (props.isActive ? 'white' : '#6c757d')};
-    background: ${(props) => (props.isActive ? '#5a6268' : '#f8f9fa')};
+    border-color: #007bff;
+    color: ${(props) => (props.isActive ? 'white' : '#007bff')};
+    background: ${(props) => (props.isActive ? '#0056b3' : '#f8f9fa')};
   }
 `

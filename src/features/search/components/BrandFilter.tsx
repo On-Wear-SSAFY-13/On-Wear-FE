@@ -131,17 +131,18 @@ const FilterActions = styled.div`
 
 const ActionButton = styled.button`
   padding: 4px 8px;
-  border: 1px solid #dee2e6;
+  border: 1px solid #007bff;
   border-radius: 4px;
   background: white;
-  color: #666;
+  color: #007bff;
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #f8f9fa;
-    border-color: #adb5bd;
+    background: #007bff;
+    color: white;
+    border-color: #0056b3;
   }
 `
 

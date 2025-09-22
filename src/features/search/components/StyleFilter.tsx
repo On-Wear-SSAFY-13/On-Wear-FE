@@ -134,9 +134,9 @@ const StyleGrid = styled.div`
 
 const StyleTag = styled.button<{ isSelected: boolean }>`
   padding: 6px 12px;
-  border: 1px solid ${(props) => (props.isSelected ? '#6c757d' : '#e9ecef')};
+  border: 1px solid ${(props) => (props.isSelected ? '#007bff' : '#e9ecef')};
   border-radius: 16px;
-  background: ${(props) => (props.isSelected ? '#6c757d' : 'white')};
+  background: ${(props) => (props.isSelected ? '#007bff' : 'white')};
   color: ${(props) => (props.isSelected ? 'white' : '#666')};
   font-size: 13px;
   font-weight: 500;
@@ -144,8 +144,8 @@ const StyleTag = styled.button<{ isSelected: boolean }>`
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #6c757d;
-    color: ${(props) => (props.isSelected ? 'white' : '#6c757d')};
-    background: ${(props) => (props.isSelected ? '#5a6268' : '#f8f9fa')};
+    border-color: #007bff;
+    color: ${(props) => (props.isSelected ? 'white' : '#007bff')};
+    background: ${(props) => (props.isSelected ? '#0056b3' : '#f8f9fa')};
   }
 `

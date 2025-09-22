@@ -785,7 +785,7 @@ const SearchIcon = styled.div`
   transition: color 0.2s ease;
 
   &:hover {
-    color: #007bff;
+    color: #0056b3;
   }
 `
 
