@@ -21,6 +21,7 @@ import {
 import { sendUserMetrics } from '@/features/search/apis/searchApi'
 import { type SortOption } from '@/features/search/components/SortFilter'
 import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type LikeActionLog = {
   userId: number
@@ -63,6 +64,7 @@ export default function SearchResultPage() {
   const [selectedProduct, setSelectedProduct] = useState<SearchProduct | null>(
     null,
   )
+  const [showLoginToast, setShowLoginToast] = useState(false)
 
   const query = searchParams.get('q') || ''
 
@@ -366,7 +368,7 @@ export default function SearchResultPage() {
   // 찜하기 토글 핸들러 (메인페이지/핫아이템 패턴)
   const handleToggleLike = async (productId: string) => {
     if (!isLoggedIn) {
-      navigate('/login')
+      setShowLoginToast(true)
       return
     }
 
@@ -604,6 +606,13 @@ export default function SearchResultPage() {
           onLikeChange={handleModalLikeChange}
         />
       )}
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
     </Container>
   )
 }
