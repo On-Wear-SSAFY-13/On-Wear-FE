@@ -1,5 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
+import { useNavigate } from 'react-router-dom'
 
 interface Article {
   category: string
@@ -12,6 +13,25 @@ interface Article {
 }
 
 export default function MainContent() {
+  const navigate = useNavigate()
+  const handleArticleClick = (category: string) => {
+    switch (category) {
+      case 'FITTING':
+        navigate('/mypage')
+        return
+      case 'RECOMMEND':
+        navigate('/recommend')
+        return
+      case 'Image Search':
+        navigate('/image-search')
+        return
+      case 'HOT ITEMS':
+        navigate('/HotItems')
+        return
+      default:
+        return
+    }
+  }
   const featuredArticles: Article[] = [
     {
       category: '',
@@ -22,7 +42,7 @@ export default function MainContent() {
     },
     {
       category: 'FITTING',
-      title: '사진 속 나에게 옷을 입혀보세요',
+      title: '사진 속 나에게 옷을 입혀보다',
       description: '가상 피팅으로 미리 경험하는 새로운 스타일',
       date: '',
       author: '',
@@ -36,15 +56,15 @@ export default function MainContent() {
     },
     {
       category: 'Image Search',
-      title: '사진과 유사한 옷들을 한번에 찾아보세요',
-      description: '비슷한 스타일을 빠르고 간편하게',
+      title: '사진과 유사한 옷들을 한 번에',
+      description: '비슷한 스타일을 빠르고 간편하게 찾기기',
       date: '',
       author: '',
     },
     {
       category: 'HOT ITEMS',
       title: '지금 가장 인기있는 아이템',
-      description: '실시간으로 업데이트되는 인기 상품',
+      description: '카테고리별 주목받는 상품들',
       date: '',
       author: '',
     },
@@ -53,7 +73,7 @@ export default function MainContent() {
   return (
     <div css={mainContainerStyle}>
       <section css={firstSectionStyle}>
-        <article css={smallArticleStyle}>
+        <article css={smallArticleStyle} onClick={() => navigate('/recommend')}>
           <img
             className="background-image"
             src="/src/common/assets/gptmodel.png"
@@ -71,8 +91,17 @@ export default function MainContent() {
               key={index}
               css={subArticleStyle}
               className={
-                index === 0 ? 'featured-card' : index === 1 ? 'second-card' : ''
+                index === 0
+                  ? 'featured-card'
+                  : index === 1
+                    ? 'second-card'
+                    : index === 2
+                      ? 'third-card'
+                      : index === 3
+                        ? 'fourth-card'
+                        : ''
               }
+              onClick={() => handleArticleClick(article.category)}
             >
               <div css={articleContentStyle}>
                 <div css={categoryStyle}>{article.category}</div>
@@ -175,9 +204,9 @@ const smallArticleStyle = css`
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(0, 0, 0, 0.2) 0%,
-      rgba(0, 0, 0, 0.4) 50%,
-      rgba(0, 0, 0, 0.8) 100%
+      // rgba(0, 0, 0, 0.2) 0%,
+      // rgba(0, 0, 0, 0.4) 50%,
+       // rgba(0, 0, 0, 0.8) 100%
     );
   }
 `
@@ -197,14 +226,16 @@ const subArticleStyle = css`
     background: url('/src/common/assets/girl.png') center/cover;
   }
 
-  &:hover {
-    transform: translateY(-4px);
-    transition: all 0.3s ease;
+  &.third-card {
+    background: url('/src/common/assets/izy.avif') center/cover;
+  }
 
-    &.featured-card,
-    &.second-card {
-      background-size: 105% auto;
-    }
+  &.fourth-card {
+    background: url('/src/common/assets/tyler.avif') center/cover;
+  }
+
+  &:hover {
+    transform: scale(1.02);
   }
 
   &::before {
