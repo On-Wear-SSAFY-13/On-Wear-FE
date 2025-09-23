@@ -282,7 +282,8 @@ const containerStyle = css`
 
 const headerStyle = css`
   padding: 24px 0;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 `
 
 const headerContentStyle = css`
@@ -296,7 +297,7 @@ const headerContentStyle = css`
 const titleStyle = css`
   font-size: 30px;
   font-weight: 800;
-  color: #333;
+  color: #fff;
   margin: 0;
   text-align: center;
 `
@@ -306,6 +307,7 @@ const contentStyle = css`
   gap: 24px;
   height: calc(100vh - 200px);
   max-height: 800px;
+  padding: 20px;
 `
 
 const leftPanelStyle = css`
@@ -318,9 +320,9 @@ const leftPanelStyle = css`
 const leftPanelContentStyle = css`
   width: 100%;
   height: 100%;
-  background: white;
+  background: rgb(17, 17, 17);
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
 `
 

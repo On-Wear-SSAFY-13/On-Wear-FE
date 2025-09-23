@@ -71,8 +71,8 @@ const sectionContainerStyle = css`
   min-height: 0;
   height: 100%;
   max-width: 50%;
-  background: #fff;
-  border-right: 1px solid #e9ecef;
+  background: rgb(17, 17, 17);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 
   &:last-of-type {
     border-right: none;
@@ -82,7 +82,7 @@ const sectionContainerStyle = css`
 const sectionTitleStyle = css`
   font-size: 18px;
   font-weight: 700;
-  color: #212529;
+  color: #ffffff;
   margin: 0;
   letter-spacing: -0.3px;
 `
@@ -92,8 +92,8 @@ const sectionHeaderStyle = css`
   top: 0;
   z-index: 1;
   padding: 16px 20px;
-  background: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 `
 
 const sectionBodyStyle = css`

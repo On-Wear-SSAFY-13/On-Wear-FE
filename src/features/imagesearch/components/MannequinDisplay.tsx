@@ -181,31 +181,30 @@ const uploadedImageStyle = css`
   height: 100%;
   object-fit: contain;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border: 2px solid #e9ecef;
-  background: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgb(17, 17, 17);
 `
 
 const uploadPlaceholderStyle = css`
   width: 100%;
   height: 100%;
-  border: 2px dashed #ddd;
+  border: 2px dashed rgba(255, 255, 255, 0.15);
   border-radius: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
+  background: rgba(255, 255, 255, 0.04);
   transition: all 0.2s ease-in-out;
 
   &:hover {
-    border-color: #333;
-    background: #f5f5f5;
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.08);
   }
 `
 
 const uploadTextStyle = css`
   text-align: center;
-  color: #6c757d;
+  color: rgba(255, 255, 255, 0.7);
 
   p {
     margin: 8px 0 0 0;
@@ -218,14 +217,14 @@ const uploadTextStyle = css`
 const uploadHintStyle = css`
   margin: 4px 0 0 0 !important;
   font-size: 12px !important;
-  color: #999 !important;
+  color: rgba(255, 255, 255, 0.5) !important;
   font-weight: 400 !important;
 `
 
 const uploadIconStyle = css`
   font-size: 32px;
   display: block;
-  opacity: 0.7;
+  opacity: 0.9;
 `
 
 const fileInputStyle = css`
@@ -242,8 +241,8 @@ const uploadLabelStyle = css`
 `
 
 const dragOverStyle = css`
-  border-color: #007bff !important;
-  background: #e3f2fd !important;
+  border-color: #4dabf7 !important;
+  background: rgba(77, 171, 247, 0.08) !important;
   transform: scale(1.02);
-  box-shadow: 0 0 20px rgba(0, 123, 255, 0.3);
+  box-shadow: 0 0 20px rgba(77, 171, 247, 0.25);
 `
