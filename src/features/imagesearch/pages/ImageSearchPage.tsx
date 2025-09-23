@@ -263,9 +263,19 @@ export default function ImageSearchPage() {
 }
 
 const containerStyle = css`
-  max-width: 1200px;
-  margin: 0 auto;
+  position: absolute;
+  left: 80px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  max-width: none;
+  margin: 0;
   padding: 0;
+  transition: left 0.3s ease;
+
+  nav:hover ~ & {
+    left: 200px;
+  }
 `
 
 const headerStyle = css`
