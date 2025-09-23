@@ -11,7 +11,6 @@ import {
   CategoryTabs,
   HybridScrollGrid,
   UploadModal,
-  TryOnLoadingModal,
 } from '@/features/mypage/components'
 import FittingClothesDetailModal from '@/common/clothes_detail/pages/FittingClothesDetailModal'
 import CodiDetailModal from '@/common/clothes_detail/pages/CodiDetailModal'
@@ -1398,6 +1397,7 @@ const MyPageContent = () => {
         </LeftSection>
 
         <ModelSection>
+          이 너무 작게
           <ModelViewerContainer>
             <ModelViewer
               mannequinImage={mannequinImage}
@@ -1406,6 +1406,7 @@ const MyPageContent = () => {
               onLeftArrow={handleLeftArrow}
               onRightArrow={handleRightArrow}
               onThumbnailClick={handleThumbnailClick}
+              isLoading={uiState.loading.tryOn}
             />
             <ActionButtons
               onUploadClick={handleUploadClick}
@@ -1510,8 +1511,6 @@ const MyPageContent = () => {
           onTryOn={handleCodiTryOn}
         />
       )}
-
-      <TryOnLoadingModal isVisible={uiState.loading.tryOn} />
     </MyPageContainer>
   )
 }

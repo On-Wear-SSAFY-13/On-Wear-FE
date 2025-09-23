@@ -103,7 +103,61 @@ const HybridScrollGrid = ({
   const [currentPage, setCurrentPage] = useState(1)
   const [isAnimating, setIsAnimating] = useState(false)
   const pageInfoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const itemsPerPage = 8
+
+  // 반응형 페이지당 아이템 수 계산 (4개씩 한 줄로 유지)
+  const [itemsPerPage, setItemsPerPage] = useState(8)
+
+  // 화면 크기에 따른 페이지당 아이템 수 계산
+  useEffect(() => {
+    const calculateItemsPerPage = () => {
+      const width = window.innerWidth
+      const height = window.innerHeight
+
+      // 실제 사용 가능한 화면 높이 계산
+      // 헤더(약 60px) + 네비게이션(약 100px) + 여백(약 60px) = 220px 제외
+      const reservedHeight = 220
+      const availableHeight = height - reservedHeight
+
+      // 각 상품 카드의 예상 높이 (이미지 + 패딩 + 간격)
+      const cardHeight = width < 768 ? 200 : 220 // 모바일에서 더 컴팩트
+
+      // 최적 행 수 계산 (최소 1행)
+      let rowsPerPage = Math.max(1, Math.floor(availableHeight / cardHeight))
+
+      // 화면 크기별 최소/최대 제한 설정
+      if (width >= 1200) {
+        // 큰 모니터: 최소 3행, 최대 8행
+        rowsPerPage = Math.min(Math.max(rowsPerPage, 3), 8)
+      } else if (width >= 768) {
+        // 데스크톱/노트북: 최소 2행, 최대 6행
+        rowsPerPage = Math.min(Math.max(rowsPerPage, 2), 6)
+      } else {
+        // 모바일: 최소 2행, 최대 10행 (세로 스크롤 활용)
+        rowsPerPage = Math.min(Math.max(rowsPerPage, 2), 10)
+      }
+
+      // 매우 작은 화면에서는 최소 1행 보장
+      if (height < 400) {
+        rowsPerPage = Math.max(rowsPerPage, 1)
+      }
+
+      return rowsPerPage * 4 // 4개씩 한 줄
+    }
+
+    const updateItemsPerPage = () => {
+      setItemsPerPage(calculateItemsPerPage())
+    }
+
+    // 초기 설정
+    updateItemsPerPage()
+
+    // 리사이즈 이벤트 리스너
+    window.addEventListener('resize', updateItemsPerPage)
+
+    return () => {
+      window.removeEventListener('resize', updateItemsPerPage)
+    }
+  }, [])
 
   // 호버 상태 추적 (카드ID별로 어떤 영역이 호버되었는지 추적)
   const [hoveredAreaState, setHoveredAreaState] = useState<{
@@ -479,27 +533,40 @@ const HybridScrollGrid = ({
                     </CheckboxContainer>
                   )}
 
-                  {/* 모든 상품에 통일된 분할 구조 적용 (버튼별 호버 효과를 위해) */}
-                  <SplitCoordinationImage
-                    className="clothing-image"
-                    data-image-container={
-                      codiItem?.isFullCoordination ? 'split' : 'single'
-                    }
-                    $isFullCoordination={codiItem?.isFullCoordination}
-                  >
-                    <MemoizedUpperHalf
-                      $imageUrl={
-                        codiItem?.isFullCoordination ? upperImage : item.image
-                      }
-                      $isGrayscale={currentHoveredArea === 'try-on'}
-                    />
-                    <MemoizedLowerHalf
-                      $imageUrl={
-                        codiItem?.isFullCoordination ? lowerImage : item.image
-                      }
-                      $isGrayscale={currentHoveredArea === 'detail'}
-                    />
-                  </SplitCoordinationImage>
+                  {/* 단일 상품과 전체 코디에 따른 이미지 구조 분기 */}
+                  {codiItem?.isFullCoordination ? (
+                    // 전체 코디: 분할 이미지 구조 사용
+                    <SplitCoordinationImage
+                      className="clothing-image"
+                      data-image-container="split"
+                      $isFullCoordination={true}
+                    >
+                      <MemoizedUpperHalf
+                        $imageUrl={upperImage}
+                        $isGrayscale={currentHoveredArea === 'try-on'}
+                      />
+                      <MemoizedLowerHalf
+                        $imageUrl={lowerImage}
+                        $isGrayscale={currentHoveredArea === 'detail'}
+                      />
+                    </SplitCoordinationImage>
+                  ) : (
+                    // 단일 상품: 전체 이미지 구조 사용
+                    <SingleProductImage
+                      className="clothing-image"
+                      data-image-container="single"
+                      $imageUrl={item.image}
+                    >
+                      <SingleImageOverlay
+                        $isGrayscale={currentHoveredArea === 'try-on'}
+                        $imageUrl={item.image}
+                      />
+                      <SingleImageOverlay
+                        $isGrayscale={currentHoveredArea === 'detail'}
+                        $imageUrl={item.image}
+                      />
+                    </SingleProductImage>
+                  )}
 
                   {/* 호버 시 나타나는 버튼 오버레이 (체크박스 모드가 아닐 때만 표시) */}
                   {!shouldShowCheckbox && (
@@ -907,6 +974,67 @@ const LowerHalf = styled.div<{ $imageUrl?: string; $isGrayscale?: boolean }>`
   filter: ${(props) =>
     props.$isGrayscale ? 'grayscale(100%) brightness(0.15)' : 'none'};
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+`
+
+// 단일 상품용 전체 이미지 컨테이너
+const SingleProductImage = styled.div<{ $imageUrl?: string }>`
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
+  background-image: ${(props) =>
+    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
+  background-repeat: no-repeat;
+  background-size: contain; /* 전체 이미지가 보이도록 contain 사용 */
+  background-position: center; /* 중앙 정렬 */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+`
+
+// 단일 상품용 이미지 오버레이 (호버 효과용)
+const SingleImageOverlay = styled.div<{
+  $imageUrl?: string
+  $isGrayscale?: boolean
+}>`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  background-image: ${(props) =>
+    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  filter: ${(props) =>
+    props.$isGrayscale ? 'grayscale(100%) brightness(0.15)' : 'none'};
+  opacity: ${(props) => (props.$isGrayscale ? 1 : 0)};
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 1;
+
+  &:first-of-type {
+    /* 상단 영역 호버용 */
+    top: 0;
+    height: 50%;
+  }
+
+  &:last-of-type {
+    /* 하단 영역 호버용 */
+    top: 50%;
+    height: 50%;
+  }
 `
 
 const EmptyState = styled.div`

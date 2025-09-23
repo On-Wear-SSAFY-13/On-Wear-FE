@@ -176,6 +176,33 @@ const CategoryTabButtons = styled.div`
   gap: 10px;
   align-items: center;
   justify-content: center;
+
+  /* 큰 화면 (width ≥ 1200px) - 4K, 큰 모니터 */
+  @media (min-width: 1200px) {
+    gap: 14px;
+  }
+
+  /* 중간 화면 (width: 1024px-1199px) - QHD, 큰 노트북 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    gap: 12px;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - FHD, 표준 노트북 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    gap: 8px;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - 태블릿 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    gap: 6px;
+  }
+
+  /* 모바일 (width < 480px) */
+  @media (max-width: 479px) {
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 `
 
 const CategoryTab = styled.button<{ $active?: boolean }>`
@@ -191,6 +218,9 @@ const CategoryTab = styled.button<{ $active?: boolean }>`
   border: 1px solid ${(props) => (props.$active ? '#404650' : '#404650')};
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   border-radius: 0;
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
 
   &:hover {
     background: ${(props) => (props.$active ? '#5A6169' : '#404650')};
@@ -200,6 +230,49 @@ const CategoryTab = styled.button<{ $active?: boolean }>`
 
   &:active {
     transform: translateY(1px);
+  }
+
+  /* 큰 화면 (width ≥ 1200px) - 4K, 큰 모니터 */
+  @media (min-width: 1200px) {
+    padding: 10px 24px;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+  }
+
+  /* 중간 화면 (width: 1024px-1199px) - QHD, 큰 노트북 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - FHD, 표준 노트북 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    padding: 8px 20px;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - 태블릿 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    padding: 7px 18px;
+    font-size: 13px;
+    letter-spacing: 0.1px;
+  }
+
+  /* 모바일 (width < 480px) */
+  @media (max-width: 479px) {
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0;
+    min-width: 60px;
+  }
+
+  /* 매우 작은 모바일 (width < 360px) */
+  @media (max-width: 359px) {
+    padding: 5px 12px;
+    font-size: 11px;
+    min-width: 50px;
   }
 `
 
@@ -226,10 +299,23 @@ const ButtonGroup = styled.div`
   gap: 8px;
   align-items: center;
 
-  /* 모바일에서는 스택 레이아웃 */
+  /* 태블릿에서 간격 줄임 */
+  @media (max-width: 767px) {
+    gap: 4px;
+  }
+
+  /* 모바일에서는 더 촘촘한 배치 */
   @media (max-width: 480px) {
+    gap: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* 매우 작은 모바일에서는 세로 배치 */
+  @media (max-width: 360px) {
     flex-direction: column;
-    gap: 6px;
+    gap: 1px;
     width: 100%;
   }
 `
@@ -300,6 +386,8 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   white-space: nowrap;
   z-index: 1;
   border-radius: 0;
+  min-width: 0;
+  flex-shrink: 1;
 
   &:hover:not(:disabled) {
     background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
@@ -334,17 +422,73 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
     }
   }
 
-  /* Responsive design */
-  @media (max-width: 768px) {
-    padding: 12px 16px;
-    letter-spacing: 1px;
-    font-size: 11px;
+  /* 큰 화면 (width ≥ 1200px) - 4K, 큰 모니터 */
+  @media (min-width: 1200px) {
+    padding: 18px 24px;
+    height: 48px;
+    font-size: 12px;
+    letter-spacing: 1.8px;
+    margin: 10px 0;
   }
 
-  @media (max-width: 480px) {
-    padding: 10px 14px;
-    letter-spacing: 0.5px;
+  /* 중간 화면 (width: 1024px-1199px) - QHD, 큰 노트북 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    padding: 12px 16px;
+    height: 32px;
+    font-size: 8px;
+    letter-spacing: 1px;
+    margin: 6px 0;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - FHD, 표준 노트북 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    padding: 15px 20px;
+    height: 40px;
     font-size: 10px;
+    letter-spacing: 1.5px;
+    margin: 8px 0;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - 태블릿 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    padding: 13px 18px;
+    height: 36px;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    margin: 6px 0;
+  }
+
+  /* 모바일 (width < 480px) */
+  @media (max-width: 479px) {
+    padding: 6px 10px;
+    height: 24px;
+    font-size: 7px;
+    letter-spacing: 0.3px;
+    margin: 2px 0;
+    min-width: 40px;
+    max-width: 80px;
+  }
+
+  /* 매우 작은 모바일 (width < 360px) */
+  @media (max-width: 359px) {
+    padding: 4px 8px;
+    height: 20px;
+    font-size: 6px;
+    letter-spacing: 0.2px;
+    margin: 1px 0;
+    min-width: 35px;
+    max-width: 70px;
+  }
+
+  /* 극소 모바일 (width < 320px) */
+  @media (max-width: 319px) {
+    padding: 3px 6px;
+    height: 18px;
+    font-size: 5px;
+    letter-spacing: 0.1px;
+    margin: 1px 0;
+    min-width: 30px;
+    max-width: 60px;
   }
 `
 

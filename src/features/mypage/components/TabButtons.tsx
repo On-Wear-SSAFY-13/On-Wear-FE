@@ -38,6 +38,33 @@ const TabButtonsWrapper = styled.div`
   gap: 10px;
   align-items: center;
   justify-content: center;
+
+  /* 큰 화면 (width ≥ 1200px) - 4K, 큰 모니터 */
+  @media (min-width: 1200px) {
+    gap: 16px;
+  }
+
+  /* 중간 화면 (width: 1024px-1199px) - QHD, 큰 노트북 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    gap: 12px;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - FHD, 표준 노트북 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    gap: 8px;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - 태블릿 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    gap: 6px;
+  }
+
+  /* 모바일 (width < 480px) */
+  @media (max-width: 479px) {
+    gap: 4px;
+    flex-direction: column;
+    width: 100%;
+  }
 `
 
 const Tab = styled.button<{ $active?: boolean }>`
@@ -54,6 +81,9 @@ const Tab = styled.button<{ $active?: boolean }>`
   text-transform: uppercase;
   letter-spacing: 0.5px;
   border-radius: 0;
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
 
   &:hover {
     color: #ffffff;
@@ -77,9 +107,49 @@ const Tab = styled.button<{ $active?: boolean }>`
     width: 60%;
   }
 
-  @media (max-width: 768px) {
+  /* 큰 화면 (width ≥ 1200px) - 4K, 큰 모니터 */
+  @media (min-width: 1200px) {
+    padding: 18px 36px;
+    font-size: 18px;
+    letter-spacing: 0.7px;
+  }
+
+  /* 중간 화면 (width: 1024px-1199px) - QHD, 큰 노트북 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
     padding: 12px 24px;
     font-size: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - FHD, 표준 노트북 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    padding: 14px 28px;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - 태블릿 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    padding: 12px 24px;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  /* 모바일 (width < 480px) */
+  @media (max-width: 479px) {
+    padding: 10px 20px;
+    font-size: 13px;
+    letter-spacing: 0.2px;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+  }
+
+  /* 매우 작은 모바일 (width < 360px) */
+  @media (max-width: 359px) {
+    padding: 8px 16px;
+    font-size: 12px;
+    letter-spacing: 0.1px;
   }
 `
 
