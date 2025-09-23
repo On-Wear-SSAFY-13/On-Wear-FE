@@ -13,13 +13,13 @@ const TabButtons = ({ activeTab, onTabClick }: TabButtonsProps) => {
           $active={activeTab === 'wishlist'}
           onClick={() => onTabClick('wishlist')}
         >
-          찜 목록
+          LIKES
         </Tab>
         <Tab
           $active={activeTab === 'mycodi'}
           onClick={() => onTabClick('mycodi')}
         >
-          내 코디 목록
+          OUTFITS
         </Tab>
       </TabButtonsWrapper>
     </TabContainer>
@@ -27,62 +27,70 @@ const TabButtons = ({ activeTab, onTabClick }: TabButtonsProps) => {
 }
 
 const TabContainer = styled.div`
-  margin-bottom: 8px; /* FHD 해상도 호환성을 위해 여백 축소 */
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
   background: transparent;
 `
 
 const TabButtonsWrapper = styled.div`
   display: flex;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 100px;
-  padding: 6px;
-  width: 220px;
-  height: 40px;
+  gap: 10px;
   align-items: center;
-  box-shadow: 0 4px 20px rgba(39, 75, 201, 0.15);
-  transition: all 0.3s ease;
-
-  &:hover {
-    box-shadow: 0 6px 25px rgba(39, 75, 201, 0.25);
-    transform: translateY(-1px);
-  }
+  justify-content: center;
 `
 
 const Tab = styled.button<{ $active?: boolean }>`
-  flex: 1;
-  height: 28px;
-  border: none;
-  border-radius: 100px;
+  padding: 12px 32px;
+  border: ${(props) =>
+    props.$active ? '2px solid #0066ff' : '2px solid transparent'};
+  border-radius: 8px;
   background: ${(props) =>
     props.$active
-      ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
-      : 'transparent'};
-  color: ${(props) => (props.$active ? 'white' : '#6b7280')};
+      ? 'linear-gradient(145deg, #0066ff 0%, #0080ff 100%)'
+      : 'rgba(255, 255, 255, 0.1)'};
+  color: ${(props) => (props.$active ? 'white' : '#666')};
   font-family: 'NanumSquare', sans-serif;
-  font-weight: ${(props) => (props.$active ? 700 : 500)};
-  font-size: 11px;
-  letter-spacing: ${(props) => (props.$active ? '0.2px' : '0px')};
+  font-weight: ${(props) => (props.$active ? 800 : 600)};
+  font-size: 16px;
+  letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
   box-shadow: ${(props) =>
-    props.$active ? '0 2px 10px rgba(39, 75, 201, 0.3)' : 'none'};
+    props.$active
+      ? '0 8px 24px rgba(0, 102, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+      : '0 4px 12px rgba(0, 0, 0, 0.1)'};
+  position: relative;
+  overflow: hidden;
+  text-transform: uppercase;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
 
   &:hover {
-    background: ${(props) =>
-      props.$active
-        ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
-        : 'rgba(39, 75, 201, 0.1)'};
-    transform: ${(props) => (props.$active ? 'translateY(-1px)' : 'none')};
+    transform: translateY(-2px);
     box-shadow: ${(props) =>
       props.$active
-        ? '0 4px 15px rgba(39, 75, 201, 0.4)'
-        : '0 2px 8px rgba(39, 75, 201, 0.15)'};
+        ? '0 12px 32px rgba(0, 102, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
+        : '0 8px 24px rgba(0, 0, 0, 0.15)'};
+
+    &::before {
+      left: 100%;
+    }
   }
 
   &:active {

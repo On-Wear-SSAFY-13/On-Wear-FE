@@ -2,8 +2,8 @@ import styled from '@emotion/styled'
 import { type ReactNode } from 'react'
 
 interface CategoryTabsProps {
-  activeCategory: '전체' | '상의' | '하의'
-  onCategoryClick: (category: '전체' | '상의' | '하의') => void
+  activeCategory: 'Total' | 'Upper' | 'Lower'
+  onCategoryClick: (category: 'Total' | 'Upper' | 'Lower') => void
   activeTab: 'wishlist' | 'mycodi'
   isSelectionMode: boolean
   onSelectClick: () => void
@@ -37,22 +37,22 @@ const CategoryTabs = ({
     <CategoryTabContainer>
       <CategoryTabButtons>
         <CategoryTab
-          $active={activeCategory === '전체'}
-          onClick={() => onCategoryClick('전체')}
+          $active={activeCategory === 'Total'}
+          onClick={() => onCategoryClick('Total')}
         >
-          전체
+          Total
         </CategoryTab>
         <CategoryTab
-          $active={activeCategory === '상의'}
-          onClick={() => onCategoryClick('상의')}
+          $active={activeCategory === 'Upper'}
+          onClick={() => onCategoryClick('Upper')}
         >
-          상의
+          Upper
         </CategoryTab>
         <CategoryTab
-          $active={activeCategory === '하의'}
-          onClick={() => onCategoryClick('하의')}
+          $active={activeCategory === 'Lower'}
+          onClick={() => onCategoryClick('Lower')}
         >
-          하의
+          Lower
         </CategoryTab>
       </CategoryTabButtons>
       <CoordinationButton>
@@ -124,11 +124,11 @@ const CategoryTabs = ({
 
 const CategoryTabContainer = styled.div`
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px; /* FHD 호환성을 위해 기본 여백 대폭 축소 */
-  padding: 6px 0; /* 패딩도 축소하여 컴팩트하게 */
+  margin-bottom: 10px;
+  padding: 6px 0;
   background: transparent;
 
   /* 큰 화면 (height ≥ 1200px) - 4K, 큰 모니터 */
@@ -171,117 +171,65 @@ const CategoryTabContainer = styled.div`
 
 const CategoryTabButtons = styled.div`
   display: flex;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 100px;
-  padding: 6px;
-  width: 310px;
-  height: 40px;
+  gap: 10px;
   align-items: center;
-  box-shadow: 0 4px 20px rgba(39, 75, 201, 0.12);
-  transition: all 0.3s ease;
-
-  &:hover {
-    box-shadow: 0 6px 25px rgba(39, 75, 201, 0.2);
-    transform: translateY(-1px);
-  }
-
-  /* 데스크탑 (1200px 이상) */
-  @media (min-width: 1201px) {
-    height: 38px;
-    padding: 7px;
-    width: 310px;
-  }
-
-  /* 노트북 화면 (769px ~ 1200px) */
-  @media (min-width: 769px) and (max-width: 1200px) {
-    height: 33px;
-    padding: 5px;
-    width: 285px;
-  }
-
-  /* 태블릿 (769px 이하) */
-  @media (max-width: 768px) {
-    height: 36px;
-    padding: 6px;
-    width: 300px;
-  }
-
-  /* 모바일 (480px 이하) */
-  @media (max-width: 480px) {
-    height: 34px;
-    padding: 5px;
-    width: 280px;
-  }
+  justify-content: center;
+  margin-bottom: 20px;
 `
 
 const CategoryTab = styled.button<{ $active?: boolean }>`
-  flex: 1;
-  height: 28px;
+  padding: 8px 20px;
   border: none;
-  border-radius: 100px;
+  border-radius: 20px;
   background: ${(props) =>
     props.$active
-      ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
-      : 'transparent'};
-  color: ${(props) => (props.$active ? 'white' : '#6b7280')};
+      ? 'linear-gradient(145deg, #667eea 0%, #764ba2 100%)'
+      : 'rgba(255, 255, 255, 0.15)'};
+  color: ${(props) => (props.$active ? 'white' : '#999')};
   font-family: 'NanumSquare', sans-serif;
   font-weight: ${(props) => (props.$active ? 700 : 500)};
-  font-size: 11px;
-  letter-spacing: ${(props) => (props.$active ? '0.2px' : '0px')};
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  position: relative;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: ${(props) =>
-    props.$active ? '0 2px 10px rgba(39, 75, 201, 0.3)' : 'none'};
+    props.$active
+      ? '0 4px 15px rgba(102, 126, 234, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
+      : '0 2px 10px rgba(0, 0, 0, 0.1)'};
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.2),
+      transparent
+    );
+    transition: left 0.5s;
+  }
 
   &:hover {
-    background: ${(props) =>
-      props.$active
-        ? 'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)'
-        : 'rgba(39, 75, 201, 0.1)'};
-    transform: ${(props) => (props.$active ? 'translateY(-1px)' : 'none')};
+    transform: translateY(-2px);
     box-shadow: ${(props) =>
       props.$active
-        ? '0 4px 15px rgba(39, 75, 201, 0.4)'
-        : '0 2px 8px rgba(39, 75, 201, 0.15)'};
+        ? '0 6px 20px rgba(102, 126, 234, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
+        : '0 4px 15px rgba(0, 0, 0, 0.15)'};
+
+    &::before {
+      left: 100%;
+    }
   }
 
   &:active {
     transform: translateY(0);
-  }
-
-  /* 데스크탑 (1200px 이상) */
-  @media (min-width: 1201px) {
-    height: 26px;
-    font-size: 12px;
-    min-height: 26px;
-  }
-
-  /* 노트북 화면 (769px ~ 1200px) */
-  @media (min-width: 769px) and (max-width: 1200px) {
-    height: 21px;
-    font-size: 10px;
-    min-height: 21px;
-  }
-
-  /* 태블릿 (769px 이하) */
-  @media (max-width: 768px) {
-    height: 24px;
-    font-size: 11px;
-    min-height: 24px;
-  }
-
-  /* 모바일 (480px 이하) */
-  @media (max-width: 480px) {
-    height: 22px;
-    font-size: 10px;
-    min-height: 22px;
   }
 `
 

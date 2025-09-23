@@ -239,7 +239,7 @@ const MyPageContent = () => {
 
   // 기존 상태들 - 통합되지 않은 것들
   const [activeTab, setActiveTab] = useState<TabType>('wishlist')
-  const [activeCategory, setActiveCategory] = useState<CategoryType>('전체')
+  const [activeCategory, setActiveCategory] = useState<CategoryType>('Total')
 
   // 상태 변화 디버깅을 위한 useEffect
   useEffect(() => {
@@ -392,8 +392,8 @@ const MyPageContent = () => {
       }
     }
 
-    setActiveCategory('전체') // 탭 변경 시 카테고리 초기화
-    setCategory('전체') // 스토어 상태도 초기화
+    setActiveCategory('Total') // 탭 변경 시 카테고리 초기화
+    setCategory('Total') // 스토어 상태도 초기화
   }
 
   const handleCategoryClick = (category: CategoryType) => {
@@ -1512,7 +1512,23 @@ const MyPageContainer = styled.div`
   min-height: 100vh;
   margin: 0;
   padding: 24px;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 30%, #cbd5e1 100%);
+  background:
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(168, 232, 64, 0.15) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(255, 107, 107, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 40% 40%,
+      rgba(78, 205, 196, 0.08) 0%,
+      transparent 50%
+    ),
+    linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 30%, #2a2a2a 70%, #1a1a1a 100%);
   border: none;
   border-radius: 0;
   overflow: hidden;
@@ -1522,7 +1538,7 @@ const MyPageContainer = styled.div`
     left: 200px;
   }
 
-  /* 미묘한 색상 힌트 추가 */
+  /* 네온 글로우 효과 */
   &::before {
     content: '';
     position: absolute;
@@ -1530,19 +1546,14 @@ const MyPageContainer = styled.div`
     left: 0;
     right: 0;
     bottom: 0;
-    background:
-      radial-gradient(
-        circle at 20% 80%,
-        rgba(99, 102, 241, 0.03) 0%,
-        transparent 60%
-      ),
-      radial-gradient(
-        circle at 80% 20%,
-        rgba(139, 92, 246, 0.02) 0%,
-        transparent 60%
-      );
+    background: radial-gradient(
+      circle at 50% 50%,
+      rgba(168, 232, 64, 0.05) 0%,
+      transparent 70%
+    );
     pointer-events: none;
     z-index: 0;
+    animation: pulseGlow 4s ease-in-out infinite;
   }
 
   /* 모든 직접 자식들이 배경 위에 표시되도록 */
@@ -1550,16 +1561,28 @@ const MyPageContainer = styled.div`
     position: relative;
     z-index: 1;
   }
+
+  @keyframes pulseGlow {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.1);
+    }
+  }
 `
 
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 100px); /* 뷰포트에서 헤더와 여백 제외 */
-  min-height: 400px; /* 최소 높이 대폭 줄임 */
+  height: calc(100vh - 100px);
+  min-height: 400px;
   padding-bottom: 20px;
-  gap: 16px; /* 간격도 줄임 */
-  overflow: hidden; /* 넘치는 부분 숨김 */
+  gap: 0; /* 간격 제거로 매거진 느낌 */
+  overflow: hidden;
 
   /* 반응형 최대 높이 설정 - 모든 화면에서 컴팩트하게 */
   /* 매우 큰 화면 (1600px 이상) */
@@ -1596,18 +1619,69 @@ const MainContent = styled.div`
 `
 
 const ModelSection = styled.div`
-  flex: 1;
-  height: 100%; /* SidePanel과 동일한 높이 보장 */
+  flex: 35; /* 3.5 비율 */
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0px; /* 여분 공간 제거 */
+  gap: 0px;
   position: relative;
   min-width: 0;
+  background:
+    linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(20, 20, 20, 0.8) 100%),
+    radial-gradient(
+      circle at 30% 70%,
+      rgba(168, 232, 64, 0.1) 0%,
+      transparent 50%
+    );
+  backdrop-filter: blur(20px);
+  border-right: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset -2px 0 0 rgba(168, 232, 64, 0.3),
+    0 0 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  /* 패션 매거진 스타일 강조선 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(168, 232, 64, 0.8) 20%,
+      rgba(168, 232, 64, 0.4) 50%,
+      rgba(168, 232, 64, 0.8) 80%,
+      transparent 100%
+    );
+    z-index: 2;
+  }
+
+  &:hover {
+    box-shadow:
+      inset -3px 0 0 rgba(168, 232, 64, 0.5),
+      0 0 40px rgba(168, 232, 64, 0.1);
+
+    &::before {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(168, 232, 64, 1) 20%,
+        rgba(168, 232, 64, 0.6) 50%,
+        rgba(168, 232, 64, 1) 80%,
+        transparent 100%
+      );
+    }
+  }
 
   @media (max-width: 1024px) {
     width: 100%;
     align-items: center;
-    height: auto; /* 모바일에서는 자동 높이 */
+    height: auto;
+    margin-bottom: 0;
   }
 `
 
@@ -1621,27 +1695,33 @@ const ModelViewerContainer = styled.div`
 
 const ResetButton = styled.button`
   position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 50%;
-  background-color: rgba(255, 255, 255, 0.9);
-  color: #666;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(168, 232, 64, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: #a8e840;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
   z-index: 12;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 1);
-    color: #333;
-    transform: rotate(180deg);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background: rgba(168, 232, 64, 0.2);
+    border-color: rgba(168, 232, 64, 0.6);
+    color: #ffffff;
+    transform: rotate(180deg) scale(1.1);
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.3),
+      0 0 15px rgba(168, 232, 64, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
   }
 
   &:active {
@@ -1649,144 +1729,245 @@ const ResetButton = styled.button`
   }
 
   @media (max-width: 768px) {
-    width: 36px;
-    height: 36px;
-    top: 12px;
-    right: 12px;
+    width: 40px;
+    height: 40px;
+    top: 16px;
+    right: 16px;
 
     svg {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
     }
   }
 `
 
 const SidePanel = styled.div`
-  flex: 1;
-  height: 100%; /* ModelSection과 동일한 높이 보장 */
+  flex: 65; /* 6.5 비율 */
+  height: 100%;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(15, 15, 15, 0.95) 0%,
+      rgba(25, 25, 25, 0.9) 100%
+    ),
+    radial-gradient(
+      circle at 70% 30%,
+      rgba(78, 205, 196, 0.08) 0%,
+      transparent 50%
+    );
+  backdrop-filter: blur(20px);
+  border-left: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 2px 0 0 rgba(78, 205, 196, 0.3),
+    0 0 30px rgba(0, 0, 0, 0.5);
   position: relative;
   min-width: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+
+  /* 패션 매거진 스타일 강조선 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 100%;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(78, 205, 196, 0.8) 20%,
+      rgba(78, 205, 196, 0.4) 50%,
+      rgba(78, 205, 196, 0.8) 80%,
+      transparent 100%
+    );
+    z-index: 2;
+  }
+
+  &:hover {
+    box-shadow:
+      inset 3px 0 0 rgba(78, 205, 196, 0.5),
+      0 0 40px rgba(78, 205, 196, 0.1);
+
+    &::before {
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(78, 205, 196, 1) 20%,
+        rgba(78, 205, 196, 0.6) 50%,
+        rgba(78, 205, 196, 1) 80%,
+        transparent 100%
+      );
+    }
+  }
 
   @media (max-width: 1024px) {
     width: 100%;
-    margin-left: 0;
-    margin-top: 24px; /* 간격 줄임 */
-    padding: 10px;
-    height: auto; /* 모바일에서는 자동 높이 */
+    margin-top: 0;
+    padding: 16px;
+    height: auto;
   }
 
   @media (max-width: 768px) {
-    padding: 10px;
+    padding: 12px;
   }
 `
 
 const TabsContainer = styled.div`
-  flex-shrink: 0; /* 탭 영역이 줄어들지 않도록 고정 */
-  z-index: 10; /* 상품 영역보다 위에 표시 */
-  background-color: transparent;
-  padding-bottom: 8px; /* FHD 호환성을 위해 기본 간격 대폭 축소 */
+  flex-shrink: 0;
+  z-index: 10;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.7) 0%,
+    rgba(20, 20, 20, 0.5) 100%
+  );
+  backdrop-filter: blur(15px);
+  border-bottom: 2px solid rgba(78, 205, 196, 0.2);
+  padding: 20px 20px 16px 20px;
+  margin: 0;
+  position: relative;
 
-  /* 큰 화면 (height ≥ 1200px) - 4K, 큰 모니터 */
-  @media (min-height: 1200px) {
-    padding-bottom: 16px; /* 여유있는 간격 */
+  /* 매거진 스타일 수평선 */
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(78, 205, 196, 0.8) 20%,
+      rgba(78, 205, 196, 0.4) 50%,
+      rgba(78, 205, 196, 0.8) 80%,
+      transparent 100%
+    );
   }
 
-  /* 중간 화면 (height: 900px-1199px) - QHD, 큰 노트북 */
-  @media (min-height: 900px) and (max-height: 1199px) {
-    padding-bottom: 12px; /* 적당한 간격 */
-  }
-
-  /* 표준 화면 (height: 768px-899px) - FHD, 표준 노트북 */
-  @media (min-height: 768px) and (max-height: 899px) {
-    padding-bottom: 6px; /* FHD에서 최소한의 간격으로 상품 공간 최대화 */
-  }
-
-  /* 작은 화면 (height < 768px) - HD, 작은 노트북, 태블릿 */
-  @media (max-height: 767px) {
-    padding-bottom: 4px; /* 매우 컴팩트한 간격 */
-  }
-
-  /* 모바일 너비별 추가 최적화 */
   @media (max-width: 768px) {
-    padding-bottom: 8px; /* 태블릿에서 적절한 간격 */
+    padding: 12px;
+    margin: 0;
   }
 
   @media (max-width: 480px) {
-    padding-bottom: 6px; /* 모바일에서 컴팩트한 간격 */
+    padding: 10px;
   }
 `
 
 const HeaderSection = styled.div`
   width: 100%;
-  padding: 10px 0 20px 0;
+  padding: 20px 0 30px 0;
   text-align: center;
   position: relative;
   z-index: 1;
 
   .fitting-room-title {
     font-family: 'NanumSquare', sans-serif;
-    font-size: 2rem;
+    font-size: 2.5rem;
     font-weight: 800;
-    color: #1a1a1a;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    color: #ffffff;
+    text-shadow:
+      0 0 10px rgba(168, 232, 64, 0.8),
+      0 0 20px rgba(168, 232, 64, 0.6),
+      0 0 30px rgba(168, 232, 64, 0.4),
+      0 2px 4px rgba(0, 0, 0, 0.3);
     letter-spacing: -0.02em;
     line-height: 1.2;
     margin: 0;
+    background: linear-gradient(45deg, #a8e840, #4ecdc4, #ff6b6b);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease-in-out infinite;
+    position: relative;
+
+    &::before {
+      content: attr(data-text);
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, #a8e840, #4ecdc4, #ff6b6b);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: blur(2px);
+      z-index: -1;
+      animation: gradientShift 3s ease-in-out infinite;
+    }
+  }
+
+  @keyframes gradientShift {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
   }
 
   /* 반응형 조정 */
   @media (max-width: 768px) {
-    padding: 8px 0 15px 0;
+    padding: 15px 0 25px 0;
+
+    .fitting-room-title {
+      font-size: 2rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    padding: 10px 0 20px 0;
 
     .fitting-room-title {
       font-size: 1.75rem;
     }
   }
-
-  @media (max-width: 480px) {
-    padding: 5px 0 12px 0;
-
-    .fitting-room-title {
-      font-size: 1.5rem;
-    }
-  }
 `
 
 const GridContainer = styled.div`
-  flex: 1; /* 남은 공간을 모두 차지 */
+  flex: 1;
   position: relative;
-  overflow: visible; /* PageInfo 표시를 위해 visible로 변경 */
-  min-height: 0; /* flexbox에서 필요한 설정 */
-  padding: 0; /* 패딩 제거 */
-  background-color: transparent; /* 배경색 제거 */
-  margin-top: 8px; /* 기본 상단 간격 */
+  overflow: visible;
+  min-height: 500px; /* 8개 상품 2줄이 보이기 위한 최소 높이 설정 */
+  padding-right: 10px;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.8) 0%,
+    rgba(0, 0, 0, 0.9) 100%
+  );
+  backdrop-filter: blur(10px);
+  margin: 0;
 
-  /* 데스크탑 (1200px 이상) - 여유있는 간격 */
-  @media (min-width: 1201px) {
-    margin-top: 12px;
+  /* 패션 매거진 그리드 패턴 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      linear-gradient(rgba(78, 205, 196, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78, 205, 196, 0.03) 1px, transparent 1px);
+    background-size: 30px 30px;
+    pointer-events: none;
+    z-index: 0;
   }
 
-  /* 노트북 화면 (769px ~ 1200px) - 컴팩트한 간격 */
-  @media (min-width: 769px) and (max-width: 1200px) {
-    margin-top: 6px; /* 노트북에서 더 작은 간격 */
-  }
-
-  /* 태블릿 (769px 이하) */
   @media (max-width: 768px) {
-    padding: 0;
-    padding-bottom: 90px; /* 모바일에서 약간 줄임 */
-    margin-top: 8px; /* 태블릿에서 표준 간격 */
+    padding: 12px;
+    margin: 0;
   }
 
-  /* 모바일 (480px 이하) */
   @media (max-width: 480px) {
-    margin-top: 6px; /* 모바일에서 작은 간격 */
+    padding: 10px;
   }
 `
 
