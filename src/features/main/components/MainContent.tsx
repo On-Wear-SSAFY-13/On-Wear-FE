@@ -73,43 +73,55 @@ export default function MainContent() {
   return (
     <div css={mainContainerStyle}>
       <section css={firstSectionStyle}>
+        {/* 좌측: 원래 오른쪽 그리드의 왼쪽 열 (index 0, 2) */}
+        <div css={gridColumnStyle}>
+          {[0, 2].map((i) => {
+            const article = featuredArticles[i + 1]
+            return (
+              <article
+                key={`left-col-${i}`}
+                css={subArticleStyle}
+                className={i === 0 ? 'featured-card' : 'third-card'}
+                onClick={() => handleArticleClick(article.category)}
+              >
+                <div css={articleContentStyle}>
+                  <div css={categoryStyle}>{article.category}</div>
+                  <h3 css={subTitleStyle}>{article.title}</h3>
+                  <p css={descriptionStyle}>{article.description}</p>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+
+        {/* 가운데: 네온 영역 */}
         <article css={smallArticleStyle} onClick={() => navigate('/recommend')}>
-          <img
-            className="background-image"
-            src="/src/common/assets/gptmodel.png"
-            alt="NJZ Fashion"
-          />
-          <div css={articleContentStyle}>
+          <div css={[articleContentStyle, leftArticleContentStyle]}>
             <div css={categoryStyle}>{featuredArticles[0].category}</div>
             <h2 css={mainTitleStyle}>{featuredArticles[0].title}</h2>
             <p css={descriptionStyle}>{featuredArticles[0].description}</p>
           </div>
         </article>
-        <div css={scrollableArticlesStyle}>
-          {featuredArticles.slice(1).map((article, index) => (
-            <article
-              key={index}
-              css={subArticleStyle}
-              className={
-                index === 0
-                  ? 'featured-card'
-                  : index === 1
-                    ? 'second-card'
-                    : index === 2
-                      ? 'third-card'
-                      : index === 3
-                        ? 'fourth-card'
-                        : ''
-              }
-              onClick={() => handleArticleClick(article.category)}
-            >
-              <div css={articleContentStyle}>
-                <div css={categoryStyle}>{article.category}</div>
-                <h3 css={subTitleStyle}>{article.title}</h3>
-                <p css={descriptionStyle}>{article.description}</p>
-              </div>
-            </article>
-          ))}
+
+        {/* 우측: 원래 오른쪽 그리드의 오른쪽 열 (index 1, 3) */}
+        <div css={gridColumnStyle}>
+          {[1, 3].map((i) => {
+            const article = featuredArticles[i + 1]
+            return (
+              <article
+                key={`right-col-${i}`}
+                css={subArticleStyle}
+                className={i === 1 ? 'second-card' : 'fourth-card'}
+                onClick={() => handleArticleClick(article.category)}
+              >
+                <div css={articleContentStyle}>
+                  <div css={categoryStyle}>{article.category}</div>
+                  <h3 css={subTitleStyle}>{article.title}</h3>
+                  <p css={descriptionStyle}>{article.description}</p>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
     </div>
@@ -144,7 +156,7 @@ const mainContainerStyle = css`
 
 const firstSectionStyle = css`
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: 1fr 520px 1fr; /* 좌-중앙-우 */
   gap: 1px;
   background: #eee;
   height: 100vh;
@@ -152,30 +164,12 @@ const firstSectionStyle = css`
   scroll-snap-stop: always;
 `
 
-const scrollableArticlesStyle = css`
+const gridColumnStyle = css`
   display: grid;
-  grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
+  height: 100vh;
   gap: 1px;
   background: #eee;
-  height: 100vh;
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.3);
-  }
 `
 
 const smallArticleStyle = css`
@@ -183,16 +177,9 @@ const smallArticleStyle = css`
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.3s ease;
-  background: #000;
-  width: min-content;
+  background: #a8e840; /* 쨍한 형광색 */
+  width: 520px; /* 이미지 제거 후에도 영역 유지 */
   height: 100vh;
-
-  .background-image {
-    height: 100%;
-    width: auto;
-    object-fit: contain;
-    background: #000;
-  }
 
   &:hover {
     transform: scale(1.02);
@@ -217,6 +204,7 @@ const subArticleStyle = css`
   overflow: hidden;
   cursor: pointer;
   height: calc(100vh / 2);
+  transition: transform 0.3s ease;
 
   &.featured-card {
     background: url('/src/common/assets/kanye1.avif') center/cover;
@@ -241,11 +229,8 @@ const subArticleStyle = css`
   &::before {
     content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 50%;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+    inset: 0;
+    background: transparent;
   }
 `
 
@@ -257,6 +242,11 @@ const articleContentStyle = css`
   padding: 2rem;
   color: #fff;
   z-index: 1;
+`
+
+const leftArticleContentStyle = css`
+  color: #000;
+  font-weight: 800;
 `
 
 const categoryStyle = css`

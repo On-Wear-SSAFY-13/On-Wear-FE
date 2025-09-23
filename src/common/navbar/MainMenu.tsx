@@ -32,6 +32,15 @@ export default function MainMenu({ onSearchClick }: MainMenuProps) {
 
       <div css={menuItemsStyle}>
         <button
+          css={[
+            menuItemStyle,
+            location.pathname === '/search' && activeMenuItemStyle,
+          ]}
+          onClick={onSearchClick}
+        >
+          <Search />
+        </button>
+        <button
           css={[menuItemStyle, isActive('/mypage') && activeMenuItemStyle]}
           onClick={() =>
             isLoggedIn ? navigate('/mypage') : startGoogleLogin()
@@ -78,16 +87,6 @@ export default function MainMenu({ onSearchClick }: MainMenuProps) {
           {/* <span css={descriptionStyle}>
             요즘 가장 인기 있는 카테고리별 아이템을 확인해요
           </span> */}
-        </button>
-
-        <button
-          css={[
-            menuItemStyle,
-            location.pathname === '/search' && activeMenuItemStyle,
-          ]}
-          onClick={onSearchClick}
-        >
-          <Search />
         </button>
       </div>
 
@@ -192,7 +191,7 @@ const menuItemStyle = css`
   &:hover {
     background: rgba(30, 30, 30, 0.9);
     color: #fff;
-    text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
+    // text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
 
     svg {
       filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.4));
