@@ -67,6 +67,7 @@ export default function HotItemsPage() {
   )
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [likedProductIds, setLikedProductIds] = useState<Set<string>>(new Set())
+  const [likedProductsLoaded, setLikedProductsLoaded] = useState(false)
   const [activeSection, setActiveSection] = useState<string>('upper/hoodie')
   const [showLoginToast, setShowLoginToast] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
@@ -80,6 +81,7 @@ export default function HotItemsPage() {
       // 로그인 상태가 아닐 때는 찜 목록을 빈 상태로 초기화
       if (!isLoggedIn) {
         setLikedProductIds(new Set())
+        setLikedProductsLoaded(true)
         return
       }
 
@@ -87,11 +89,13 @@ export default function HotItemsPage() {
         const likedProducts = await getLikedProducts()
         const likedIds = new Set(likedProducts.map((item) => item.productId))
         setLikedProductIds(likedIds)
+        setLikedProductsLoaded(true)
 
         // 메인페이지와 동일하게 초기 로드 시에는 세션스토리지에 저장하지 않음
         // 찜하기 액션 시에만 세션스토리지에 로그 저장
       } catch (err) {
         console.error('Error fetching liked products:', err)
+        setLikedProductsLoaded(true)
       }
     }
 
@@ -179,6 +183,11 @@ export default function HotItemsPage() {
   // 선택된 카테고리의 상품 초기 로드 - 모든 하위 카테고리를 병렬로 로드
   useEffect(() => {
     const loadSelectedCategory = async () => {
+      // 찜 목록이 로드되지 않았으면 대기
+      if (!likedProductsLoaded) {
+        return
+      }
+
       const categories =
         selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
 
@@ -218,10 +227,10 @@ export default function HotItemsPage() {
       }
     }
 
-    // likedProductIds가 비어있어도 로드하도록 수정
+    // 찜 목록이 로드된 후에만 상품 데이터 로드
     loadSelectedCategory()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategory, fetchCategoryProducts])
+  }, [selectedCategory, fetchCategoryProducts, likedProductsLoaded])
 
   // Intersection Observer 설정
   useEffect(() => {
