@@ -313,6 +313,9 @@ export default function ImageSearchPage() {
             <MannequinDisplay
               uploadedImage={uploadedImage}
               onImageUpload={handleImageUpload}
+              onReset={() => {
+                setUploadedImage(null)
+              }}
             />
           </div>
         </div>
