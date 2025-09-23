@@ -1503,7 +1503,12 @@ const MyPageContent = () => {
 }
 
 const MyPageContainer = styled.div`
-  width: 100%;
+  position: absolute;
+  left: 80px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: auto;
   min-height: 100vh;
   margin: 0;
   padding: 24px;
@@ -1511,7 +1516,11 @@ const MyPageContainer = styled.div`
   border: none;
   border-radius: 0;
   overflow: hidden;
-  position: relative;
+  transition: left 0.3s ease;
+
+  nav:hover ~ & {
+    left: 200px;
+  }
 
   /* 미묘한 색상 힌트 추가 */
   &::before {
