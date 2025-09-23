@@ -1,7 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useState } from 'react'
-import { Info } from 'lucide-react'
 import { postImageSearch } from '@/features/imagesearch/apis/imageSearchApi'
 import { useToastStore } from '@/common/stores/toastStore'
 import type { Product } from '@/common/components/ProductCard'
@@ -48,7 +47,6 @@ const mapImageSearchItemToProduct = (item: ImageSearchItem): Product => {
 export default function ImageSearchPage() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null)
   const [isSearching, setIsSearching] = useState(false)
-  const [isHeaderTooltipOpen, setIsHeaderTooltipOpen] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<ClothesData | null>(
     null,
   )
@@ -436,37 +434,7 @@ const contentStyle = css`
   padding: 20px;
 `
 
-const tooltipContainerStyle = css`
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-`
-
-const tooltipStyle = css`
-  position: absolute;
-  top: 50%;
-  left: 100%;
-  margin: 5px;
-  transform: translateY(-50%);
-  background: #3b82f6;
-  color: white;
-  border-radius: 10px;
-  padding: 12px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-`
-
-const infoIconStyle = css`
-  width: 25px;
-  height: 25px;
-  color: #4f8efc;
-  margin-left: 5px;
-`
-
-const tooltipTextStyle = css`
-  margin: 0;
-`
+// (툴팁 제거됨)
 
 const leftPanelStyle = css`
   flex: 0 0 340px;
