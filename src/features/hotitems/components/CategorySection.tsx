@@ -61,27 +61,30 @@ export default function CategorySection({
 }
 
 const sectionStyle = css`
-  margin-bottom: 60px; /* 카테고리 섹션 간 간격 증가 */
-  padding: 10px 0; /* 상하 패딩 증가 */
+  margin-bottom: 60px;
+  padding: 16px 16px 20px;
+  background: #12151b;
+  border: 1px solid #222733;
+  border-radius: 0; /* 직각, 네모 느낌 */
 `
 
 const categoryNameStyle = css`
-  font-size: 20px;
-  font-weight: 600;
-  color: #333;
-  margin: 0px 0 20px 0;
-  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: #e5e7eb;
+  margin: 0 0 20px 0;
+  text-align: left; /* 좌측 정렬로 직선적인 헤더 느낌 */
   position: relative;
+  padding-bottom: 12px;
 
   &::after {
     content: '';
     position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 30px;
-    height: 2px;
-    background: #333;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: #1f232b; /* 전체 폭 구분선 */
   }
 `
 

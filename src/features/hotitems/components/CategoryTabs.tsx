@@ -73,13 +73,9 @@ export default function CategoryTabs({
 }
 
 const stickyTabsStyle = css`
-  position: sticky;
-  top: 0;
-  background: #fff;
-  z-index: 100;
-  padding: 16px 0;
-  border-bottom: 1px solid #f0f0f0;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  background: #0f1115;
+  padding: 24px 0; /* 영역 조금 더 확보 */
+  border-bottom: 1px solid #1f232b;
 `
 
 const categoryTabsStyle = css`
@@ -91,23 +87,23 @@ const categoryTabsStyle = css`
 const categoryDividerStyle = css`
   width: 100%;
   height: 1px;
-  background: #f0f0f0;
-  margin-bottom: 20px;
+  background: #1f232b;
+  margin-bottom: 24px;
 `
 
 const categoryTabStyle = css`
-  padding: 12px 24px;
+  padding: 16px 28px; /* 탭 터치 영역 확대 */
   border: none;
   background: transparent;
-  font-size: 18px;
-  font-weight: 600;
-  color: #666;
+  font-size: 22px; /* 글자 조금 더 크게 */
+  font-weight: 700; /* 더 두껍게 */
+  color: #9ca3af;
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
 
   &:hover {
-    color: #333;
+    color: #e5e7eb;
   }
 
   &::after {
@@ -118,13 +114,13 @@ const categoryTabStyle = css`
     transform: translateX(-50%);
     width: 0;
     height: 2px;
-    background: #333;
+    background: #e5e7eb;
     transition: width 0.3s ease;
   }
 `
 
 const activeCategoryTabStyle = css`
-  color: #333;
+  color: #e5e7eb;
 
   &::after {
     width: 100%;
@@ -135,30 +131,39 @@ const subCategoryContainerStyle = css`
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
 `
 
 const subCategoryButtonStyle = css`
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  background: #fff;
-  border-radius: 20px;
-  font-size: 14px;
-  color: #666;
+  padding: 10px 16px;
+  border: 1px solid #2a2f3a;
+  background: #12151b;
+  border-radius: 0; /* 직각 */
+  font-size: 15px;
+  font-weight: 600;
+  color: #9ca3af;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+  letter-spacing: 0.2px;
 
   &:hover {
-    border-color: #2563eb;
-    color: #333;
-    color: #555;
+    border-color: #3b82f6;
+    background: #161a22;
+    color: #e5e7eb;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
   }
 `
 
 const activeSubCategoryButtonStyle = css`
-  background: linear-gradient(135deg, #2563eb, #3b82f6);
-  color: #fff;
-  border: none;
-  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.1);
-  opacity: 0.95;
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid #2563eb;
+  box-shadow: none;
 `

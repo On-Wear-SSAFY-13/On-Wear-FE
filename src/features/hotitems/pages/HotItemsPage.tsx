@@ -1,6 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import { ChevronUp } from 'lucide-react'
 import CategoryTabs from '@/features/hotitems/components/CategoryTabs'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
 import CategorySection from '@/features/hotitems/components/CategorySection'
@@ -71,9 +72,8 @@ export default function HotItemsPage() {
   const [activeSection, setActiveSection] = useState<string>('upper/hoodie')
   const [showLoginToast, setShowLoginToast] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-  const sectionRefs = useRef<{ [key: string]: HTMLDivElement | null }>({})
-  const observerRef = useRef<IntersectionObserver | null>(null)
-  const isManualScrollRef = useRef<boolean>(false)
+  const [showScrollToTop, setShowScrollToTop] = useState(false)
+  // 단일 섹션 렌더링으로 스크롤/관찰 상태 제거
 
   // 컴포넌트 마운트 시 찜한 상품 목록 가져오기 (로그인 상태일 때만)
   useEffect(() => {
@@ -101,6 +101,24 @@ export default function HotItemsPage() {
 
     fetchLikedProducts()
   }, [isLoggedIn, member?.memberId])
+
+  // 스크롤 감지하여 맨 위로 가기 버튼 표시/숨김
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
+      setShowScrollToTop(scrollTop > 300)
+    }
+
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    })
+  }
 
   // 특정 카테고리의 상품 가져오기
   const fetchCategoryProducts = useCallback(
@@ -131,7 +149,7 @@ export default function HotItemsPage() {
         const response = await getPopularProducts(
           categoryKey,
           normalizedPage,
-          10,
+          20,
         )
         if (response.success && response.data) {
           const productsWithLikedStatus =
@@ -180,94 +198,36 @@ export default function HotItemsPage() {
     [likedProductIds],
   )
 
-  // 선택된 카테고리의 상품 초기 로드 - 모든 하위 카테고리를 병렬로 로드
+  // 선택된 카테고리의 활성 하위 카테고리만 로드
   useEffect(() => {
-    const loadSelectedCategory = async () => {
-      // 찜 목록이 로드되지 않았으면 대기
-      if (!likedProductsLoaded) {
+    const loadActiveSubCategory = async () => {
+      if (!likedProductsLoaded) return
+
+      const [category, subCategory] = activeSection.split('/') as [
+        CategoryType,
+        string,
+      ]
+      const categoryKey = `${category}/${subCategory}`
+
+      // 이미 로드되어 있으면 스킵
+      if (categoryProducts[categoryKey]?.products?.length) {
+        setIsLoading(false)
         return
       }
 
-      const categories =
-        selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
-
-      // 로드되지 않은 카테고리만 필터링
-      const categoriesToLoad = categories.filter((category) => {
-        const categoryKey = `${selectedCategory}/${category.key}`
-        return (
-          !categoryProducts[categoryKey]?.products ||
-          categoryProducts[categoryKey].products.length === 0
-        )
-      })
-
-      // 로드할 카테고리가 있고, 첫 로드인 경우에만 로딩 화면 표시
-      if (
-        categoriesToLoad.length > 0 &&
-        Object.keys(categoryProducts).length === 0
-      ) {
-        setIsLoading(true)
-      }
-
-      if (categoriesToLoad.length > 0) {
-        try {
-          await Promise.all(
-            categoriesToLoad.map((category) =>
-              fetchCategoryProducts(selectedCategory, category.key, 0, false),
-            ),
-          )
-        } finally {
-          // 첫 로드 완료 시 로딩 화면 즉시 숨김
-          if (Object.keys(categoryProducts).length === 0) {
-            setIsLoading(false)
-          }
-        }
-      } else {
-        // 로드할 데이터가 없으면 즉시 로딩 해제
+      setIsLoading(true)
+      try {
+        await fetchCategoryProducts(category, subCategory, 0, false)
+      } finally {
         setIsLoading(false)
       }
     }
 
-    // 찜 목록이 로드된 후에만 상품 데이터 로드
-    loadSelectedCategory()
+    loadActiveSubCategory()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCategory, fetchCategoryProducts, likedProductsLoaded])
+  }, [activeSection, likedProductsLoaded, fetchCategoryProducts])
 
-  // Intersection Observer 설정
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        // 수동 스크롤 중이 아닐 때만 activeSection 업데이트
-        if (!isManualScrollRef.current) {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const sectionId = entry.target.getAttribute('data-section')
-              if (sectionId) {
-                setActiveSection(sectionId)
-              }
-            }
-          })
-        }
-      },
-      { threshold: 0.3 },
-    )
-
-    return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect()
-      }
-    }
-  }, [])
-
-  // 섹션 ref 설정
-  const setSectionRef = useCallback(
-    (sectionId: string) => (el: HTMLDivElement | null) => {
-      sectionRefs.current[sectionId] = el
-      if (el && observerRef.current) {
-        observerRef.current.observe(el)
-      }
-    },
-    [],
-  )
+  // Intersection Observer 및 섹션 ref 로직 제거
 
   const handleCategoryChange = (category: CategoryType) => {
     setSelectedCategory(category)
@@ -281,27 +241,7 @@ export default function HotItemsPage() {
     // activeSection을 즉시 설정
     setActiveSection(sectionId)
 
-    // 수동 스크롤 시작 표시
-    isManualScrollRef.current = true
-
-    // 첫 번째 하위 카테고리로 스크롤 (오프셋 적용)
-    setTimeout(() => {
-      const element = sectionRefs.current[sectionId]
-      if (element) {
-        const stickyTabsHeight = 76 + 80 // 네비게이션 바(76px) + 스티키 탭 영역(80px)
-        const elementPosition = element.offsetTop - stickyTabsHeight
-
-        window.scrollTo({
-          top: elementPosition,
-          behavior: 'smooth',
-        })
-
-        // 스크롤 완료 후 Observer 다시 활성화
-        setTimeout(() => {
-          isManualScrollRef.current = false
-        }, 1000) // 스크롤 애니메이션 완료 후
-      }
-    }, 100) // DOM 업데이트 후 스크롤 실행
+    // 단일 섹션 표시: 스크롤 제어 불필요
   }
 
   const handleSubCategoryClick = (subCategory: string) => {
@@ -310,24 +250,7 @@ export default function HotItemsPage() {
     // activeSection을 즉시 설정
     setActiveSection(sectionId)
 
-    // 수동 스크롤 시작 표시
-    isManualScrollRef.current = true
-
-    const element = sectionRefs.current[sectionId]
-    if (element) {
-      const stickyTabsHeight = 76 + 80 // 네비게이션 바(76px) + 스티키 탭 영역(80px)
-      const elementPosition = element.offsetTop - stickyTabsHeight
-
-      window.scrollTo({
-        top: elementPosition,
-        behavior: 'smooth',
-      })
-
-      // 스크롤 완료 후 Observer 다시 활성화
-      setTimeout(() => {
-        isManualScrollRef.current = false
-      }, 1000) // 스크롤 애니메이션 완료 후
-    }
+    // 단일 섹션 표시: 스크롤 제어 불필요
   }
 
   const loadMoreProducts = (
@@ -341,7 +264,7 @@ export default function HotItemsPage() {
     if (currentData && !currentData.loading) {
       // 페이지를 0-9 범위로 정규화 (무한 스크롤)
       const normalizedPage = ((page % 10) + 10) % 10
-      fetchCategoryProducts(category, subCategory, normalizedPage, false)
+      fetchCategoryProducts(category, subCategory, normalizedPage, true)
     }
   }
 
@@ -497,21 +420,26 @@ export default function HotItemsPage() {
             onSubCategoryClick={handleSubCategoryClick}
           />
           <div css={categorySectionStyle}>
-            {(selectedCategory === 'upper'
-              ? UPPER_CATEGORIES
-              : LOWER_CATEGORIES
-            ).map((category) => (
-              <div key={category.key} css={sectionStyle}>
-                <h3 css={categoryNameStyle}>{category.label}</h3>
-                <div css={productGridStyle}>
-                  {Array(10)
-                    .fill(null)
-                    .map((_, i) => (
-                      <ProductCardSkeleton key={i} />
-                    ))}
+            {(() => {
+              const [, subKey] = activeSection.split('/')
+              const label = (
+                selectedCategory === 'upper'
+                  ? UPPER_CATEGORIES
+                  : LOWER_CATEGORIES
+              ).find((c) => c.key === subKey)?.label
+              return (
+                <div css={sectionStyle}>
+                  <h3 css={categoryNameStyle}>{label}</h3>
+                  <div css={productGridStyle}>
+                    {Array(10)
+                      .fill(null)
+                      .map((_, i) => (
+                        <ProductCardSkeleton key={i} />
+                      ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              )
+            })()}
           </div>
         </>
       ) : (
@@ -527,34 +455,34 @@ export default function HotItemsPage() {
             onSubCategoryClick={handleSubCategoryClick}
           />
 
-          {/* 선택된 카테고리의 하위 카테고리 섹션들 */}
+          {/* 활성 하위 카테고리 섹션만 표시 */}
           <div css={categorySectionStyle}>
-            {(selectedCategory === 'upper'
-              ? UPPER_CATEGORIES
-              : LOWER_CATEGORIES
-            ).map((category) => {
-              const sectionId = `${selectedCategory}/${category.key}`
+            {(() => {
+              const [cat, subKey] = activeSection.split('/') as [
+                CategoryType,
+                string,
+              ]
+              const sectionId = `${cat}/${subKey}`
               const categoryData = categoryProducts[sectionId]
+              const label = (
+                selectedCategory === 'upper'
+                  ? UPPER_CATEGORIES
+                  : LOWER_CATEGORIES
+              ).find((c) => c.key === subKey)?.label
 
               return (
-                <div
-                  key={sectionId}
-                  ref={setSectionRef(sectionId)}
-                  data-section={sectionId}
-                >
+                <div data-section={sectionId}>
                   <CategorySection
-                    categoryLabel={category.label}
+                    categoryLabel={label || ''}
                     categoryData={categoryData}
                     onProductClick={handleProductClick}
                     onToggleLike={handleToggleLike}
-                    onPageChange={(page) =>
-                      loadMoreProducts(selectedCategory, category.key, page)
-                    }
+                    onPageChange={(page) => loadMoreProducts(cat, subKey, page)}
                     isLoggedIn={isLoggedIn}
                   />
                 </div>
               )
-            })}
+            })()}
           </div>
         </>
       )}
@@ -575,24 +503,28 @@ export default function HotItemsPage() {
         onClose={() => setShowLoginToast(false)}
         message="로그인이 필요합니다."
       />
+
+      {/* 맨 위로 가기 버튼 */}
+      {showScrollToTop && (
+        <button css={scrollToTopButtonStyle} onClick={scrollToTop}>
+          <ChevronUp size={20} />
+        </button>
+      )}
     </div>
   )
 }
 
 const containerStyle = css`
-  position: absolute;
-  left: 80px;
-  right: 0;
-  top: 0;
-  bottom: 0;
+  position: relative;
+  margin-left: 80px;
   max-width: none;
-  margin: 0;
-  padding: 0;
+  padding: 0 40px 48px;
   min-height: 100vh;
-  transition: left 0.3s ease;
+  background: #0f1115; /* dark theme background */
+  transition: margin-left 0.3s ease;
 
   nav:hover ~ & {
-    left: 200px;
+    margin-left: 200px;
   }
 `
 
@@ -602,7 +534,7 @@ const categorySectionStyle = css`
 
 const productGridStyle = css`
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
   padding: 20px 0;
 
@@ -629,7 +561,7 @@ const sectionStyle = css`
 const categoryNameStyle = css`
   font-size: 20px;
   font-weight: 600;
-  color: #333;
+  color: #e5e7eb;
   margin: 0px 0 20px 0;
   text-align: center;
   position: relative;
@@ -642,6 +574,35 @@ const categoryNameStyle = css`
     transform: translateX(-50%);
     width: 30px;
     height: 2px;
-    background: #333;
+    background: #e5e7eb;
+  }
+`
+
+const scrollToTopButtonStyle = css`
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  width: 48px;
+  height: 48px;
+  background: #2563eb;
+  border: none;
+  border-radius: 50%;
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  transition: all 0.3s ease;
+  z-index: 1000;
+
+  &:hover {
+    background: #1d4ed8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
   }
 `
