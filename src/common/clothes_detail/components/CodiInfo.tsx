@@ -24,6 +24,7 @@ export default function CodiDetail({
   viewMode,
   onChangeViewMode,
 }: CodiDetailProps) {
+  const displayName = name.replace(/([A-Za-z0-9])-([A-Za-z0-9])/g, '$1\u2011$2')
   return (
     <div css={codiInfoStyle}>
       <hr css={firstDividerStyle} />
@@ -62,7 +63,7 @@ export default function CodiDetail({
         </div>
         <div css={rowStyle}>
           <span css={labelStyle}>NAME</span>
-          <span css={textStyle}>{name}</span>
+          <span css={textStyle}>{displayName}</span>
         </div>
         <div css={rowStyle}>
           <span css={labelStyle}>PRICE</span>
@@ -206,7 +207,9 @@ const textStyle = css`
   text-align: right;
   font-weight: 700;
   flex: 1;
-  word-break: break-word;
+  white-space: normal; /* 여러 줄 허용 */
+  word-break: keep-all; /* 한국어 단어 단위로 줄바꿈 */
+  overflow-wrap: anywhere; /* 너무 긴 토큰은 적절히 분할 */
 `
 
 const priceStyle = css`
@@ -220,9 +223,11 @@ const priceStyle = css`
 const linkStyle = css`
   color: #2f74beff;
   text-decoration: none;
-  word-break: break-all;
   text-align: right;
   flex: 1;
+  white-space: normal;
+  word-break: break-all; /* URL은 중간 분할 허용 */
+  overflow-wrap: anywhere;
 
   &:hover {
     text-decoration: underline;
