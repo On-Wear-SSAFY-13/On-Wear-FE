@@ -1,6 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
 import { useNavigate } from 'react-router-dom'
+import { useAuthStore } from '@/common/auth'
+import { useToastStore } from '@/common/stores/toastStore'
 
 interface Article {
   category: string
@@ -14,10 +16,17 @@ interface Article {
 
 export default function MainContent() {
   const navigate = useNavigate()
+  const { isLoggedIn } = useAuthStore()
+  const { showToast } = useToastStore()
+
   const handleArticleClick = (category: string) => {
     switch (category) {
       case 'FITTING':
-        navigate('/mypage')
+        if (isLoggedIn) {
+          navigate('/mypage')
+        } else {
+          showToast('로그인이 필요한 서비스입니다.')
+        }
         return
       case 'RECOMMEND':
         navigate('/recommend')
