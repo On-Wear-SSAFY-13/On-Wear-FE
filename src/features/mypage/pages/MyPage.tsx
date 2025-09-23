@@ -38,9 +38,11 @@ import {
 import { tryOnClothes, type TryOnRequest } from '@/features/mypage/apis/tryOn'
 import { useAuthStore } from '@/common/auth/stores/authStore'
 import SplitText from '@/common/components/SplitText'
+import { ToastProvider, useToast } from '@/common/components/Toast'
 
-const MyPage = () => {
+const MyPageContent = () => {
   const navigate = useNavigate()
+  const { success, error: showError, warning } = useToast()
 
   // 디폴트 마네킹 이미지 체크 헬퍼 함수 - 최적화
   const isDefaultMannequinImage = useCallback((imageUrl: string) => {
@@ -405,7 +407,7 @@ const MyPage = () => {
 
   const handleDeleteClick = async () => {
     if (!isLoggedIn || !member) {
-      alert('로그인이 필요합니다.')
+      showError('오류!', '로그인이 필요합니다.')
       return
     }
 
@@ -417,12 +419,9 @@ const MyPage = () => {
       !selectedMannequin ||
       selectedMannequin.mannequinImageUrl === 'default_mannequin_image'
     ) {
-      alert('삭제할 마네킹 이미지가 없습니다.')
+      warning('삭제할 마네킹 이미지가 없습니다.')
       return
     }
-
-    const confirmed = confirm('마네킹 이미지를 삭제하시겠습니까?')
-    if (!confirmed) return
 
     try {
       uiDispatch({ type: 'SET_LOADING', key: 'delete', value: true })
@@ -441,15 +440,15 @@ const MyPage = () => {
       // 즉시 디폴트 마네킹 이미지로 UI 업데이트
       setMannequinImage(defaultMannequinImage)
 
-      alert('마네킹 이미지가 삭제되었습니다.')
+      success('마네킹 이미지가 삭제되었습니다.')
     } catch (error) {
       console.error('마네킹 이미지 삭제 실패:', error)
       if (error instanceof AxiosError) {
-        alert(
+        showError(
           `마네킹 이미지 삭제에 실패했습니다: ${error.response?.data?.message || error.message}`,
         )
       } else {
-        alert('마네킹 이미지 삭제에 실패했습니다.')
+        showError('마네킹 이미지 삭제에 실패했습니다.')
       }
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'delete', value: false })
@@ -495,19 +494,19 @@ const MyPage = () => {
 
   const processUploadedFile = async (file: File) => {
     if (!file) {
-      alert('파일이 선택되지 않았습니다.')
+      warning('파일이 선택되지 않았습니다.')
       return
     }
 
     // 파일 유효성 검사
     const validation = validateFile(file)
     if (!validation.isValid) {
-      alert(validation.message)
+      warning(validation.message)
       return
     }
 
     if (!isLoggedIn || !member) {
-      alert('로그인이 필요합니다.')
+      showError('오류!', '로그인이 필요합니다.')
       return
     }
 
@@ -518,7 +517,7 @@ const MyPage = () => {
 
       // 현재 선택된 마네킹 ID 확인
       if (mannequins.length === 0) {
-        alert('마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.')
+        warning('마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.')
         return
       }
 
@@ -542,7 +541,7 @@ const MyPage = () => {
         }
         setMannequins(updatedMannequins)
 
-        alert('마네킹 이미지가 성공적으로 변경되었습니다!')
+        success('마네킹 이미지가 성공적으로 변경되었습니다!')
         uiDispatch({ type: 'TOGGLE_MODAL', modal: 'upload', value: false })
       }
     } catch (error: unknown) {
@@ -579,7 +578,7 @@ const MyPage = () => {
         errorMessage = `에러 코드: ${errorCode}`
       }
 
-      alert(errorMessage)
+      showError(errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'upload', value: false })
     }
@@ -682,7 +681,7 @@ const MyPage = () => {
 
       const selectedMannequin = mannequins[selectedMannequinIndex]
       if (!selectedMannequin) {
-        alert('마네킹을 선택해주세요.')
+        warning('마네킹을 선택해주세요.')
         return
       }
 
@@ -780,7 +779,7 @@ const MyPage = () => {
         }
       }
 
-      alert(errorMessage)
+      showError(errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'tryOn', value: false })
     }
@@ -823,7 +822,7 @@ const MyPage = () => {
     // 유효성 검사
     const validation = validateCoordinationData(uiState.selection.items)
     if (!validation.isValid) {
-      alert(validation.message)
+      warning(validation.message)
       return
     }
 
@@ -834,7 +833,7 @@ const MyPage = () => {
       const result = await saveCoordination(uiState.selection.items)
 
       if (result.success) {
-        alert(result.message || '코디가 저장되었습니다!')
+        success(result.message || '코디가 저장되었습니다!')
 
         // 저장 후 처리
         uiDispatch({ type: 'SET_SELECTION_MODE', value: false }) // 선택 모드 종료
@@ -848,7 +847,7 @@ const MyPage = () => {
       console.error('코디 저장 실패:', error)
       const errorMessage =
         error instanceof Error ? error.message : '코디 저장에 실패했습니다'
-      alert(errorMessage)
+      showError(errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'save', value: false })
     }
@@ -889,14 +888,9 @@ const MyPage = () => {
 
     const selectedIds = uiState.deleteMode.selectedCodiIds
     if (selectedIds.length === 0) {
-      alert('삭제할 코디를 선택해주세요.')
+      warning('삭제할 코디를 선택해주세요.')
       return
     }
-
-    const confirmed = confirm(
-      `선택한 ${selectedIds.length}개의 코디를 삭제하시겠습니까?`,
-    )
-    if (!confirmed) return
 
     try {
       uiDispatch({
@@ -916,11 +910,13 @@ const MyPage = () => {
       const failed = results.filter((result) => result.status === 'rejected')
 
       if (successful > 0) {
-        alert(
-          failed.length > 0
-            ? `${successful}개 코디가 삭제되었습니다. ${failed.length}개 코디는 삭제에 실패했습니다.`
-            : `${successful}개 코디가 성공적으로 삭제되었습니다.`,
-        )
+        if (failed.length > 0) {
+          warning(
+            `${successful}개 코디가 삭제되었습니다. ${failed.length}개 코디는 삭제에 실패했습니다.`,
+          )
+        } else {
+          success(`${successful}개 코디가 성공적으로 삭제되었습니다.`)
+        }
 
         // 삭제 후 처리
         uiDispatch({ type: 'SET_DELETE_MODE', value: false })
@@ -935,11 +931,11 @@ const MyPage = () => {
           firstError.status === 'rejected'
             ? firstError.reason.message
             : '코디 삭제에 실패했습니다.'
-        alert(errorMessage)
+        showError(errorMessage)
       }
     } catch (error) {
       console.error('코디 삭제 실패:', error)
-      alert('코디 삭제 중 오류가 발생했습니다.')
+      showError('코디 삭제 중 오류가 발생했습니다.')
     } finally {
       uiDispatch({
         type: 'SET_LOADING',
@@ -1032,7 +1028,7 @@ const MyPage = () => {
       )
 
       if (!coordinationItem) {
-        alert('코디 정보를 찾을 수 없습니다.')
+        showError('코디 정보를 찾을 수 없습니다.')
         return
       }
 
@@ -1048,7 +1044,7 @@ const MyPage = () => {
           coordinationItem.upperId || coordinationItem.lowerId
 
         if (!singleProductId) {
-          alert('상품 정보를 찾을 수 없습니다.')
+          showError('상품 정보를 찾을 수 없습니다.')
           return
         }
 
@@ -1073,11 +1069,11 @@ const MyPage = () => {
               value: true,
             })
           } else {
-            alert('상품 정보를 불러오는데 실패했습니다.')
+            showError('상품 정보를 불러오는데 실패했습니다.')
           }
         } catch (error) {
           console.error('단일 상품 정보 조회 실패:', error)
-          alert('상품 정보를 불러오는데 실패했습니다.')
+          showError('상품 정보를 불러오는데 실패했습니다.')
         }
       } else if (isFullCoordination) {
         // 전체 코디인 경우: CodiDetailModal 사용 (찜하기 정보 API 연동)
@@ -1169,7 +1165,7 @@ const MyPage = () => {
           uiDispatch({ type: 'TOGGLE_MODAL', modal: 'codiDetail', value: true })
         } catch (error) {
           console.error('전체 코디 정보 조회 실패:', error)
-          alert('코디 정보를 불러오는데 실패했습니다.')
+          showError('코디 정보를 불러오는데 실패했습니다.')
         }
       }
     }
@@ -1265,7 +1261,7 @@ const MyPage = () => {
       let imageUrl = mannequinImage
 
       if (!imageUrl || isDefaultMannequinImage(imageUrl)) {
-        alert('다운로드할 마네킹 이미지가 없습니다.')
+        warning('다운로드할 마네킹 이미지가 없습니다.')
         return
       }
 
@@ -1362,7 +1358,7 @@ const MyPage = () => {
           '이미지 서버 설정으로 인해 다운로드에 실패했습니다. 우클릭하여 "이미지를 다른 이름으로 저장"을 시도해 보세요.'
       }
 
-      alert(errorMessage)
+      showError(errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'download', value: false })
     }
@@ -1784,5 +1780,13 @@ const GridContainer = styled.div`
     margin-top: 6px; /* 모바일에서 작은 간격 */
   }
 `
+
+const MyPage = () => {
+  return (
+    <ToastProvider>
+      <MyPageContent />
+    </ToastProvider>
+  )
+}
 
 export default MyPage

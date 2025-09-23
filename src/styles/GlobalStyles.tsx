@@ -3,6 +3,8 @@ import { Global, css } from '@emotion/react'
 const GlobalStyles = () => (
   <Global
     styles={css`
+      @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+
       @font-face {
         font-family: 'NanumSquare';
         src: url('/fonts/NanumSquareEB.woff') format('woff');
