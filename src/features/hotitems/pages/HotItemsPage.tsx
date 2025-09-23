@@ -2,7 +2,6 @@
 import { css } from '@emotion/react'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import CategoryTabs from '@/features/hotitems/components/CategoryTabs'
-import Spinner from '@/common/components/Spinner'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
 import CategorySection from '@/features/hotitems/components/CategorySection'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
@@ -112,15 +111,17 @@ export default function HotItemsPage() {
       // 무한 스크롤을 위한 페이지 정규화 (0-9 범위)
       const normalizedPage = ((page % 10) + 10) % 10
 
-      // 로딩 상태 설정
-      setCategoryProducts((prev) => ({
-        ...prev,
-        [categoryKey]: {
-          ...prev[categoryKey],
-          loading: true,
-          error: null,
-        },
-      }))
+      // 로딩 상태 설정 (첫 로드가 아닌 경우에만)
+      if (!append) {
+        setCategoryProducts((prev) => ({
+          ...prev,
+          [categoryKey]: {
+            ...prev[categoryKey],
+            loading: true,
+            error: null,
+          },
+        }))
+      }
 
       try {
         const response = await getPopularProducts(
@@ -178,36 +179,42 @@ export default function HotItemsPage() {
   // 선택된 카테고리의 상품 초기 로드 - 모든 하위 카테고리를 병렬로 로드
   useEffect(() => {
     const loadSelectedCategory = async () => {
-      // 첫 로드 시에만 로딩 화면 표시
-      if (Object.keys(categoryProducts).length === 0) {
-        setIsLoading(true)
-      }
-
       const categories =
         selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
 
-      // 이미 로드된 카테고리는 건너뛰고, 로드되지 않은 카테고리만 로드
-      const loadPromises = categories
-        .filter((category) => {
-          const categoryKey = `${selectedCategory}/${category.key}`
-          return (
-            !categoryProducts[categoryKey]?.products ||
-            categoryProducts[categoryKey].products.length === 0
-          )
-        })
-        .map((category) =>
-          fetchCategoryProducts(selectedCategory, category.key, 0, false),
+      // 로드되지 않은 카테고리만 필터링
+      const categoriesToLoad = categories.filter((category) => {
+        const categoryKey = `${selectedCategory}/${category.key}`
+        return (
+          !categoryProducts[categoryKey]?.products ||
+          categoryProducts[categoryKey].products.length === 0
         )
+      })
 
-      if (loadPromises.length > 0) {
-        await Promise.all(loadPromises)
+      // 로드할 카테고리가 있고, 첫 로드인 경우에만 로딩 화면 표시
+      if (
+        categoriesToLoad.length > 0 &&
+        Object.keys(categoryProducts).length === 0
+      ) {
+        setIsLoading(true)
       }
 
-      // 첫 로드 완료 시 로딩 화면 숨김
-      if (Object.keys(categoryProducts).length === 0) {
-        setTimeout(() => {
-          setIsLoading(false)
-        }, 1000)
+      if (categoriesToLoad.length > 0) {
+        try {
+          await Promise.all(
+            categoriesToLoad.map((category) =>
+              fetchCategoryProducts(selectedCategory, category.key, 0, false),
+            ),
+          )
+        } finally {
+          // 첫 로드 완료 시 로딩 화면 즉시 숨김
+          if (Object.keys(categoryProducts).length === 0) {
+            setIsLoading(false)
+          }
+        }
+      } else {
+        // 로드할 데이터가 없으면 즉시 로딩 해제
+        setIsLoading(false)
       }
     }
 
@@ -497,9 +504,6 @@ export default function HotItemsPage() {
               </div>
             ))}
           </div>
-          <div css={spinnerOverlayStyle}>
-            <Spinner />
-          </div>
         </>
       ) : (
         <>
@@ -576,15 +580,6 @@ const containerStyle = css`
 
 const categorySectionStyle = css`
   margin-bottom: 60px;
-`
-
-const spinnerOverlayStyle = css`
-  position: absolute;
-  top: 50vh;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
-  margin-top: -100px;
 `
 
 const productGridStyle = css`
