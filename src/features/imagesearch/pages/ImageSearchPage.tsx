@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { postImageSearch } from '@/features/imagesearch/apis/imageSearchApi'
 import { useToastStore } from '@/common/stores/toastStore'
 import type { Product } from '@/common/components/ProductCard'
@@ -53,6 +53,7 @@ export default function ImageSearchPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [tops, setTops] = useState<Product[]>([])
   const [bottoms, setBottoms] = useState<Product[]>([])
+  const [historyImages, setHistoryImages] = useState<string[]>([])
   const { showToast } = useToastStore()
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn)
 
@@ -61,6 +62,28 @@ export default function ImageSearchPage() {
       files?: File[] | FileList | null
       value?: string
     }
+  }
+
+  // 이전 업로드 기록 초기 로드
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('imageSearchHistory')
+      if (saved) {
+        const arr = JSON.parse(saved)
+        if (Array.isArray(arr)) setHistoryImages(arr)
+      }
+    } catch {}
+  }, [])
+
+  const addToHistory = (src: string) => {
+    setHistoryImages((prev) => {
+      const max = 10
+      const next = [src, ...prev.filter((u) => u !== src)].slice(0, max)
+      try {
+        localStorage.setItem('imageSearchHistory', JSON.stringify(next))
+      } catch {}
+      return next
+    })
   }
 
   const handleImageUpload = async (event: UploadEvent) => {
@@ -77,6 +100,7 @@ export default function ImageSearchPage() {
         console.log('[Upload] URL 드롭 수신:', url)
         // 프리뷰 우선 적용
         setUploadedImage(url)
+        addToHistory(url)
         // 다음 페인트가 완료될 때까지 대기하여 프리뷰가 먼저 보이도록 보장
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => resolve()),
@@ -138,6 +162,7 @@ export default function ImageSearchPage() {
             console.log('[Preview] onload 완료, 프리뷰 적용')
             const result = e.target?.result as string
             setUploadedImage(result)
+            addToHistory(result)
             resolve(result)
           }
           previewReader.readAsDataURL(file)
@@ -165,6 +190,46 @@ export default function ImageSearchPage() {
         console.log('[API] 처리 종료')
         setIsSearching(false)
       }
+    }
+  }
+
+  const handleSelectHistory = async (src: string) => {
+    try {
+      addToHistory(src)
+      setUploadedImage(src)
+      setIsSearching(true)
+
+      let useFile: File
+      if (/^https?:\/\//i.test(src)) {
+        let proxiedUrl = src
+        if (import.meta.env.DEV) {
+          const s3Prefix = 'https://myssafy.s3.us-east-1.amazonaws.com/'
+          if (src.startsWith(s3Prefix)) {
+            proxiedUrl = '/api/s3/' + src.substring(s3Prefix.length)
+          }
+        }
+        const resp = await fetch(proxiedUrl)
+        const blob = await resp.blob()
+        const ext = (blob.type.split('/')[1] || 'jpg').toLowerCase()
+        useFile = new File([blob], `history.${ext}`, { type: blob.type })
+      } else if (src.startsWith('data:')) {
+        const resp = await fetch(src)
+        const blob = await resp.blob()
+        const ext = (blob.type.split('/')[1] || 'png').toLowerCase()
+        useFile = new File([blob], `pasted.${ext}`, { type: blob.type })
+      } else {
+        showToast('지원하지 않는 이미지 형식입니다')
+        return
+      }
+
+      const res = await postImageSearch({ file: useFile })
+      const mappedTops: Product[] = res.upper.map(mapImageSearchItemToProduct)
+      const mappedBottoms: Product[] = res.lower.map(mapImageSearchItemToProduct)
+      await applyLikedStateAndSet(mappedTops, mappedBottoms)
+    } catch (e) {
+      console.warn('히스토리 이미지 처리 실패', e)
+    } finally {
+      setIsSearching(false)
     }
   }
 
@@ -316,6 +381,8 @@ export default function ImageSearchPage() {
               onReset={() => {
                 setUploadedImage(null)
               }}
+              historyImages={historyImages}
+              onSelectHistory={handleSelectHistory}
             />
           </div>
         </div>

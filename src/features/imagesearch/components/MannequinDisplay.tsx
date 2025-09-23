@@ -272,17 +272,11 @@ const historyBarStyle = css`
 `
 
 const historyListStyle = css`
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: 44px;
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 8px;
-
-  &::-webkit-scrollbar {
-    height: 8px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-  }
 `
 
 const historyItemStyle = css`
