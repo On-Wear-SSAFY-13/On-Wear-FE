@@ -19,7 +19,7 @@ export default function ProductSections({
     <div css={containerStyle}>
       <div css={sectionContainerStyle}>
         <div css={sectionHeaderStyle}>
-          <h2 css={sectionTitleStyle}>상의</h2>
+          <h2 css={sectionTitleStyle}>Upper</h2>
         </div>
         <div css={sectionBodyStyle}>
           <div css={productsGridStyle}>
@@ -37,7 +37,7 @@ export default function ProductSections({
 
       <div css={sectionContainerStyle}>
         <div css={sectionHeaderStyle}>
-          <h2 css={sectionTitleStyle}>하의</h2>
+          <h2 css={sectionTitleStyle}>Lower</h2>
         </div>
         <div css={sectionBodyStyle}>
           <div css={productsGridStyle}>
@@ -80,7 +80,7 @@ const sectionContainerStyle = css`
 `
 
 const sectionTitleStyle = css`
-  font-size: 18px;
+  font-size: 40px;
   font-weight: 700;
   color: #ffffff;
   margin: 0;
