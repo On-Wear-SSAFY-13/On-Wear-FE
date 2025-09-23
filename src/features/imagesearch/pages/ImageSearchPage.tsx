@@ -14,7 +14,6 @@ import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import { addToWishlist } from '@/features/recommend/apis/RecommendApis'
 import { useAuthStore } from '@/common/auth'
 
-// API 응답을 공통 Product 타입으로 매핑 (방어적 필드 매핑)
 const mapImageSearchItemToProduct = (item: ImageSearchItem): Product => {
   const anyItem = item as unknown as Record<string, any>
   const id = anyItem.product_id
@@ -299,18 +298,6 @@ export default function ImageSearchPage() {
                 <div css={titleContainerStyle}>
                   <span css={headerHighlightStyle}>이미지로 찾는</span>
                   <span css={headerMainTitleStyle}>스타일</span>
-                </div>
-                <div css={tooltipContainerStyle}>
-                  <Info
-                    css={infoIconStyle}
-                    onMouseEnter={() => setIsHeaderTooltipOpen(true)}
-                    onMouseLeave={() => setIsHeaderTooltipOpen(false)}
-                  />
-                  {isHeaderTooltipOpen && (
-                    <div css={tooltipStyle}>
-                      <p css={tooltipTextStyle}>이미지를 업로드하거나 드롭해서 유사 코디를 찾아요</p>
-                    </div>
-                  )}
                 </div>
               </div>
               <div css={headerDecorStyle}>
