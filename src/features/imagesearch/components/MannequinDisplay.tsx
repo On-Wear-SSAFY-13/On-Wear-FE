@@ -169,8 +169,8 @@ const mannequinContainerStyle = css`
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 200px;
-  max-height: 250px;
+  max-width: 260px;
+  max-height: 320px;
   display: flex;
   justify-content: center;
   align-items: center;
