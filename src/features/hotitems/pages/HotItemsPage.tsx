@@ -622,15 +622,15 @@ const productGridStyle = css`
 `
 
 const sectionStyle = css`
-  margin-bottom: 80px;
-  padding: 30px 0;
+  margin-bottom: 60px; /* 카테고리 섹션 간 간격 증가 */
+  padding: 10px 0; /* 상하 패딩 증가 */
 `
 
 const categoryNameStyle = css`
   font-size: 20px;
   font-weight: 600;
   color: #333;
-  margin: 50px 0 20px 0;
+  margin: 0px 0 20px 0;
   text-align: center;
   position: relative;
 

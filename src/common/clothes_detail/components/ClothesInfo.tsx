@@ -82,7 +82,7 @@ export default function ClothesInfo({
           {liked ? '❤️' : '🩶'} {liked ? 'LIKED' : 'LIKE'}
         </button>
         <button css={[actionButtonStyle, tryOnButtonStyle]} onClick={onTryOn}>
-          시착해보기
+          TRY ON
         </button>
       </div>
     </div>
