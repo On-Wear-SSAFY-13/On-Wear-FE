@@ -268,9 +268,11 @@ const containerStyle = css`
   right: 0;
   top: 0;
   bottom: 0;
-  max-width: none;
-  margin: 0;
-  padding: 0;
+  background: #0f1115;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   transition: left 0.3s ease;
 
   nav:hover ~ & {
@@ -330,9 +332,9 @@ const rightPanelStyle = css`
 
 const rightPanelContentStyle = css`
   height: 100%;
-  background: white;
+  background: rgb(17, 17, 17);
   border-radius: 4px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
 `
 
@@ -340,15 +342,15 @@ const loadingStyle = css`
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
 
   &::before {
     content: '';
     width: 16px;
     height: 16px;
-    border: 2px solid #ddd;
-    border-top: 2px solid #333;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-top: 2px solid #ffffff;
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
