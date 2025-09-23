@@ -30,6 +30,10 @@ interface HybridScrollGridProps {
   onDetailClick?: (itemData: ClothesData) => void
   rawWishlistData?: WishlistItem[]
   rawCoordinationData?: CoordinationItem[]
+  // 코디 삭제 관련 props
+  isDeleteMode?: boolean
+  selectedCodiIds?: number[]
+  onCodiSelect?: (coordinationId: number) => void
 }
 
 const HybridScrollGrid = ({
@@ -48,6 +52,9 @@ const HybridScrollGrid = ({
   onDetailClick,
   rawWishlistData = [],
   rawCoordinationData = [],
+  isDeleteMode = false,
+  selectedCodiIds = [],
+  onCodiSelect,
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -351,20 +358,39 @@ const HybridScrollGrid = ({
               const lowerImage = codiItem?.lowerImage
               const singleImage = item.image
 
+              // 체크박스 표시 조건 디버깅
+              const shouldShowCheckbox =
+                (activeTab === 'wishlist' && isSelectionMode) ||
+                (activeTab === 'mycodi' && isDeleteMode)
+
               return (
                 <ClothingItemCard key={cardId} className="clothing-item-card">
-                  {/* 체크박스 (찜목록에서 선택 모드일 때만 표시) */}
-                  {activeTab === 'wishlist' && isSelectionMode && (
+                  {/* 체크박스 (찜목록에서 선택 모드일 때 또는 내 코디에서 삭제 모드일 때 표시) */}
+                  {shouldShowCheckbox && (
                     <CheckboxContainer>
                       <Checkbox
                         type="checkbox"
                         checked={
-                          (item.type === 'top' &&
-                            selectedItems.upperId === item.id) ||
-                          (item.type === 'bottom' &&
-                            selectedItems.lowerId === item.id)
+                          activeTab === 'wishlist'
+                            ? // 찜목록: 상의/하의 선택 확인
+                              (item.type === 'top' &&
+                                selectedItems.upperId === item.id) ||
+                              (item.type === 'bottom' &&
+                                selectedItems.lowerId === item.id)
+                            : // 내 코디: 코디 ID 선택 확인
+                              codiItem?.coordinationId !== undefined &&
+                              selectedCodiIds.includes(codiItem.coordinationId)
                         }
-                        onChange={() => onItemSelect?.(item.id, item.type)}
+                        onChange={() => {
+                          if (activeTab === 'wishlist') {
+                            onItemSelect?.(item.id, item.type)
+                          } else {
+                            // 내 코디에서 삭제 모드
+                            if (codiItem?.coordinationId !== undefined) {
+                              onCodiSelect?.(codiItem.coordinationId)
+                            }
+                          }
+                        }}
                       />
                     </CheckboxContainer>
                   )}

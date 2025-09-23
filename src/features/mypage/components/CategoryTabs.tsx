@@ -4,21 +4,34 @@ import { type ReactNode } from 'react'
 interface CategoryTabsProps {
   activeCategory: '전체' | '상의' | '하의'
   onCategoryClick: (category: '전체' | '상의' | '하의') => void
+  activeTab: 'wishlist' | 'mycodi'
   isSelectionMode: boolean
   onSelectClick: () => void
   onSaveClick: () => void
   onCancelClick: () => void
   canSave: boolean
+  // 코디 삭제 관련 props
+  isDeleteMode?: boolean
+  onDeleteClick?: () => void
+  onDeleteSaveClick?: () => void
+  onDeleteCancelClick?: () => void
+  canDelete?: boolean
 }
 
 const CategoryTabs = ({
   activeCategory,
   onCategoryClick,
+  activeTab,
   isSelectionMode,
   onSelectClick,
   onSaveClick,
   onCancelClick,
   canSave,
+  isDeleteMode = false,
+  onDeleteClick,
+  onDeleteSaveClick,
+  onDeleteCancelClick,
+  canDelete = false,
 }: CategoryTabsProps) => {
   return (
     <CategoryTabContainer>
@@ -43,18 +56,50 @@ const CategoryTabs = ({
         </CategoryTab>
       </CategoryTabButtons>
       <CoordinationButton>
-        {isSelectionMode ? (
+        {activeTab === 'wishlist' ? (
+          // 찜목록 탭: 코디 선택 버튼만 표시
+          isSelectionMode ? (
+            <ButtonGroup>
+              <CoordinationActionButton
+                onClick={onSaveClick}
+                disabled={!canSave}
+                colorIndex={1}
+                width="80px"
+              >
+                코디 저장
+              </CoordinationActionButton>
+              <CoordinationActionButton
+                onClick={onCancelClick}
+                disabled={false}
+                colorIndex={1}
+                width="60px"
+              >
+                취소
+              </CoordinationActionButton>
+            </ButtonGroup>
+          ) : (
+            <CoordinationActionButton
+              onClick={onSelectClick}
+              disabled={false}
+              colorIndex={1}
+              width="100px"
+            >
+              코디 선택
+            </CoordinationActionButton>
+          )
+        ) : // 내 코디 탭: 코디 삭제 버튼 표시
+        isDeleteMode ? (
           <ButtonGroup>
             <CoordinationActionButton
-              onClick={onSaveClick}
-              disabled={!canSave}
-              colorIndex={1}
+              onClick={onDeleteSaveClick}
+              disabled={!canDelete}
+              colorIndex={2}
               width="80px"
             >
-              코디 저장
+              삭제
             </CoordinationActionButton>
             <CoordinationActionButton
-              onClick={onCancelClick}
+              onClick={onDeleteCancelClick}
               disabled={false}
               colorIndex={1}
               width="60px"
@@ -64,12 +109,12 @@ const CategoryTabs = ({
           </ButtonGroup>
         ) : (
           <CoordinationActionButton
-            onClick={onSelectClick}
+            onClick={onDeleteClick}
             disabled={false}
-            colorIndex={1}
+            colorIndex={2}
             width="100px"
           >
-            코디 선택
+            코디 삭제
           </CoordinationActionButton>
         )}
       </CoordinationButton>

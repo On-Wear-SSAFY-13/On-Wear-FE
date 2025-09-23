@@ -28,6 +28,7 @@ import {
   saveCoordination,
   validateCoordinationData,
 } from '@/features/mypage/apis/saveCoordinationApi'
+import { deleteCoordination } from '@/features/mypage/apis/coordinationApi'
 import {
   updateMannequin,
   deleteMannequin,
@@ -88,11 +89,16 @@ const MyPage = () => {
       delete: boolean
       download: boolean
       save: boolean
+      deleteCoordination: boolean
     }
     selection: {
       isMode: boolean
       items: { upperId?: string; lowerId?: string }
       dragOver: boolean
+    }
+    deleteMode: {
+      isMode: boolean
+      selectedCodiIds: number[]
     }
     tryOn: {
       currentItems: { upperId?: string; lowerId?: string }
@@ -115,6 +121,10 @@ const MyPage = () => {
       }
     | { type: 'SET_FIRST_TRY_ON'; value: boolean }
     | { type: 'RESET_SELECTION' }
+    | { type: 'SET_DELETE_MODE'; value: boolean }
+    | { type: 'SET_SELECTED_CODI_IDS'; ids: number[] }
+    | { type: 'TOGGLE_CODI_SELECTION'; id: number }
+    | { type: 'RESET_DELETE_SELECTION' }
 
   const uiReducer = (state: UIState, action: UIAction): UIState => {
     switch (action.type) {
@@ -159,7 +169,36 @@ const MyPage = () => {
       case 'RESET_SELECTION':
         return {
           ...state,
-          selection: { ...state.selection, items: {}, isMode: false },
+          selection: { ...state.selection, items: {} },
+        }
+      case 'SET_DELETE_MODE':
+        return {
+          ...state,
+          deleteMode: { ...state.deleteMode, isMode: action.value },
+        }
+      case 'SET_SELECTED_CODI_IDS':
+        return {
+          ...state,
+          deleteMode: { ...state.deleteMode, selectedCodiIds: action.ids },
+        }
+      case 'TOGGLE_CODI_SELECTION':
+        return {
+          ...state,
+          deleteMode: {
+            ...state.deleteMode,
+            selectedCodiIds: state.deleteMode.selectedCodiIds.includes(
+              action.id,
+            )
+              ? state.deleteMode.selectedCodiIds.filter(
+                  (id) => id !== action.id,
+                )
+              : [...state.deleteMode.selectedCodiIds, action.id],
+          },
+        }
+      case 'RESET_DELETE_SELECTION':
+        return {
+          ...state,
+          deleteMode: { ...state.deleteMode, selectedCodiIds: [] },
         }
       default:
         return state
@@ -179,11 +218,16 @@ const MyPage = () => {
       delete: false,
       download: false,
       save: false,
+      deleteCoordination: false,
     },
     selection: {
       isMode: false,
       items: {},
       dragOver: false,
+    },
+    deleteMode: {
+      isMode: false,
+      selectedCodiIds: [],
     },
     tryOn: {
       currentItems: {},
@@ -194,6 +238,19 @@ const MyPage = () => {
   // 기존 상태들 - 통합되지 않은 것들
   const [activeTab, setActiveTab] = useState<TabType>('wishlist')
   const [activeCategory, setActiveCategory] = useState<CategoryType>('전체')
+
+  // 상태 변화 디버깅을 위한 useEffect
+  useEffect(() => {
+    console.log('UI State changed:', {
+      selectionMode: uiState.selection.isMode,
+      deleteMode: uiState.deleteMode.isMode,
+      selectedCodiIds: uiState.deleteMode.selectedCodiIds,
+    })
+  }, [
+    uiState.selection.isMode,
+    uiState.deleteMode.isMode,
+    uiState.deleteMode.selectedCodiIds,
+  ])
   const [mannequinImage, setMannequinImage] = useState<string>(
     defaultMannequinImage,
   )
@@ -307,10 +364,14 @@ const MyPage = () => {
   const handleTabClick = (tab: TabType) => {
     setActiveTab(tab)
 
-    // 탭 변경 시 선택 모드 종료
+    // 탭 변경 시 선택 모드 및 삭제 모드 종료
     if (uiState.selection.isMode) {
       uiDispatch({ type: 'SET_SELECTION_MODE', value: false })
       uiDispatch({ type: 'RESET_SELECTION' })
+    }
+    if (uiState.deleteMode.isMode) {
+      uiDispatch({ type: 'SET_DELETE_MODE', value: false })
+      uiDispatch({ type: 'RESET_DELETE_SELECTION' })
     }
 
     if (tab === 'wishlist') {
@@ -805,6 +866,94 @@ const MyPage = () => {
     uiDispatch({ type: 'RESET_SELECTION' })
   }
 
+  // 코디 삭제 모드 진입
+  const handleCodiDeleteClick = () => {
+    uiDispatch({ type: 'SET_DELETE_MODE', value: true })
+    uiDispatch({ type: 'RESET_DELETE_SELECTION' }) // 선택 초기화
+  }
+
+  // 코디 삭제 취소 처리
+  const handleDeleteCancelClick = () => {
+    uiDispatch({ type: 'SET_DELETE_MODE', value: false })
+    uiDispatch({ type: 'RESET_DELETE_SELECTION' })
+  }
+
+  // 코디 선택 처리 (체크박스)
+  const handleCodiSelect = (coordinationId: number) => {
+    uiDispatch({ type: 'TOGGLE_CODI_SELECTION', id: coordinationId })
+  }
+
+  // 선택된 코디들 삭제 실행
+  const handleDeleteSaveClick = async () => {
+    if (uiState.loading.deleteCoordination) return
+
+    const selectedIds = uiState.deleteMode.selectedCodiIds
+    if (selectedIds.length === 0) {
+      alert('삭제할 코디를 선택해주세요.')
+      return
+    }
+
+    const confirmed = confirm(
+      `선택한 ${selectedIds.length}개의 코디를 삭제하시겠습니까?`,
+    )
+    if (!confirmed) return
+
+    try {
+      uiDispatch({
+        type: 'SET_LOADING',
+        key: 'deleteCoordination',
+        value: true,
+      })
+
+      // 선택된 모든 코디를 병렬로 삭제
+      const deletePromises = selectedIds.map((id) => deleteCoordination(id))
+      const results = await Promise.allSettled(deletePromises)
+
+      // 결과 분석
+      const successful = results.filter(
+        (result) => result.status === 'fulfilled',
+      ).length
+      const failed = results.filter((result) => result.status === 'rejected')
+
+      if (successful > 0) {
+        alert(
+          failed.length > 0
+            ? `${successful}개 코디가 삭제되었습니다. ${failed.length}개 코디는 삭제에 실패했습니다.`
+            : `${successful}개 코디가 성공적으로 삭제되었습니다.`,
+        )
+
+        // 삭제 후 처리
+        uiDispatch({ type: 'SET_DELETE_MODE', value: false })
+        uiDispatch({ type: 'RESET_DELETE_SELECTION' })
+
+        // 내코디 목록 새로고침
+        fetchCoordination()
+      } else {
+        // 모든 삭제가 실패한 경우
+        const firstError = failed[0]
+        const errorMessage =
+          firstError.status === 'rejected'
+            ? firstError.reason.message
+            : '코디 삭제에 실패했습니다.'
+        alert(errorMessage)
+      }
+    } catch (error) {
+      console.error('코디 삭제 실패:', error)
+      alert('코디 삭제 중 오류가 발생했습니다.')
+    } finally {
+      uiDispatch({
+        type: 'SET_LOADING',
+        key: 'deleteCoordination',
+        value: false,
+      })
+    }
+  }
+
+  // 삭제 가능 여부 확인
+  const canDelete =
+    uiState.deleteMode.selectedCodiIds.length > 0 &&
+    !uiState.loading.deleteCoordination
+
   // 마네킹 선택 핸들러들
   const handleLeftArrow = () => {
     const newIndex =
@@ -1273,11 +1422,17 @@ const MyPage = () => {
             <CategoryTabs
               activeCategory={activeCategory}
               onCategoryClick={handleCategoryClick}
+              activeTab={activeTab}
               isSelectionMode={uiState.selection.isMode}
               onSelectClick={handleSelectClick}
               onSaveClick={handleSaveClick}
               onCancelClick={handleCancelClick}
               canSave={canSave}
+              isDeleteMode={uiState.deleteMode.isMode}
+              onDeleteClick={handleCodiDeleteClick}
+              onDeleteSaveClick={handleDeleteSaveClick}
+              onDeleteCancelClick={handleDeleteCancelClick}
+              canDelete={canDelete}
             />
           </TabsContainer>
 
@@ -1307,6 +1462,9 @@ const MyPage = () => {
               onDetailClick={handleDetailClick}
               rawWishlistData={rawWishlistData}
               rawCoordinationData={rawCoordinationData}
+              isDeleteMode={uiState.deleteMode.isMode}
+              selectedCodiIds={uiState.deleteMode.selectedCodiIds}
+              onCodiSelect={handleCodiSelect}
             />
           </GridContainer>
         </SidePanel>
