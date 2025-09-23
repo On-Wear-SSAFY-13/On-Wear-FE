@@ -616,6 +616,7 @@ const PageSection = styled.div`
   justify-content: center;
   opacity: 0;
   visibility: hidden;
+  padding: 20px;
 
   /* 페이지 간 전환 시 겹침 방지 */
   &:first-of-type {
@@ -634,7 +635,7 @@ const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(2, 1fr);
-  gap: 8px;
+  gap: 16px;
   padding: 12px 16px 0px 0;
   max-width: 100%;
   width: 100%;
@@ -645,12 +646,12 @@ const ProductGrid = styled.div`
 
   /* 큰 화면에서 간격 조정 - 4열 레이아웃 최적화 */
   @media (min-width: 1200px) {
-    gap: 6px;
+    gap: 14px;
     padding: 10px 14px 0px 0;
   }
 
   @media (min-width: 1440px) {
-    gap: 5px;
+    gap: 12px;
     padding: 8px 12px 0px 0;
   }
 `
@@ -659,7 +660,6 @@ const ClothingItemCard = styled.div`
   position: relative; /* 체크박스 위치를 위해 필요 */
   width: 100%;
   aspect-ratio: 90/110; /* 4열 레이아웃에서 세로가 긴 비율 */
-  border-radius: 14px; /* 더 둥근 모서리 */
   overflow: visible; /* 체크박스가 잘리지 않도록 visible로 변경 */
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -738,7 +738,6 @@ const ClothingImage = styled.div<{ $imageUrl?: string }>`
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
-  border-radius: 13px;
   overflow: hidden;
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: filter;
@@ -751,7 +750,6 @@ const SplitCoordinationImage = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-  border-radius: 13px;
   overflow: hidden;
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: filter;
@@ -982,7 +980,7 @@ const PageInfo = styled.div`
   @media (max-width: 768px) {
     bottom: 15px;
     padding: 6px 12px;
-    border-radius: 14px;
+    /* border-radius: 14px; */
   }
 
   @media (max-width: 480px) {
@@ -1083,7 +1081,7 @@ const TryOnArea = styled.div<{
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px 14px 0 0;
+  /* border-radius: 14px 14px 0 0; */
   position: relative;
   background: ${(props: {
     $isOtherHovered?: boolean
@@ -1105,7 +1103,7 @@ const DetailArea = styled.div<{
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0 0 14px 14px;
+  /* border-radius: 0 0 14px 14px; */
   position: relative;
   background: ${(props: {
     $isOtherHovered?: boolean
@@ -1130,7 +1128,7 @@ const HoverOverlay = styled.div`
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  border-radius: 14px;
+  /* border-radius: 14px; */
   overflow: hidden;
   z-index: 20; /* 흑백 오버레이보다 위에 */
 `
@@ -1151,7 +1149,7 @@ const TryOnButton = styled.button<{ disabled?: boolean }>`
   justify-content: center;
   position: relative;
   z-index: 25; /* 흑백 오버레이보다 위에 */
-  border-radius: 14px 14px 0 0;
+  /* border-radius: 14px 14px 0 0; */
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 텍스트 가독성 향상 */
 
   &:hover {
@@ -1187,7 +1185,7 @@ const DetailButton = styled.button`
   justify-content: center;
   position: relative;
   z-index: 25; /* 흑백 오버레이보다 위에 */
-  border-radius: 0 0 14px 14px;
+  /* border-radius: 0 0 14px 14px; */
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 텍스트 가독성 향상 */
 
   &:hover {
@@ -1219,7 +1217,7 @@ const GrayscaleOverlay = styled.div<{ $imageUrl?: string; $clipPath?: string }>`
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  border-radius: 14px;
+  /* border-radius: 14px; */
   opacity: 0; /* 기본적으로 숨김 - 카드 호버 시에만 표시 */
   filter: grayscale(100%);
   transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);

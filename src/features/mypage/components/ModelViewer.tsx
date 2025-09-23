@@ -55,7 +55,6 @@ const ModelFrame = styled.div`
   width: 100%;
   height: 100%; /* 부모 컨테이너 높이에 맞춤 */
   background-color: #f8f8f8;
-  border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
