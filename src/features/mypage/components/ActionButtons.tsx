@@ -108,18 +108,18 @@ const HorizontalFillDownloadButton = styled.button<HorizontalFillDownloadButtonP
   width: 44px;
   height: 44px;
   margin: 0;
-  color: #6c757d;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
+  color: #b0b8c1;
+  background: #2c3038;
+  border: 1px solid #404650;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
   font-family: 'NanumSquare', 'Raleway', sans-serif;
   font-weight: 600;
   opacity: ${(props) => (props.disabled ? 0.5 : 1)};
   pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   z-index: 1;
 
   @media (max-width: 768px) {
@@ -133,11 +133,11 @@ const HorizontalFillDownloadButton = styled.button<HorizontalFillDownloadButtonP
   }
 
   &:hover:not(:disabled) {
-    background: #ffffff;
-    border-color: #dee2e6;
-    color: #495057;
+    background: #404650;
+    border-color: #5a6169;
+    color: #ffffff;
     transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   }
 
   &:active:not(:disabled) {
@@ -151,7 +151,7 @@ const HorizontalFillDownloadButton = styled.button<HorizontalFillDownloadButtonP
   }
 
   &:focus:not(:focus-visible) {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   }
 
   /* Respect user's motion preferences */
@@ -177,10 +177,10 @@ const ActionButtonsContainer = styled.div`
   left: 16px;
   z-index: 12;
   padding: 16px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
-  border: 1px solid #e9ecef;
+  background: #1a1d23;
+  border-radius: 0;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  border: 1px solid #404650;
 
   @media (max-width: 768px) {
     padding: 12px;
@@ -194,7 +194,7 @@ const ActionButtonsContainer = styled.div`
     gap: 8px;
     top: 10px;
     left: 10px;
-    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
   }
 `
 

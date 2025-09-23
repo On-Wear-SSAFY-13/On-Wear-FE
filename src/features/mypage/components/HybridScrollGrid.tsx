@@ -768,7 +768,7 @@ const ProductGrid = styled.div`
   max-width: 100%;
   width: 100%;
   align-items: stretch;
-  justify-items: stretch;
+  justify-items: center;
   isolation: isolate;
 
   /* 1300px 기준 정상 크기 유지 - 대형 화면에서도 그 이상 커지지 않도록 제한 */
@@ -789,13 +789,22 @@ const ProductGrid = styled.div`
     padding: 0px 12px 0px 0;
   }
 
-  /* 작은 화면에서 간격 조정 */
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding: 0px 8px 0px 0;
+  }
+
   @media (max-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
+    padding: 0px 4px 0px 0;
   }
 
   @media (max-width: 480px) {
-    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    padding: 0px 2px 0px 0;
   }
 `
 
@@ -823,7 +832,25 @@ const ClothingItemCard = styled.div<{ $isCheckboxMode?: boolean }>`
     visibility: visible;
   }
 
-  /* 교차 호버 효과는 JavaScript로 처리 */
+  @media (max-width: 1200px) {
+    max-width: 140px;
+    max-height: 187px;
+  }
+
+  @media (max-width: 1024px) {
+    max-width: 130px;
+    max-height: 173px;
+  }
+
+  @media (max-width: 768px) {
+    max-width: 120px;
+    max-height: 160px;
+  }
+
+  @media (max-width: 480px) {
+    max-width: 100px;
+    max-height: 133px;
+  }
 `
 
 // ClothingImage 컴포넌트 제거 - 이제 모든 상품이 SplitCoordinationImage 구조 사용

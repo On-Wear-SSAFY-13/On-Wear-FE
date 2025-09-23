@@ -37,7 +37,6 @@ import {
 } from '@/features/mypage/apis/mannequinApi'
 import { tryOnClothes, type TryOnRequest } from '@/features/mypage/apis/tryOn'
 import { useAuthStore } from '@/common/auth/stores/authStore'
-import SplitText from '@/common/components/SplitText'
 import { ToastProvider, useToast } from '@/common/components/Toast'
 
 const MyPageContent = () => {
@@ -1377,27 +1376,27 @@ const MyPageContent = () => {
 
   return (
     <MyPageContainer>
-      {/* 헤더 텍스트 */}
-      <HeaderSection>
-        <SplitText
-          text={`${member?.memberName || '사용자'}님의 Fitting Room`}
-          tag="h1"
-          className="fitting-room-title"
-          delay={100}
-          duration={0.6}
-          ease="power3.out"
-          splitType="chars"
-          from={{ opacity: 0, y: 40 }}
-          to={{ opacity: 1, y: 0 }}
-          threshold={0.1}
-          rootMargin="-100px"
-          textAlign="center"
-          onLetterAnimationComplete={() =>
-            console.log('All letters have animated!')
-          }
-        />
-      </HeaderSection>
       <MainContent>
+        <LeftSection>
+          <LeftContentBox>
+            <TitleContainer>
+              <HighlightText>Fitting</HighlightText>
+              <TitleText>Room</TitleText>
+            </TitleContainer>
+            <DescriptionText>
+              나에게
+              <br />
+              <GradientText>딱 맞는</GradientText> 코디를
+              <br />
+              입어보세요
+            </DescriptionText>
+            <DecorContainer>
+              <Circle />
+              <Line />
+            </DecorContainer>
+          </LeftContentBox>
+        </LeftSection>
+
         <ModelSection>
           <ModelViewerContainer>
             <ModelViewer
@@ -1527,7 +1526,7 @@ const MyPageContainer = styled.div`
   min-height: 100vh;
   margin: 0;
   padding: 16px;
-  background: #fafafa;
+  background: #0f1115;
   border: none;
   border-radius: 0;
   overflow: hidden;
@@ -1546,38 +1545,202 @@ const MyPageContainer = styled.div`
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 160px);
-  min-height: 500px;
-  max-height: 700px;
+  height: calc(100vh - 32px);
+  min-height: 600px;
   gap: 24px;
   overflow: visible;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08);
+  background: #1a1d23;
+  border-radius: 0;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.3);
   padding: 16px;
 
-  @media (max-width: 1023px) {
-    flex-direction: column;
+  @media (max-width: 1200px) {
+    min-height: 500px;
     gap: 16px;
     padding: 12px;
   }
 
   @media (max-width: 1024px) {
     flex-direction: column;
+    height: auto;
+    min-height: 400px;
+  }
+
+  @media (max-width: 768px) {
+    padding: 8px;
+    gap: 12px;
+    min-height: 350px;
   }
 `
 
+const LeftSection = styled.div`
+  flex: 0 0 20%;
+  height: 100%;
+  background: #072bed;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+  min-width: 200px;
+
+  @media (max-width: 1024px) {
+    width: 100%;
+    margin-bottom: 0;
+  }
+`
+
+const LeftContentBox = styled.div`
+  padding: 40px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+
+  @media (max-width: 1200px) {
+    padding: 32px;
+  }
+
+  @media (max-width: 1024px) {
+    padding: 28px;
+  }
+
+  @media (max-width: 768px) {
+    padding: 24px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 16px;
+  }
+`
+
+const TitleContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+`
+
+const HighlightText = styled.span`
+  font-size: 48px;
+  font-weight: 800;
+  color: #a8e840;
+  letter-spacing: -1px;
+
+  @media (max-width: 1200px) {
+    font-size: 42px;
+  }
+
+  @media (max-width: 1024px) {
+    font-size: 38px;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 32px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 28px;
+  }
+`
+
+const TitleText = styled.span`
+  font-size: 48px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -1px;
+
+  @media (max-width: 1200px) {
+    font-size: 42px;
+  }
+
+  @media (max-width: 1024px) {
+    font-size: 38px;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 32px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 28px;
+  }
+`
+
+const DescriptionText = styled.p`
+  font-size: 24px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.5;
+  margin: 0;
+
+  @media (max-width: 1200px) {
+    font-size: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
+`
+
+const GradientText = styled.span`
+  color: #a8e840;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+`
+
+const DecorContainer = styled.div`
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  @media (max-width: 768px) {
+    bottom: 24px;
+    left: 24px;
+  }
+`
+
+const Circle = styled.span`
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a8e840;
+  box-shadow: 0 0 10px rgba(168, 232, 64, 0.5);
+`
+
+const Line = styled.span`
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #a8e840, rgba(168, 232, 64, 0.3));
+`
+
 const ModelSection = styled.div`
-  flex: 0 0 35%;
+  flex: 0 0 40%;
   flex-shrink: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
   position: relative;
   min-width: 280px;
-  background: #f8f9fa;
-  border-radius: 12px;
-  border: 1px solid #e9ecef;
+  background: #2c3038;
+  border-radius: 0;
+  border: 1px solid #404650;
   overflow: hidden;
   transition: all 0.3s ease;
 
@@ -1607,28 +1770,40 @@ const ResetButton = styled.button`
   right: 20px;
   width: 44px;
   height: 44px;
-  border: 1px solid #e9ecef;
-  background: #ffffff;
-  color: #6c757d;
+  border: 1px solid #404650;
+  background: #2c3038;
+  color: #e0e6ed;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
   transition: all 0.3s ease;
   z-index: 12;
 
   &:hover {
-    background: #f8f9fa;
-    border-color: #dee2e6;
-    color: #495057;
+    background: #404650;
+    border-color: #5a6169;
+    color: #ffffff;
     transform: rotate(180deg) scale(1.05);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   }
 
   &:active {
     transform: rotate(180deg) scale(0.95);
+  }
+
+  @media (max-width: 1024px) {
+    width: 42px;
+    height: 42px;
+    top: 18px;
+    right: 18px;
+
+    svg {
+      width: 19px;
+      height: 19px;
+    }
   }
 
   @media (max-width: 768px) {
@@ -1642,16 +1817,28 @@ const ResetButton = styled.button`
       height: 18px;
     }
   }
+
+  @media (max-width: 480px) {
+    width: 36px;
+    height: 36px;
+    top: 12px;
+    right: 12px;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
 `
 
 const SidePanel = styled.div`
-  flex: 1;
+  flex: 0 0 40%;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border-radius: 12px;
-  border: 1px solid #e9ecef;
+  background: #2c3038;
+  border-radius: 0;
+  border: 1px solid #404650;
   position: relative;
   min-width: 400px;
   overflow: hidden;
@@ -1676,8 +1863,8 @@ const SidePanel = styled.div`
 const TabsContainer = styled.div`
   flex-shrink: 0;
   z-index: 10;
-  background: #ffffff;
-  border-bottom: 1px solid #e9ecef;
+  background: #2c3038;
+  border-bottom: 1px solid #404650;
   padding: 16px 16px 12px 16px;
   margin: 0;
   position: relative;
@@ -1692,27 +1879,6 @@ const TabsContainer = styled.div`
   }
 `
 
-const HeaderSection = styled.div`
-  width: 100%;
-  padding: 8px 0 12px 0;
-  text-align: center;
-  position: relative;
-  color: #2c3e50;
-  z-index: 1;
-  margin-bottom: 8px;
-
-  .fitting-room-title {
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-
-    @media (max-width: 768px) {
-      font-size: 1.5rem;
-    }
-  }
-`
-
 const GridContainer = styled.div`
   flex: 1;
   position: relative;
@@ -1720,7 +1886,7 @@ const GridContainer = styled.div`
   max-height: 100%;
   min-height: 100px;
   padding: 16px;
-  background: #ffffff;
+  background: #2c3038;
   margin: 0;
 
   @media (min-width: 1440px) {

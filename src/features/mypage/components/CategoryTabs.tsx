@@ -181,19 +181,21 @@ const CategoryTabButtons = styled.div`
 const CategoryTab = styled.button<{ $active?: boolean }>`
   padding: 8px 20px;
   border: none;
-  background: ${(props) => (props.$active ? '#6c757d' : '#f8f9fa')};
-  color: ${(props) => (props.$active ? 'white' : '#495057')};
+  background: ${(props) => (props.$active ? '#404650' : '#2C3038')};
+  color: ${(props) => (props.$active ? '#FFFFFF' : '#B0B8C1')};
   font-family: 'NanumSquare', sans-serif;
   font-weight: ${(props) => (props.$active ? 700 : 500)};
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
-  border: 1px solid ${(props) => (props.$active ? '#6c757d' : '#dee2e6')};
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid ${(props) => (props.$active ? '#404650' : '#404650')};
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  border-radius: 0;
 
   &:hover {
-    background: ${(props) => (props.$active ? '#5a6268' : '#e9ecef')};
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    background: ${(props) => (props.$active ? '#5A6169' : '#404650')};
+    color: ${(props) => (props.$active ? '#FFFFFF' : '#FFFFFF')};
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
   }
 
   &:active {
@@ -294,13 +296,14 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   font-weight: 600;
   opacity: ${(props) => (props.disabled ? 0.5 : 1)};
   pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   white-space: nowrap;
   z-index: 1;
+  border-radius: 0;
 
   &:hover:not(:disabled) {
     background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
   }
 
   &:active:not(:disabled) {
@@ -314,7 +317,7 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   }
 
   &:focus:not(:focus-visible) {
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   }
 
   /* Respect user's motion preferences */

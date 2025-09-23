@@ -43,8 +43,8 @@ const TabButtonsWrapper = styled.div`
 const Tab = styled.button<{ $active?: boolean }>`
   padding: 16px 32px;
   border: none;
-  background: ${(props) => (props.$active ? '#f8f9fa' : 'transparent')};
-  color: ${(props) => (props.$active ? '#212529' : '#6c757d')};
+  background: ${(props) => (props.$active ? '#404650' : 'transparent')};
+  color: ${(props) => (props.$active ? '#FFFFFF' : '#B0B8C1')};
   font-family: 'NanumSquare', sans-serif;
   font-weight: ${(props) => (props.$active ? '700' : '500')};
   font-size: 16px;
@@ -53,11 +53,11 @@ const Tab = styled.button<{ $active?: boolean }>`
   position: relative;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border-radius: 8px;
+  border-radius: 0;
 
   &:hover {
-    color: #212529;
-    background: #f8f9fa;
+    color: #ffffff;
+    background: #404650;
   }
 
   &::after {
@@ -68,7 +68,7 @@ const Tab = styled.button<{ $active?: boolean }>`
     transform: translateX(-50%);
     width: ${(props) => (props.$active ? '60%' : '0')};
     height: 2px;
-    background: #212529;
+    background: #ffffff;
     transition: width 0.3s ease;
     border-radius: 1px;
   }
