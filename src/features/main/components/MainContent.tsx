@@ -95,7 +95,7 @@ export default function MainContent() {
         </div>
 
         {/* 가운데: 네온 영역 */}
-        <article css={smallArticleStyle} onClick={() => navigate('/recommend')}>
+        <article css={smallArticleStyle} onClick={() => navigate('/')}>
           <div css={[articleContentStyle, leftArticleContentStyle]}>
             <div css={categoryStyle}>{featuredArticles[0].category}</div>
             <h2 css={mainTitleStyle}>{featuredArticles[0].title}</h2>
@@ -258,7 +258,7 @@ const categoryStyle = css`
 
 const mainTitleStyle = css`
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: 1rem;
   line-height: 1.2;
   white-space: pre-line;

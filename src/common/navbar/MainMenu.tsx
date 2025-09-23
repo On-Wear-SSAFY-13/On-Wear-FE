@@ -151,7 +151,7 @@ const menuItemsStyle = css`
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 0 8px;
+  padding: 0 14px;
 `
 
 const menuItemStyle = css`
