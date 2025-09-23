@@ -31,15 +31,15 @@ export default function ClothesInfo({
       <hr css={firstDividerStyle} />
       <div css={metaStyle}>
         <div css={rowStyle}>
-          <span css={labelStyle}>브랜드명</span>
+          <span css={labelStyle}>BRAND</span>
           <span css={textStyle}>{brand}</span>
         </div>
         <div css={rowStyle}>
-          <span css={labelStyle}>제품명</span>
+          <span css={labelStyle}>NAME</span>
           <span css={textStyle}>{name}</span>
         </div>
         <div css={rowStyle}>
-          <span css={labelStyle}>가격</span>
+          <span css={labelStyle}>PRICE</span>
           <span css={priceStyle}>₩ {formatPrice(price)}</span>
         </div>
         {productUrl && (
@@ -60,7 +60,7 @@ export default function ClothesInfo({
       {/* 태그 섹션 */}
       {tags.length > 0 && (
         <div css={tagsSectionStyle}>
-          <span css={labelStyle}>태그</span>
+          <span css={labelStyle}>TAGS</span>
           <div css={tagsContainerStyle}>
             {tags.map((tag, index) => (
               <span key={index} css={tagStyle}>

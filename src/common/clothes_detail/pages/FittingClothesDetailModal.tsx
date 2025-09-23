@@ -1,0 +1,409 @@
+/** @jsxImportSource @emotion/react */
+import { css } from '@emotion/react'
+import { useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
+import ClothesImage from '@/common/clothes_detail/components/ClothesImage'
+import ClothesInfo from '@/common/clothes_detail/components/FittingClothesInfo'
+import {
+  getProductDetail,
+  toggleProductLike,
+  getLikedProducts,
+} from '@/common/clothes_detail/apis/clothesDetailApi'
+import type { ClothesData } from '@/common/clothes_detail/types/clothes'
+import { useAuthStore } from '@/common/auth'
+import NeedLoginToast from '@/common/components/NeedLoginToast'
+import { sendUserMetrics } from '@/common/clothes_detail/apis/clothesDetailApi'
+
+type LikeActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike'
+  productId: string | null
+  searchTerm: string | null
+}
+
+type ClothesDetailModalProps = {
+  open: boolean
+  onClose: () => void
+  data: ClothesData
+  onLikeChange?: (productId: string, isLiked: boolean) => void
+}
+
+export default function ClothesDetailModal({
+  open,
+  onClose,
+  data,
+  onLikeChange,
+}: ClothesDetailModalProps) {
+  const { isLoggedIn, member } = useAuthStore()
+  const [productDetail, setProductDetail] = useState<ClothesData | null>(null)
+  const [isLiked, setIsLiked] = useState(false)
+  const [isDetailLoading, setIsDetailLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [showLoginToast, setShowLoginToast] = useState(false)
+
+  // ESC 키로 모달 닫기
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && open) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener('keydown', handleKeyDown)
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, onClose])
+
+  const fetchProductDetail = useCallback(async () => {
+    try {
+      setIsDetailLoading(true)
+      setError(null)
+
+      const response = await getProductDetail(data.productId)
+      if (response.success && response.data) {
+        const productData: ClothesData = {
+          productId: response.data.productId,
+          productBrand: response.data.productBrand,
+          productName: response.data.productName,
+          productPrice: response.data.productPrice,
+          productUrl: response.data.productUrl,
+          styleList: response.data.styleList,
+          productImageUrl: response.data.productImageUrl,
+          liked: response.data.isLiked,
+        }
+        setProductDetail(productData)
+        // 찜 상태는 fetchLikedStatus에서 별도로 설정
+      } else {
+        setError(response.message || '상품 정보를 불러오는데 실패했습니다.')
+        // API 실패 시 전달받은 데이터 사용
+        setProductDetail(data)
+      }
+    } catch (err) {
+      console.error('상품 상세 정보 조회 실패:', err)
+      setError('상품 정보를 불러오는데 실패했습니다.')
+      // API 실패 시 전달받은 데이터 사용
+      setProductDetail(data)
+    } finally {
+      setIsDetailLoading(false)
+    }
+  }, [data])
+
+  // 찜 목록 조회하여 하트 상태 설정
+  const fetchLikedStatus = useCallback(async () => {
+    if (!isLoggedIn || !data.productId) {
+      setIsLiked(false)
+      return
+    }
+
+    try {
+      const likedProducts = await getLikedProducts()
+      const isProductLiked = likedProducts.some(
+        (item) => item.productId === data.productId,
+      )
+      setIsLiked(isProductLiked)
+    } catch (err) {
+      console.error('찜 목록 조회 실패:', err)
+      setIsLiked(false)
+    }
+  }, [isLoggedIn, data.productId])
+
+  // 모달이 열릴 때 상품 상세 정보와 찜 상태 가져오기
+  useEffect(() => {
+    if (open && data.productId) {
+      // 이미 데이터가 있으면 API 호출하지 않음
+      if (data.productId && data.productName && data.productBrand) {
+        setProductDetail(data)
+        setIsDetailLoading(false)
+      } else {
+        fetchProductDetail()
+      }
+
+      // 이미 찜 상태가 있으면 API 호출하지 않음
+      if (data.liked !== undefined) {
+        setIsLiked(data.liked)
+      } else {
+        fetchLikedStatus()
+      }
+    }
+  }, [open, data, fetchProductDetail, fetchLikedStatus])
+
+  const handleToggleLike = async () => {
+    // 로그인 상태가 아닐 때는 찜하기 기능 비활성화
+    if (!isLoggedIn) {
+      setShowLoginToast(true)
+      return
+    }
+
+    try {
+      const response = await toggleProductLike(data.productId)
+
+      if (response.success) {
+        // 찜 상태를 다시 조회하여 정확한 상태 설정
+        await fetchLikedStatus()
+
+        // 부모 컴포넌트에 찜 상태 변경 알림
+        if (onLikeChange) {
+          onLikeChange(data.productId, !isLiked)
+        }
+
+        // 세션 스토리지에 찜하기 로그 저장 (메인페이지/핫아이템 패턴)
+        const existingLogs: LikeActionLog[] = JSON.parse(
+          sessionStorage.getItem('liked_products') || '[]',
+        )
+
+        // 해당 상품이 이미 찜 목록에 있는지 확인
+        const isAlreadyLiked = existingLogs.some(
+          (log) => log.productId === data.productId,
+        )
+
+        const newLog: LikeActionLog = {
+          userId: member?.memberId || 0,
+          timestamp: new Date().toISOString(),
+          actionType: isAlreadyLiked ? 'unlike' : 'like',
+          productId: data.productId,
+          searchTerm: null, // 상세 모달에서는 검색어 정보 없음
+        }
+
+        // filter로 새로운 배열 반환하기 때문에 사용
+        let updatedLogs: LikeActionLog[]
+
+        if (!isAlreadyLiked) {
+          // 찜하기: 로그 추가
+          updatedLogs = [...existingLogs, newLog]
+        } else {
+          // 찜 취소: 해당 상품 로그 제거
+          updatedLogs = existingLogs.filter(
+            (log) => log.productId !== data.productId,
+          )
+        }
+
+        // 로그를 세션 스토리지에 저장
+        sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+
+        // 찜한 상품이 5개 이상이면 서버에 저장
+        if (updatedLogs.length >= 5) {
+          try {
+            await sendUserMetrics(updatedLogs)
+            // 저장 후 세션 스토리지 비우기 등 추가 로직
+            sessionStorage.removeItem('liked_products')
+          } catch (error) {
+            console.error('서버 저장 중 오류 발생:', error)
+          }
+        }
+      }
+    } catch (err) {
+      console.error('찜하기 토글 실패:', err)
+    }
+  }
+
+  // 시착 버튼 제거로 사용하지 않음
+
+  if (!open) return null
+
+  const displayData = productDetail || data
+
+  return createPortal(
+    <div css={backdropStyle} onClick={onClose}>
+      <div css={containerStyle} onClick={(e) => e.stopPropagation()}>
+        <button css={closeButtonStyle} onClick={onClose}>
+          ✕
+        </button>
+
+        {isDetailLoading ? (
+          <div css={loadingStyle}>상품 정보를 불러오는 중...</div>
+        ) : error ? (
+          <div css={errorStyle}>{error}</div>
+        ) : (
+          <>
+            {/* 좌측: 이미지 */}
+            <section css={leftSectionStyle}>
+              <div css={imageWrapperStyle}>
+                <ClothesImage
+                  src={displayData.productImageUrl}
+                  alt={displayData.productName}
+                />
+                <button
+                  type="button"
+                  css={likeBtnStyle}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleToggleLike()
+                  }}
+                  aria-label="like"
+                >
+                  <span css={likeIconStyle(isLiked)}>
+                    {isLiked ? '❤️' : '♡'}
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            {/* 우측: 정보 */}
+            <section css={rightSectionStyle}>
+              <ClothesInfo
+                brand={displayData.productBrand}
+                name={displayData.productName}
+                price={displayData.productPrice}
+                productUrl={displayData.productUrl}
+                tags={displayData.styleList || []}
+              />
+            </section>
+          </>
+        )}
+      </div>
+
+      {/* 로그인 필요 토스트 */}
+      <NeedLoginToast
+        show={showLoginToast}
+        onClose={() => setShowLoginToast(false)}
+        message="로그인이 필요합니다."
+      />
+    </div>,
+    document.body,
+  )
+}
+
+const backdropStyle = css`
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+`
+
+const containerStyle = css`
+  background: #fff;
+  width: 700px;
+  height: 500px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 24px;
+  position: relative;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`
+
+const closeButtonStyle = css`
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+`
+
+const leftSectionStyle = css`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`
+
+const imageWrapperStyle = css`
+  position: relative;
+`
+
+const rightSectionStyle = css`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+`
+
+const likeBtnStyle = css`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+
+  &:before,
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, #ff4444, #ff4444);
+    border-radius: 50%;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  &:before {
+    transform: translateX(-100%);
+  }
+
+  &:after {
+    transform: translateX(100%);
+  }
+
+  &:hover {
+    transform: scale(1.3);
+    box-shadow: 0 4px 16px rgba(255, 68, 68, 0.5);
+    border: 2px solid #ff4444;
+
+    &:before {
+      transform: translateX(0%);
+    }
+
+    &:after {
+      transform: translateX(0%);
+    }
+  }
+`
+
+const likeIconStyle = (liked: boolean) => css`
+  font-size: 14px;
+  color: ${liked ? '#fa5252' : '#adb5bd'};
+  transition: all 0.3s ease-in-out;
+  position: relative;
+  z-index: 1;
+
+  button:hover & {
+    color: white;
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+  }
+`
+
+const loadingStyle = css`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  font-size: 16px;
+  color: #666;
+`
+
+const errorStyle = css`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  font-size: 16px;
+  color: #e03131;
+`
