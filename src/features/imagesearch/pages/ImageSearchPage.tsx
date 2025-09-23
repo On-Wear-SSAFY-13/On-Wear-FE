@@ -367,7 +367,7 @@ const headerStyle = css`
   padding: 16px 16px 12px 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   position: sticky;
   top: 0;
@@ -380,14 +380,14 @@ const headerStyle = css`
 const headerContentStyle = css`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 `
 
 const titleContainerStyle = css`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
   margin: 0;
 `
