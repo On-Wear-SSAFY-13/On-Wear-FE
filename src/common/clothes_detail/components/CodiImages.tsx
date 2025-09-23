@@ -16,7 +16,8 @@ export default function CodiImages({ src, alt }: CodiImagesProps) {
 
 const imageContainerStyle = css`
   width: 100%;
-  height: 400px;
+  height: 100%;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;

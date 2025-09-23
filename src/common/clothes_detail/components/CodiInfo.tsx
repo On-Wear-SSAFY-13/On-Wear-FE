@@ -7,9 +7,8 @@ type CodiDetailProps = {
   price?: number
   productUrl?: string
   tags?: string[]
-  liked: boolean
-  onToggleLike: () => void
-  onTryOn: () => void
+  viewMode: 'upper' | 'lower'
+  onChangeViewMode: (mode: 'upper' | 'lower') => void
 }
 
 function formatPrice(num: number) {
@@ -22,13 +21,40 @@ export default function CodiDetail({
   price = 0,
   productUrl = '#',
   tags = [],
-  liked,
-  onToggleLike,
-  onTryOn,
+  viewMode,
+  onChangeViewMode,
 }: CodiDetailProps) {
   return (
     <div css={codiInfoStyle}>
       <hr css={firstDividerStyle} />
+      <div css={sliderContainerStyle}>
+        <div css={sliderTrackStyle}>
+          <div
+            css={[
+              sliderThumbStyle,
+              viewMode === 'lower' && sliderThumbActiveStyle,
+            ]}
+          />
+        </div>
+        <button
+          css={[
+            sliderButtonStyle,
+            viewMode === 'upper' && sliderButtonActiveStyle,
+          ]}
+          onClick={() => onChangeViewMode('upper')}
+        >
+          {viewMode === 'upper' ? <span>UPPER</span> : <span>U</span>}
+        </button>
+        <button
+          css={[
+            sliderButtonStyle,
+            viewMode === 'lower' && sliderButtonActiveStyle,
+          ]}
+          onClick={() => onChangeViewMode('lower')}
+        >
+          {viewMode === 'lower' ? <span>LOWER</span> : <span>L</span>}
+        </button>
+      </div>
       <div css={metaStyle}>
         <div css={rowStyle}>
           <span css={labelStyle}>BRAND</span>
@@ -50,7 +76,7 @@ export default function CodiDetail({
         </div>
       </div>
 
-      {/* 하단 영역 - 태그와 액션 버튼을 함께 배치 */}
+      {/* 하단 영역 - 태그 */}
       <div css={bottomSectionStyle}>
         {/* 태그 섹션 */}
         {tags && tags.length > 0 && (
@@ -67,23 +93,6 @@ export default function CodiDetail({
         )}
 
         <hr css={dividerStyle} />
-
-        {/* 액션 버튼들 */}
-        <div css={actionsStyle}>
-          <button
-            css={[
-              actionButtonStyle,
-              likeButtonStyle,
-              liked && likedButtonStyle,
-            ]}
-            onClick={onToggleLike}
-          >
-            {liked ? '❤️' : '🩶'} {liked ? 'LIKED' : 'LIKE'}
-          </button>
-          <button css={[actionButtonStyle, tryOnButtonStyle]} onClick={onTryOn}>
-            TRY ON
-          </button>
-        </div>
       </div>
     </div>
   )
@@ -95,6 +104,66 @@ const codiInfoStyle = css`
   gap: 16px;
   height: 100%;
   justify-content: space-between;
+`
+
+const sliderContainerStyle = css`
+  display: flex;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 18px;
+  padding: 3px;
+  position: relative;
+  justify-content: flex-start;
+  width: fit-content;
+`
+
+const sliderTrackStyle = css`
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  background: transparent;
+  border-radius: 15px;
+  pointer-events: none;
+`
+
+const sliderThumbStyle = css`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 60%;
+  height: 100%;
+  background: #fff;
+  border-radius: 16px;
+  transition: transform 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+`
+
+const sliderThumbActiveStyle = css`
+  transform: translateX(66.67%);
+`
+
+const sliderButtonStyle = css`
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: #666;
+  transition: color 0.3s ease;
+  position: relative;
+  z-index: 1;
+  border-radius: 14px;
+  min-width: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`
+
+const sliderButtonActiveStyle = css`
+  color: #333;
 `
 
 const firstDividerStyle = css`
@@ -194,45 +263,4 @@ const bottomSectionStyle = css`
   display: flex;
   flex-direction: column;
   gap: 16px;
-`
-
-const actionsStyle = css`
-  display: flex;
-  gap: 12px;
-`
-
-const actionButtonStyle = css`
-  flex: 1;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 3px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 0.95em;
-`
-
-const likeButtonStyle = css`
-  background: #f8f9fa;
-  color: #6c757d;
-  border: 2px solid #e9ecef;
-
-  &:hover {
-    background: #e9ecef;
-  }
-`
-
-const likedButtonStyle = css`
-  background: #ffe6e6;
-  color: #dc3545;
-  border-color: #ffb3b3;
-`
-
-const tryOnButtonStyle = css`
-  background: #1b7de7d0;
-  color: white;
-
-  &:hover {
-    background: #0052aaff;
-  }
 `

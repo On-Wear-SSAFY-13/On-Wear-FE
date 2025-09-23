@@ -40,7 +40,6 @@ type CodiDetailModalProps = {
   lowerLiked: boolean
   onToggleUpperLike: () => void
   onToggleLowerLike: () => void
-  onTryOn: () => void
 }
 
 export default function CodiDetailModal({
@@ -51,7 +50,6 @@ export default function CodiDetailModal({
   lowerLiked,
   onToggleUpperLike,
   onToggleLowerLike,
-  onTryOn,
 }: CodiDetailModalProps) {
   const { isLoggedIn, member } = useAuthStore()
   const [viewMode, setViewMode] = useState<'upper' | 'lower'>('upper')
@@ -144,8 +142,7 @@ export default function CodiDetailModal({
     })
   }
 
-  // 시착하기 핸들러 (로그인 체크 포함)
-  const handleTryOn = () => checkLoginAndExecute(onTryOn)
+  // TRY ON 제거
 
   if (!open) return null
 
@@ -174,35 +171,30 @@ export default function CodiDetailModal({
         </button>
 
         <section css={leftSectionStyle}>
-          <CodiImages src={currentItem.imageUrl} alt={currentItem.name} />
-          <div css={sliderContainerStyle}>
-            <div css={sliderTrackStyle}>
-              <div
-                css={[
-                  sliderThumbStyle,
-                  viewMode === 'lower' && sliderThumbActiveStyle,
-                ]}
-              />
-            </div>
+          <div css={imageFillStyle}>
+            <CodiImages src={currentItem.imageUrl} alt={currentItem.name} />
             <button
-              css={[
-                sliderButtonStyle,
-                viewMode === 'upper' && sliderButtonActiveStyle,
-              ]}
-              onClick={() => setViewMode('upper')}
+              css={likeBtnStyle}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (viewMode === 'upper') {
+                  handleToggleUpperLike()
+                } else {
+                  handleToggleLowerLike()
+                }
+              }}
+              aria-label="like"
             >
-              {viewMode === 'upper' ? <span>UPPER</span> : <span>U</span>}
-            </button>
-            <button
-              css={[
-                sliderButtonStyle,
-                viewMode === 'lower' && sliderButtonActiveStyle,
-              ]}
-              onClick={() => setViewMode('lower')}
-            >
-              {viewMode === 'lower' ? <span>LOWER</span> : <span>L</span>}
+              <span
+                css={likeIconStyle(
+                  viewMode === 'upper' ? upperLiked : lowerLiked,
+                )}
+              >
+                {(viewMode === 'upper' ? upperLiked : lowerLiked) ? '❤️' : '♡'}
+              </span>
             </button>
           </div>
+          {/* Upper/Lower 토글은 2열(CodiInfo) 탭으로 이동 */}
         </section>
 
         <section css={rightSectionStyle}>
@@ -212,13 +204,8 @@ export default function CodiDetailModal({
             price={currentItem.price}
             productUrl={currentItem.productUrl}
             tags={currentItem.tags}
-            liked={viewMode === 'upper' ? upperLiked : lowerLiked}
-            onToggleLike={
-              viewMode === 'upper'
-                ? handleToggleUpperLike
-                : handleToggleLowerLike
-            }
-            onTryOn={handleTryOn}
+            viewMode={viewMode}
+            onChangeViewMode={setViewMode}
           />
         </section>
       </div>
@@ -250,9 +237,8 @@ const backdropStyle = css`
 
 const containerStyle = css`
   background: #fff;
-  // border-radius: 16px;
-  width: 700px;
-  height: 500px;
+  width: 850px;
+  height: 550px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
@@ -277,72 +263,82 @@ const closeButtonStyle = css`
 const leftSectionStyle = css`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  min-height: 0;
 `
 
-const sliderContainerStyle = css`
-  display: flex;
-  align-items: center;
-  background: #f5f5f5;
-  border-radius: 18px;
-  padding: 3px;
+const imageFillStyle = css`
   position: relative;
-  margin-top: 16px;
-  justify-content: center;
-`
-
-const sliderTrackStyle = css`
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  right: 3px;
-  bottom: 3px;
-  background: transparent;
-  border-radius: 15px;
-  pointer-events: none;
-`
-
-const sliderThumbStyle = css`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 60%; /* 50%에서 60%로 증가 */
+  width: 100%;
   height: 100%;
-  background: #fff;
-  border-radius: 16px;
-  transition: transform 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 `
 
-const sliderThumbActiveStyle = css`
-  transform: translateX(66.67%); /* 60% 크기이므로 40%/60% = 66.67% 이동 */
-`
-
-const sliderButtonStyle = css`
-  padding: 6px 12px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-  color: #666;
-  transition: color 0.3s ease;
-  position: relative;
-  z-index: 1;
-  border-radius: 14px;
-  min-width: 50px;
-  display: flex;
-  flex-direction: row; /* 가로 방향으로 변경 */
-  align-items: center;
-  gap: 4px;
-  justify-content: center;
-`
-
-const sliderButtonActiveStyle = css`
-  color: #333;
-`
+/* 좌측 슬라이더 토글 제거됨 (2열 탭으로 이동) */
 const rightSectionStyle = css`
   display: flex;
   flex-direction: column;
   justify-content: center;
+`
+
+const likeBtnStyle = css`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+
+  &:before,
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, #ff4444, #ff4444);
+    border-radius: 50%;
+    transition: transform 0.3s ease-in-out;
+  }
+
+  &:before {
+    transform: translateX(-100%);
+  }
+  &:after {
+    transform: translateX(100%);
+  }
+
+  &:hover {
+    transform: scale(1.3);
+    box-shadow: 0 4px 16px rgba(255, 68, 68, 0.5);
+    border: 2px solid #ff4444;
+    &:before {
+      transform: translateX(0%);
+    }
+    &:after {
+      transform: translateX(0%);
+    }
+  }
+`
+
+const likeIconStyle = (liked: boolean) => css`
+  font-size: 14px;
+  color: ${liked ? '#fa5252' : '#adb5bd'};
+  transition: all 0.3s ease-in-out;
+  position: relative;
+  z-index: 1;
+  button:hover & {
+    color: white;
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+  }
 `

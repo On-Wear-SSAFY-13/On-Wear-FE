@@ -222,7 +222,7 @@ export default function ClothesDetailModal({
           <>
             {/* 좌측: 이미지 */}
             <section css={leftSectionStyle}>
-              <div css={imageWrapperStyle}>
+              <div css={imageFillStyle}>
                 <ClothesImage
                   src={displayData.productImageUrl}
                   alt={displayData.productName}
@@ -284,8 +284,8 @@ const backdropStyle = css`
 
 const containerStyle = css`
   background: #fff;
-  width: 700px;
-  height: 500px;
+  width: 850px;
+  height: 550px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
@@ -310,11 +310,14 @@ const closeButtonStyle = css`
 const leftSectionStyle = css`
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  min-height: 0;
 `
 
-const imageWrapperStyle = css`
+const imageFillStyle = css`
   position: relative;
+  width: 100%;
+  height: 100%;
 `
 
 const rightSectionStyle = css`
