@@ -39,8 +39,8 @@ const cardStyle = css`
   display: flex;
   flex-direction: column;
   margin: 8px;
-  min-width: 200px;
-  min-height: 280px;
+  min-width: 220px;
+  min-height: 180px;
 `
 
 const thumbnailStyle = css`
