@@ -97,19 +97,20 @@ const clothesInfoStyle = css`
   gap: 16px;
   height: 100%;
   justify-content: space-between;
+  color: #e6e8eb;
 `
 
 const firstDividerStyle = css`
   border: none;
   height: 1px;
-  background: #e9ecef;
+  background: #2a2a2a;
   margin-right: 20px;
 `
 
 const dividerStyle = css`
   border: none;
   height: 1px;
-  background: #e9ecef;
+  background: #2a2a2a;
   margin: 0;
 `
 
@@ -127,15 +128,16 @@ const rowStyle = css`
 `
 
 const labelStyle = css`
-  font-weight: 600;
-  color: #495057;
+  font-weight: 800;
+  color: #a8e840;
   min-width: 60px;
-  border-bottom: 1px solid #666a6e;
+  border-bottom: 1px solid #2a2a2a;
   width: 10%;
+  letter-spacing: 0.02em;
 `
 
 const textStyle = css`
-  color: #212529;
+  color: #e6e8eb;
   text-align: right;
   font-weight: 700;
   flex: 1;
@@ -145,15 +147,15 @@ const textStyle = css`
 `
 
 const priceStyle = css`
-  color: #000000ff;
-  font-weight: 700;
+  color: #ffffff;
+  font-weight: 800;
   font-size: 1.1em;
   text-align: right;
   flex: 1;
 `
 
 const linkStyle = css`
-  color: #2f74beff;
+  color: #60a5fa;
   text-decoration: none;
   text-align: right;
   flex: 1;
@@ -162,7 +164,9 @@ const linkStyle = css`
   overflow-wrap: anywhere; /* 특수문자/긴 토큰 안전 분할 */
 
   &:hover {
+    color: #3b82f6;
     text-decoration: underline;
+    text-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
   }
 `
 
@@ -180,18 +184,28 @@ const tagsContainerStyle = css`
 `
 
 const tagStyle = css`
-  background: #e3f2fd;
-  color: #1976d2;
+  background: #111111;
+  color: #a8e840;
   padding: 6px 12px;
-  border-radius: 16px;
+  border-radius: 4px;
+  border: 1px solid #2a2a2a;
   font-size: 0.85em;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   min-height: 28px;
   line-height: 1;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    box-shadow: 0 0 12px rgba(168, 232, 64, 0.25);
+    transform: translateY(-1px);
+  }
 `
 
 const actionsStyle = css`
@@ -211,26 +225,31 @@ const actionButtonStyle = css`
 `
 
 const likeButtonStyle = css`
-  background: #f8f9fa;
-  color: #6c757d;
-  border: 2px solid #e9ecef;
+  background: #111111;
+  color: #60a5fa; /* 네온 블루 */
+  border: 1px solid #2a2a2a;
 
   &:hover {
-    background: #e9ecef;
+    color: #ff4444; /* 네온 레드 */
+    box-shadow: 0 0 12px rgba(255, 68, 68, 0.25);
   }
 `
 
 const likedButtonStyle = css`
-  background: #ffe6e6;
-  color: #dc3545;
-  border-color: #ffb3b3;
+  background: #111111;
+  color: #ff4444;
+  border-color: #2a2a2a;
 `
 
 const tryOnButtonStyle = css`
-  background: #1b7de7d0;
-  color: white;
+  background: #111111; /* 네온 다크 베이스 */
+  color: #a8e840; /* 네온 라임 텍스트 */
+  border: 1px solid #2a2a2a;
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0);
 
   &:hover {
-    background: #0052aaff;
+    background: #1a1a1a;
+    color: #60a5fa; /* 네온 블루 강조 */
+    box-shadow: 0 0 12px rgba(168, 232, 64, 0.25);
   }
 `

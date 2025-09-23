@@ -283,7 +283,7 @@ const backdropStyle = css`
 `
 
 const containerStyle = css`
-  background: #fff;
+  background: #0f0f10; /* 네온 컨셉 다크 베이스 */
   width: 850px;
   height: 550px;
   display: grid;
@@ -291,6 +291,11 @@ const containerStyle = css`
   gap: 24px;
   padding: 24px;
   position: relative;
+  border: 1px solid #1a1a1a;
+  border-radius: 0; /* 직각 스타일 */
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(168, 232, 64, 0.15);
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -303,8 +308,19 @@ const closeButtonStyle = css`
   right: 12px;
   border: none;
   background: transparent;
+  color: #a8e840; /* 네온 라임 */
   font-size: 20px;
   cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    color 0.2s ease,
+    text-shadow 0.2s ease;
+
+  &:hover {
+    color: #60a5fa; /* 네온 블루 */
+    transform: scale(1.05);
+    text-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
+  }
 `
 
 const leftSectionStyle = css`
@@ -330,66 +346,39 @@ const likeBtnStyle = css`
   position: absolute;
   top: 8px;
   right: 8px;
-  border: 2px solid transparent;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  border: 1px solid #2a2a2a;
+  background: #111111; /* 네온 다크 베이스 */
+  border-radius: 4px; /* 직각 무드 */
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease-in-out;
-  overflow: hidden;
-
-  &:before,
-  &:after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(45deg, #ff4444, #ff4444);
-    border-radius: 50%;
-    transition: transform 0.3s ease-in-out;
-  }
-
-  &:before {
-    transform: translateX(-100%);
-  }
-
-  &:after {
-    transform: translateX(100%);
-  }
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.12s ease;
 
   &:hover {
-    transform: scale(1.3);
-    box-shadow: 0 4px 16px rgba(255, 68, 68, 0.5);
-    border: 2px solid #ff4444;
-
-    &:before {
-      transform: translateX(0%);
-    }
-
-    &:after {
-      transform: translateX(0%);
-    }
+    transform: translateY(-1px);
+    box-shadow: 0 0 12px rgba(96, 165, 250, 0.25);
   }
 `
 
 const likeIconStyle = (liked: boolean) => css`
-  font-size: 14px;
-  color: ${liked ? '#fa5252' : '#adb5bd'};
-  transition: all 0.3s ease-in-out;
+  font-size: 16px;
+  color: ${liked
+    ? '#ff4444'
+    : '#60a5fa'}; /* liked: 네온 레드, default: 네온 블루 */
+  transition:
+    color 0.2s ease,
+    transform 0.12s ease,
+    filter 0.2s ease;
   position: relative;
-  z-index: 1;
 
   button:hover & {
-    color: white;
-    transform: scale(1.2);
-    filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5));
   }
 `
 

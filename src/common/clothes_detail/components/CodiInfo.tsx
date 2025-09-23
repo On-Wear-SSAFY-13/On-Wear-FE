@@ -44,7 +44,7 @@ export default function CodiDetail({
           ]}
           onClick={() => onChangeViewMode('upper')}
         >
-          {viewMode === 'upper' ? <span>UPPER</span> : <span>U</span>}
+          {viewMode === 'upper' ? <span>UPPER</span> : <span>UPPER</span>}
         </button>
         <button
           css={[
@@ -53,7 +53,7 @@ export default function CodiDetail({
           ]}
           onClick={() => onChangeViewMode('lower')}
         >
-          {viewMode === 'lower' ? <span>LOWER</span> : <span>L</span>}
+          {viewMode === 'lower' ? <span>LOWER</span> : <span>LOWER</span>}
         </button>
       </div>
       <div css={metaStyle}>
@@ -105,27 +105,31 @@ const codiInfoStyle = css`
   gap: 16px;
   height: 100%;
   justify-content: space-between;
+  color: #e6e8eb;
 `
 
 const sliderContainerStyle = css`
   display: flex;
   align-items: center;
-  background: #f5f5f5;
-  border-radius: 18px;
-  padding: 3px;
+  background: #111111;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  padding: 4px;
   position: relative;
   justify-content: flex-start;
   width: fit-content;
+  height: 34px;
+  margin-bottom: 8px;
 `
 
 const sliderTrackStyle = css`
   position: absolute;
-  top: 3px;
-  left: 3px;
-  right: 3px;
-  bottom: 3px;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
   background: transparent;
-  border-radius: 15px;
+  border-radius: 4px;
   pointer-events: none;
 `
 
@@ -133,16 +137,20 @@ const sliderThumbStyle = css`
   position: absolute;
   top: 0;
   left: 0;
-  width: 60%;
+  width: 50%;
   height: 100%;
-  background: #fff;
-  border-radius: 16px;
-  transition: transform 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #1a1a1a;
+  border-radius: 4px;
+  transition: transform 0.25s ease;
+  box-shadow:
+    inset 0 0 0 1px #2a2a2a,
+    0 0 0 rgba(168, 232, 64, 0);
+  z-index: 0; /* 버튼 텍스트가 위에 오도록 */
+  pointer-events: none;
 `
 
 const sliderThumbActiveStyle = css`
-  transform: translateX(66.67%);
+  transform: translateX(100%);
 `
 
 const sliderButtonStyle = css`
@@ -150,34 +158,38 @@ const sliderButtonStyle = css`
   border: none;
   background: transparent;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-  color: #666;
+  font-weight: 700;
+  font-size: 12px;
+  color: #adb5bd;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   transition: color 0.3s ease;
   position: relative;
   z-index: 1;
-  border-radius: 14px;
-  min-width: 60px;
+  border-radius: 4px;
+  min-width: 80px;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 1;
 `
 
 const sliderButtonActiveStyle = css`
-  color: #333;
+  color: #a8e840;
+  text-shadow: 0 0 8px rgba(168, 232, 64, 0.35);
 `
 
 const firstDividerStyle = css`
   border: none;
   height: 1px;
-  background: #e9ecef;
+  background: #2a2a2a;
   margin-right: 20px;
 `
 
 const dividerStyle = css`
   border: none;
   height: 1px;
-  background: #e9ecef;
+  background: #2a2a2a;
   margin: 0;
 `
 
@@ -195,15 +207,16 @@ const rowStyle = css`
 `
 
 const labelStyle = css`
-  font-weight: 600;
-  color: #495057;
+  font-weight: 800;
+  color: #a8e840;
   min-width: 60px;
-  border-bottom: 1px solid #666a6e;
+  border-bottom: 1px solid #2a2a2a;
   width: 10%;
+  letter-spacing: 0.02em;
 `
 
 const textStyle = css`
-  color: #212529;
+  color: #e6e8eb;
   text-align: right;
   font-weight: 700;
   flex: 1;
@@ -213,15 +226,15 @@ const textStyle = css`
 `
 
 const priceStyle = css`
-  color: #000000ff;
-  font-weight: 700;
+  color: #ffffff;
+  font-weight: 800;
   font-size: 1.1em;
   text-align: right;
   flex: 1;
 `
 
 const linkStyle = css`
-  color: #2f74beff;
+  color: #60a5fa;
   text-decoration: none;
   text-align: right;
   flex: 1;
@@ -230,7 +243,9 @@ const linkStyle = css`
   overflow-wrap: anywhere;
 
   &:hover {
+    color: #3b82f6;
     text-decoration: underline;
+    text-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
   }
 `
 
@@ -248,18 +263,28 @@ const tagsContainerStyle = css`
 `
 
 const tagStyle = css`
-  background: #e3f2fd;
-  color: #1976d2;
+  background: #111111;
+  color: #a8e840;
   padding: 6px 12px;
-  border-radius: 16px;
+  border-radius: 4px;
+  border: 1px solid #2a2a2a;
   font-size: 0.85em;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
   min-height: 28px;
   line-height: 1;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.1s ease;
+
+  &:hover {
+    box-shadow: 0 0 12px rgba(168, 232, 64, 0.25);
+    transform: translateY(-1px);
+  }
 `
 
 const bottomSectionStyle = css`

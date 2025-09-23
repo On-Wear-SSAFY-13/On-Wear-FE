@@ -286,7 +286,7 @@ const backdropStyle = css`
 `
 
 const containerStyle = css`
-  background: #fff;
+  background: #0f0f10; /* 네온 컨셉 다크 베이스 */
   width: 850px;
   height: 550px;
   display: grid;
@@ -294,6 +294,11 @@ const containerStyle = css`
   gap: 24px;
   padding: 24px;
   position: relative;
+  border: 1px solid #1a1a1a;
+  border-radius: 0;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.5),
+    0 0 24px rgba(168, 232, 64, 0.15);
 
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
@@ -306,8 +311,19 @@ const closeButtonStyle = css`
   right: 12px;
   border: none;
   background: transparent;
+  color: #a8e840;
   font-size: 20px;
   cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    color 0.2s ease,
+    text-shadow 0.2s ease;
+
+  &:hover {
+    color: #60a5fa;
+    transform: scale(1.05);
+    text-shadow: 0 0 8px rgba(96, 165, 250, 0.6);
+  }
 `
 
 const leftSectionStyle = css`
