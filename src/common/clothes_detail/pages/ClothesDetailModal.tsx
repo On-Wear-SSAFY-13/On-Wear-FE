@@ -203,17 +203,56 @@ export default function ClothesDetailModal({
     }
   }
 
-  const handleTryOn = () => {
+  const handleTryOn = async () => {
     // 로그인 상태가 아닐 때는 시착하기 기능 비활성화
     if (!isLoggedIn) {
       setShowLoginToast(true)
       return
     }
 
-    // 모달 닫기
-    onClose()
-    // 마이페이지로 이동
-    navigate('/mypage')
+    try {
+      // 찜이 안 되어 있다면 자동으로 찜 처리
+      if (!isLiked) {
+        const response = await toggleProductLike(data.productId)
+        if (response.success) {
+          setIsLiked(true)
+          if (onLikeChange) {
+            onLikeChange(data.productId, true)
+          }
+
+          // 세션 스토리지에 찜하기 로그 저장 (메인/핫아이템과 동일 패턴)
+          const existingLogs: LikeActionLog[] = JSON.parse(
+            sessionStorage.getItem('liked_products') || '[]',
+          )
+
+          const newLog: LikeActionLog = {
+            userId: member?.memberId || 0,
+            timestamp: new Date().toISOString(),
+            actionType: 'like',
+            productId: data.productId,
+            searchTerm: null,
+          }
+
+          const updatedLogs = [...existingLogs, newLog]
+          sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+
+          if (updatedLogs.length >= 5) {
+            try {
+              await sendUserMetrics(updatedLogs)
+              sessionStorage.removeItem('liked_products')
+            } catch (error) {
+              console.error('서버 저장 중 오류 발생:', error)
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error('TRY ON 중 찜하기 자동 처리 실패:', err)
+    } finally {
+      // 모달 닫기 후 마이페이지로 이동
+      onClose()
+      navigate('/mypage')
+    }
   }
 
   if (!open) return null
