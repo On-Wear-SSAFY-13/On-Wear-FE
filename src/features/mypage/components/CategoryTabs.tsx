@@ -123,6 +123,7 @@ const CategoryTabs = ({
 }
 
 const CategoryTabContainer = styled.div`
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -166,6 +167,7 @@ const CategoryTabContainer = styled.div`
     gap: 8px;
     flex-direction: column;
     align-items: stretch;
+    justify-content: center;
   }
 `
 
@@ -174,71 +176,44 @@ const CategoryTabButtons = styled.div`
   gap: 10px;
   align-items: center;
   justify-content: center;
-  margin-bottom: 20px;
 `
 
 const CategoryTab = styled.button<{ $active?: boolean }>`
   padding: 8px 20px;
   border: none;
-  border-radius: 20px;
-  background: ${(props) =>
-    props.$active
-      ? 'linear-gradient(145deg, #667eea 0%, #764ba2 100%)'
-      : 'rgba(255, 255, 255, 0.15)'};
-  color: ${(props) => (props.$active ? 'white' : '#999')};
+  background: ${(props) => (props.$active ? '#6c757d' : '#f8f9fa')};
+  color: ${(props) => (props.$active ? 'white' : '#495057')};
   font-family: 'NanumSquare', sans-serif;
   font-weight: ${(props) => (props.$active ? 700 : 500)};
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: ${(props) =>
-    props.$active
-      ? '0 4px 15px rgba(102, 126, 234, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-      : '0 2px 10px rgba(0, 0, 0, 0.1)'};
-  position: relative;
-  overflow: hidden;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.2),
-      transparent
-    );
-    transition: left 0.5s;
-  }
+  border: 1px solid ${(props) => (props.$active ? '#6c757d' : '#dee2e6')};
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: ${(props) =>
-      props.$active
-        ? '0 6px 20px rgba(102, 126, 234, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
-        : '0 4px 15px rgba(0, 0, 0, 0.15)'};
-
-    &::before {
-      left: 100%;
-    }
+    background: ${(props) => (props.$active ? '#5a6268' : '#e9ecef')};
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   }
 
   &:active {
-    transform: translateY(0);
+    transform: translateY(1px);
   }
 `
 
 const CoordinationButton = styled.div`
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
+  justify-content: flex-end;
 
   /* 모바일에서는 전체 너비 사용 */
   @media (max-width: 480px) {
+    position: static;
+    transform: none;
     width: 100%;
     justify-content: center;
   }
@@ -309,9 +284,8 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   letter-spacing: 1.5px;
   overflow: hidden;
-  background: ${(props) => getLogoGradient(props.colorIndex)};
+  background: ${(props) => getCleanButtonColor(props.colorIndex)};
   border: none;
-  border-radius: 12px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
   width: ${(props) => props.width};
   height: 40px;
@@ -320,32 +294,27 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   font-weight: 600;
   opacity: ${(props) => (props.disabled ? 0.5 : 1)};
   pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
-  box-shadow: 0 4px 15px
-    ${(props) => `rgba(${hexToRgb(getBorderColor(props.colorIndex))}, 0.2)`};
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   white-space: nowrap;
   z-index: 1;
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px
-      ${(props) => `rgba(${hexToRgb(getBorderColor(props.colorIndex))}, 0.3)`};
-    filter: brightness(1.1);
+    background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(0px);
+    transform: translateY(1px);
     transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 3px
-      ${(props) => `rgba(${hexToRgb(getBorderColor(props.colorIndex))}, 0.4)`};
+    box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.3);
   }
 
   &:focus:not(:focus-visible) {
-    box-shadow: 0 4px 15px
-      ${(props) => `rgba(${hexToRgb(getBorderColor(props.colorIndex))}, 0.2)`};
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 
   /* Respect user's motion preferences */
@@ -376,42 +345,30 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   }
 `
 
-// Function to get logo-based gradient colors
-const getLogoGradient = (index: number): string => {
-  const gradients = [
-    'linear-gradient(135deg, #274bc9 0%, #3b82f6 50%, #93c5fd 100%)', // 기본 로고 색상
-    'linear-gradient(135deg, #1e40af 0%, #274bc9 50%, #3b82f6 100%)', // 어두운 톤
-    'linear-gradient(135deg, #3b82f6 0%, #60a5fa 50%, #93c5fd 100%)', // 밝은 톤
-    'linear-gradient(135deg, #274bc9 0%, #60a5fa 50%, #dbeafe 100%)', // 중간 톤
-    'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #93c5fd 100%)', // 진한 톤
-    'linear-gradient(135deg, #2563eb 0%, #60a5fa 50%, #bfdbfe 100%)', // 밝은 중간 톤
+// Function to get clean flat button colors
+const getCleanButtonColor = (index: number): string => {
+  const colors = [
+    '#6c757d', // 기본 회색
+    '#3b82f6', // 파란색 (코디 선택용)
+    '#dc3545', // 빨간색 (삭제용)
+    '#28a745', // 초록색 (저장용)
+    '#ffc107', // 노란색
+    '#17a2b8', // 청록색
   ]
-  return gradients[index % gradients.length]
+  return colors[index % colors.length]
 }
 
-// Function to get border color (middle color of gradient)
-const getBorderColor = (index: number): string => {
-  const borderColors = [
-    '#3b82f6', // 기본 로고의 중간 색상
-    '#274bc9', // 어두운 톤의 중간 색상
-    '#60a5fa', // 밝은 톤의 중간 색상
-    '#60a5fa', // 중간 톤의 중간 색상
-    '#3b82f6', // 진한 톤의 중간 색상
-    '#60a5fa', // 밝은 중간 톤의 중간 색상
+// Function to get clean button hover colors
+const getCleanButtonHoverColor = (index: number): string => {
+  const colors = [
+    '#5a6268', // 기본 회색 호버
+    '#2563eb', // 파란색 호버
+    '#c82333', // 빨간색 호버
+    '#218838', // 초록색 호버
+    '#e0a800', // 노란색 호버
+    '#138496', // 청록색 호버
   ]
-  return borderColors[index % borderColors.length]
-}
-
-// Helper function to convert hex to rgb
-const hexToRgb = (hex: string): string => {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  if (!result) return '0, 0, 0'
-
-  const r = parseInt(result[1], 16)
-  const g = parseInt(result[2], 16)
-  const b = parseInt(result[3], 16)
-
-  return `${r}, ${g}, ${b}`
+  return colors[index % colors.length]
 }
 
 export default CategoryTabs

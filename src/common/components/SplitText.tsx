@@ -37,7 +37,7 @@ const SplitText: React.FC<SplitTextProps> = ({
   tag = 'p',
   onLetterAnimationComplete,
 }) => {
-  const ref = useRef<HTMLElement>(null)
+  const ref = useRef<HTMLParagraphElement>(null)
   const animationCompletedRef = useRef(false)
   const [fontsLoaded, setFontsLoaded] = useState<boolean>(false)
 
@@ -63,7 +63,7 @@ const SplitText: React.FC<SplitTextProps> = ({
         try {
           el._rbsplitInstance.revert()
         } catch {
-          // 안전하게 무시: revert 실패 시에도 계속 진행
+          // revert 실패 시 무시 - 인스턴스가 이미 정리되었을 수 있음
         }
         el._rbsplitInstance = undefined
       }
@@ -79,7 +79,6 @@ const SplitText: React.FC<SplitTextProps> = ({
             ? `-=${Math.abs(marginValue)}${marginUnit}`
             : `+=${marginValue}${marginUnit}`
       const start = `top ${startPct}%${sign}`
-
       let targets: Element[] = []
       const assignTargets = (self: GSAPSplitText) => {
         if (splitType.includes('chars') && self.chars.length)
@@ -90,7 +89,6 @@ const SplitText: React.FC<SplitTextProps> = ({
           targets = self.lines
         if (!targets.length) targets = self.chars || self.words || self.lines
       }
-
       const splitInstance = new GSAPSplitText(el, {
         type: splitType,
         smartWrap: true,
@@ -126,9 +124,7 @@ const SplitText: React.FC<SplitTextProps> = ({
           )
         },
       })
-
       el._rbsplitInstance = splitInstance
-
       return () => {
         ScrollTrigger.getAll().forEach((st) => {
           if (st.trigger === el) st.kill()
@@ -136,7 +132,7 @@ const SplitText: React.FC<SplitTextProps> = ({
         try {
           splitInstance.revert()
         } catch {
-          // 안전하게 무시: revert 실패 시에도 계속 진행
+          // revert 실패 시 무시 - 인스턴스가 이미 정리되었을 수 있음
         }
         el._rbsplitInstance = undefined
       }
@@ -169,91 +165,51 @@ const SplitText: React.FC<SplitTextProps> = ({
       willChange: 'transform, opacity',
     }
     const classes = `split-parent ${className}`
-
     switch (tag) {
       case 'h1':
         return (
-          <h1
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h1 ref={ref} style={style} className={classes}>
             {text}
           </h1>
         )
       case 'h2':
         return (
-          <h2
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h2 ref={ref} style={style} className={classes}>
             {text}
           </h2>
         )
       case 'h3':
         return (
-          <h3
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h3 ref={ref} style={style} className={classes}>
             {text}
           </h3>
         )
       case 'h4':
         return (
-          <h4
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h4 ref={ref} style={style} className={classes}>
             {text}
           </h4>
         )
       case 'h5':
         return (
-          <h5
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h5 ref={ref} style={style} className={classes}>
             {text}
           </h5>
         )
       case 'h6':
         return (
-          <h6
-            ref={ref as React.RefObject<HTMLHeadingElement>}
-            style={style}
-            className={classes}
-          >
+          <h6 ref={ref} style={style} className={classes}>
             {text}
           </h6>
         )
-      case 'span':
-        return (
-          <span
-            ref={ref as React.RefObject<HTMLSpanElement>}
-            style={style}
-            className={classes}
-          >
-            {text}
-          </span>
-        )
       default:
         return (
-          <p
-            ref={ref as React.RefObject<HTMLParagraphElement>}
-            style={style}
-            className={classes}
-          >
+          <p ref={ref} style={style} className={classes}>
             {text}
           </p>
         )
     }
   }
-
   return renderTag()
 }
 

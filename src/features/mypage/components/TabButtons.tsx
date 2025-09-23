@@ -41,60 +41,45 @@ const TabButtonsWrapper = styled.div`
 `
 
 const Tab = styled.button<{ $active?: boolean }>`
-  padding: 12px 32px;
-  border: ${(props) =>
-    props.$active ? '2px solid #0066ff' : '2px solid transparent'};
-  border-radius: 8px;
-  background: ${(props) =>
-    props.$active
-      ? 'linear-gradient(145deg, #0066ff 0%, #0080ff 100%)'
-      : 'rgba(255, 255, 255, 0.1)'};
-  color: ${(props) => (props.$active ? 'white' : '#666')};
+  padding: 16px 32px;
+  border: none;
+  background: ${(props) => (props.$active ? '#f8f9fa' : 'transparent')};
+  color: ${(props) => (props.$active ? '#212529' : '#6c757d')};
   font-family: 'NanumSquare', sans-serif;
-  font-weight: ${(props) => (props.$active ? 800 : 600)};
+  font-weight: ${(props) => (props.$active ? '700' : '500')};
   font-size: 16px;
-  letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(10px);
-  box-shadow: ${(props) =>
-    props.$active
-      ? '0 8px 24px rgba(0, 102, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)'
-      : '0 4px 12px rgba(0, 0, 0, 0.1)'};
+  transition: all 0.3s ease;
   position: relative;
-  overflow: hidden;
   text-transform: uppercase;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.2),
-      transparent
-    );
-    transition: left 0.5s;
-  }
+  letter-spacing: 0.5px;
+  border-radius: 8px;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: ${(props) =>
-      props.$active
-        ? '0 12px 32px rgba(0, 102, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3)'
-        : '0 8px 24px rgba(0, 0, 0, 0.15)'};
-
-    &::before {
-      left: 100%;
-    }
+    color: #212529;
+    background: #f8f9fa;
   }
 
-  &:active {
-    transform: translateY(0);
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: ${(props) => (props.$active ? '60%' : '0')};
+    height: 2px;
+    background: #212529;
+    transition: width 0.3s ease;
+    border-radius: 1px;
+  }
+
+  &:hover::after {
+    width: 60%;
+  }
+
+  @media (max-width: 768px) {
+    padding: 12px 24px;
+    font-size: 14px;
   }
 `
 

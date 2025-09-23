@@ -419,7 +419,7 @@ const MyPageContent = () => {
       !selectedMannequin ||
       selectedMannequin.mannequinImageUrl === 'default_mannequin_image'
     ) {
-      warning('삭제할 마네킹 이미지가 없습니다.')
+      warning('삭제 불가', '삭제할 마네킹 이미지가 없습니다.')
       return
     }
 
@@ -440,15 +440,16 @@ const MyPageContent = () => {
       // 즉시 디폴트 마네킹 이미지로 UI 업데이트
       setMannequinImage(defaultMannequinImage)
 
-      success('마네킹 이미지가 삭제되었습니다.')
+      success('삭제 완료', '마네킹 이미지가 삭제되었습니다.')
     } catch (error) {
       console.error('마네킹 이미지 삭제 실패:', error)
       if (error instanceof AxiosError) {
         showError(
+          '삭제 실패',
           `마네킹 이미지 삭제에 실패했습니다: ${error.response?.data?.message || error.message}`,
         )
       } else {
-        showError('마네킹 이미지 삭제에 실패했습니다.')
+        showError('삭제 실패', '마네킹 이미지 삭제에 실패했습니다.')
       }
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'delete', value: false })
@@ -494,14 +495,17 @@ const MyPageContent = () => {
 
   const processUploadedFile = async (file: File) => {
     if (!file) {
-      warning('파일이 선택되지 않았습니다.')
+      warning('파일 선택 필요', '파일이 선택되지 않았습니다.')
       return
     }
 
     // 파일 유효성 검사
     const validation = validateFile(file)
     if (!validation.isValid) {
-      warning(validation.message)
+      warning(
+        '파일 검증 실패',
+        validation.message || '파일 유효성 검사에 실패했습니다.',
+      )
       return
     }
 
@@ -517,7 +521,10 @@ const MyPageContent = () => {
 
       // 현재 선택된 마네킹 ID 확인
       if (mannequins.length === 0) {
-        warning('마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.')
+        warning(
+          '잠시만 기다려주세요',
+          '마네킹 목록을 불러오는 중입니다. 잠시 후 다시 시도해주세요.',
+        )
         return
       }
 
@@ -541,7 +548,7 @@ const MyPageContent = () => {
         }
         setMannequins(updatedMannequins)
 
-        success('마네킹 이미지가 성공적으로 변경되었습니다!')
+        success('업로드 완료', '마네킹 이미지가 성공적으로 변경되었습니다!')
         uiDispatch({ type: 'TOGGLE_MODAL', modal: 'upload', value: false })
       }
     } catch (error: unknown) {
@@ -578,7 +585,7 @@ const MyPageContent = () => {
         errorMessage = `에러 코드: ${errorCode}`
       }
 
-      showError(errorMessage)
+      showError('업로드 실패', errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'upload', value: false })
     }
@@ -681,7 +688,7 @@ const MyPageContent = () => {
 
       const selectedMannequin = mannequins[selectedMannequinIndex]
       if (!selectedMannequin) {
-        warning('마네킹을 선택해주세요.')
+        warning('마네킹 선택 필요', '마네킹을 선택해주세요.')
         return
       }
 
@@ -779,7 +786,7 @@ const MyPageContent = () => {
         }
       }
 
-      showError(errorMessage)
+      showError('시착 실패', errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'tryOn', value: false })
     }
@@ -822,7 +829,7 @@ const MyPageContent = () => {
     // 유효성 검사
     const validation = validateCoordinationData(uiState.selection.items)
     if (!validation.isValid) {
-      warning(validation.message)
+      warning('유효성 검사 실패', validation.message)
       return
     }
 
@@ -833,7 +840,7 @@ const MyPageContent = () => {
       const result = await saveCoordination(uiState.selection.items)
 
       if (result.success) {
-        success(result.message || '코디가 저장되었습니다!')
+        success('저장 완료', result.message || '코디가 저장되었습니다!')
 
         // 저장 후 처리
         uiDispatch({ type: 'SET_SELECTION_MODE', value: false }) // 선택 모드 종료
@@ -847,7 +854,7 @@ const MyPageContent = () => {
       console.error('코디 저장 실패:', error)
       const errorMessage =
         error instanceof Error ? error.message : '코디 저장에 실패했습니다'
-      showError(errorMessage)
+      showError('코디 저장 실패', errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'save', value: false })
     }
@@ -888,7 +895,7 @@ const MyPageContent = () => {
 
     const selectedIds = uiState.deleteMode.selectedCodiIds
     if (selectedIds.length === 0) {
-      warning('삭제할 코디를 선택해주세요.')
+      warning('선택 필요', '삭제할 코디를 선택해주세요.')
       return
     }
 
@@ -912,10 +919,14 @@ const MyPageContent = () => {
       if (successful > 0) {
         if (failed.length > 0) {
           warning(
+            '부분 삭제 완료',
             `${successful}개 코디가 삭제되었습니다. ${failed.length}개 코디는 삭제에 실패했습니다.`,
           )
         } else {
-          success(`${successful}개 코디가 성공적으로 삭제되었습니다.`)
+          success(
+            '삭제 완료',
+            `${successful}개 코디가 성공적으로 삭제되었습니다.`,
+          )
         }
 
         // 삭제 후 처리
@@ -931,11 +942,11 @@ const MyPageContent = () => {
           firstError.status === 'rejected'
             ? firstError.reason.message
             : '코디 삭제에 실패했습니다.'
-        showError(errorMessage)
+        showError('코디 삭제 실패', errorMessage)
       }
     } catch (error) {
       console.error('코디 삭제 실패:', error)
-      showError('코디 삭제 중 오류가 발생했습니다.')
+      showError('삭제 오류', '코디 삭제 중 오류가 발생했습니다.')
     } finally {
       uiDispatch({
         type: 'SET_LOADING',
@@ -1028,7 +1039,7 @@ const MyPageContent = () => {
       )
 
       if (!coordinationItem) {
-        showError('코디 정보를 찾을 수 없습니다.')
+        showError('코디 조회 실패', '코디 정보를 찾을 수 없습니다.')
         return
       }
 
@@ -1044,7 +1055,7 @@ const MyPageContent = () => {
           coordinationItem.upperId || coordinationItem.lowerId
 
         if (!singleProductId) {
-          showError('상품 정보를 찾을 수 없습니다.')
+          showError('상품 조회 실패', '상품 정보를 찾을 수 없습니다.')
           return
         }
 
@@ -1069,11 +1080,11 @@ const MyPageContent = () => {
               value: true,
             })
           } else {
-            showError('상품 정보를 불러오는데 실패했습니다.')
+            showError('상품 로드 실패', '상품 정보를 불러오는데 실패했습니다.')
           }
         } catch (error) {
           console.error('단일 상품 정보 조회 실패:', error)
-          showError('상품 정보를 불러오는데 실패했습니다.')
+          showError('상품 로드 실패', '상품 정보를 불러오는데 실패했습니다.')
         }
       } else if (isFullCoordination) {
         // 전체 코디인 경우: CodiDetailModal 사용 (찜하기 정보 API 연동)
@@ -1165,7 +1176,7 @@ const MyPageContent = () => {
           uiDispatch({ type: 'TOGGLE_MODAL', modal: 'codiDetail', value: true })
         } catch (error) {
           console.error('전체 코디 정보 조회 실패:', error)
-          showError('코디 정보를 불러오는데 실패했습니다.')
+          showError('코디 로드 실패', '코디 정보를 불러오는데 실패했습니다.')
         }
       }
     }
@@ -1261,7 +1272,7 @@ const MyPageContent = () => {
       let imageUrl = mannequinImage
 
       if (!imageUrl || isDefaultMannequinImage(imageUrl)) {
-        warning('다운로드할 마네킹 이미지가 없습니다.')
+        warning('다운로드 불가', '다운로드할 마네킹 이미지가 없습니다.')
         return
       }
 
@@ -1358,7 +1369,7 @@ const MyPageContent = () => {
           '이미지 서버 설정으로 인해 다운로드에 실패했습니다. 우클릭하여 "이미지를 다른 이름으로 저장"을 시도해 보세요.'
       }
 
-      showError(errorMessage)
+      showError('다운로드 실패', errorMessage)
     } finally {
       uiDispatch({ type: 'SET_LOADING', key: 'download', value: false })
     }
@@ -1372,14 +1383,18 @@ const MyPageContent = () => {
           text={`${member?.memberName || '사용자'}님의 Fitting Room`}
           tag="h1"
           className="fitting-room-title"
-          delay={80}
-          duration={0.8}
+          delay={100}
+          duration={0.6}
           ease="power3.out"
           splitType="chars"
-          from={{ opacity: 0, y: 50, rotateX: -90 }}
-          to={{ opacity: 1, y: 0, rotateX: 0 }}
-          threshold={0.2}
+          from={{ opacity: 0, y: 40 }}
+          to={{ opacity: 1, y: 0 }}
+          threshold={0.1}
+          rootMargin="-100px"
           textAlign="center"
+          onLetterAnimationComplete={() =>
+            console.log('All letters have animated!')
+          }
         />
       </HeaderSection>
       <MainContent>
@@ -1511,24 +1526,8 @@ const MyPageContainer = styled.div`
   width: auto;
   min-height: 100vh;
   margin: 0;
-  padding: 24px;
-  background:
-    radial-gradient(
-      circle at 20% 80%,
-      rgba(168, 232, 64, 0.15) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 80% 20%,
-      rgba(255, 107, 107, 0.1) 0%,
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at 40% 40%,
-      rgba(78, 205, 196, 0.08) 0%,
-      transparent 50%
-    ),
-    linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 30%, #2a2a2a 70%, #1a1a1a 100%);
+  padding: 16px;
+  background: #fafafa;
   border: none;
   border-radius: 0;
   overflow: hidden;
@@ -1538,149 +1537,58 @@ const MyPageContainer = styled.div`
     left: 200px;
   }
 
-  /* 네온 글로우 효과 */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(
-      circle at 50% 50%,
-      rgba(168, 232, 64, 0.05) 0%,
-      transparent 70%
-    );
-    pointer-events: none;
-    z-index: 0;
-    animation: pulseGlow 4s ease-in-out infinite;
-  }
-
-  /* 모든 직접 자식들이 배경 위에 표시되도록 */
   > * {
     position: relative;
     z-index: 1;
-  }
-
-  @keyframes pulseGlow {
-    0%,
-    100% {
-      opacity: 0.3;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.8;
-      transform: scale(1.1);
-    }
   }
 `
 
 const MainContent = styled.div`
   display: flex;
   width: 100%;
-  height: calc(100vh - 100px);
-  min-height: 400px;
-  padding-bottom: 20px;
-  gap: 0; /* 간격 제거로 매거진 느낌 */
-  overflow: hidden;
+  height: calc(100vh - 160px);
+  min-height: 500px;
+  max-height: 700px;
+  gap: 24px;
+  overflow: visible;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.08);
+  padding: 16px;
 
-  /* 반응형 최대 높이 설정 - 모든 화면에서 컴팩트하게 */
-  /* 매우 큰 화면 (1600px 이상) */
-  @media (min-width: 1600px) {
-    max-height: 1200px; /* 큰 화면에서도 제한 */
-  }
-
-  /* 큰 화면 (1440px-1599px) */
-  @media (min-width: 1440px) and (max-width: 1599px) {
-    max-height: 1050px;
-  }
-
-  /* 중간 큰 화면 (1200px-1439px) */
-  @media (min-width: 1200px) and (max-width: 1439px) {
-    max-height: 950px;
-  }
-
-  /* 표준 화면 (1024px-1199px) */
-  @media (min-width: 1024px) and (max-width: 1199px) {
-    max-height: 850px;
-  }
-
-  /* 기본 화면 (1024px 미만) */
   @media (max-width: 1023px) {
-    max-height: 750px;
     flex-direction: column;
-    height: auto; /* 모바일에서는 자동 높이 */
+    gap: 16px;
+    padding: 12px;
   }
 
   @media (max-width: 1024px) {
     flex-direction: column;
-    height: auto; /* 모바일에서는 자동 높이 */
   }
 `
 
 const ModelSection = styled.div`
-  flex: 35; /* 3.5 비율 */
+  flex: 0 0 35%;
+  flex-shrink: 0;
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0px;
   position: relative;
-  min-width: 0;
-  background:
-    linear-gradient(135deg, rgba(0, 0, 0, 0.9) 0%, rgba(20, 20, 20, 0.8) 100%),
-    radial-gradient(
-      circle at 30% 70%,
-      rgba(168, 232, 64, 0.1) 0%,
-      transparent 50%
-    );
-  backdrop-filter: blur(20px);
-  border-right: 2px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset -2px 0 0 rgba(168, 232, 64, 0.3),
-    0 0 30px rgba(0, 0, 0, 0.5);
+  min-width: 280px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
   overflow: hidden;
   transition: all 0.3s ease;
 
-  /* 패션 매거진 스타일 강조선 */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 1px;
-    height: 100%;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(168, 232, 64, 0.8) 20%,
-      rgba(168, 232, 64, 0.4) 50%,
-      rgba(168, 232, 64, 0.8) 80%,
-      transparent 100%
-    );
-    z-index: 2;
-  }
-
   &:hover {
-    box-shadow:
-      inset -3px 0 0 rgba(168, 232, 64, 0.5),
-      0 0 40px rgba(168, 232, 64, 0.1);
-
-    &::before {
-      background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(168, 232, 64, 1) 20%,
-        rgba(168, 232, 64, 0.6) 50%,
-        rgba(168, 232, 64, 1) 80%,
-        transparent 100%
-      );
-    }
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
   }
 
   @media (max-width: 1024px) {
     width: 100%;
     align-items: center;
-    height: auto;
     margin-bottom: 0;
   }
 `
@@ -1699,29 +1607,24 @@ const ResetButton = styled.button`
   right: 20px;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(168, 232, 64, 0.3);
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  color: #a8e840;
+  border: 1px solid #e9ecef;
+  background: #ffffff;
+  color: #6c757d;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   z-index: 12;
 
   &:hover {
-    background: rgba(168, 232, 64, 0.2);
-    border-color: rgba(168, 232, 64, 0.6);
-    color: #ffffff;
-    transform: rotate(180deg) scale(1.1);
-    box-shadow:
-      0 6px 20px rgba(0, 0, 0, 0.3),
-      0 0 15px rgba(168, 232, 64, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: #f8f9fa;
+    border-color: #dee2e6;
+    color: #495057;
+    transform: rotate(180deg) scale(1.05);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   }
 
   &:active {
@@ -1742,72 +1645,27 @@ const ResetButton = styled.button`
 `
 
 const SidePanel = styled.div`
-  flex: 65; /* 6.5 비율 */
+  flex: 1;
   height: 100%;
   display: flex;
   flex-direction: column;
-  background:
-    linear-gradient(
-      135deg,
-      rgba(15, 15, 15, 0.95) 0%,
-      rgba(25, 25, 25, 0.9) 100%
-    ),
-    radial-gradient(
-      circle at 70% 30%,
-      rgba(78, 205, 196, 0.08) 0%,
-      transparent 50%
-    );
-  backdrop-filter: blur(20px);
-  border-left: 2px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 2px 0 0 rgba(78, 205, 196, 0.3),
-    0 0 30px rgba(0, 0, 0, 0.5);
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
   position: relative;
-  min-width: 0;
+  min-width: 400px;
   overflow: hidden;
   transition: all 0.3s ease;
 
-  /* 패션 매거진 스타일 강조선 */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 100%;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(78, 205, 196, 0.8) 20%,
-      rgba(78, 205, 196, 0.4) 50%,
-      rgba(78, 205, 196, 0.8) 80%,
-      transparent 100%
-    );
-    z-index: 2;
-  }
-
   &:hover {
-    box-shadow:
-      inset 3px 0 0 rgba(78, 205, 196, 0.5),
-      0 0 40px rgba(78, 205, 196, 0.1);
-
-    &::before {
-      background: linear-gradient(
-        to bottom,
-        transparent 0%,
-        rgba(78, 205, 196, 1) 20%,
-        rgba(78, 205, 196, 0.6) 50%,
-        rgba(78, 205, 196, 1) 80%,
-        transparent 100%
-      );
-    }
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
   }
 
   @media (max-width: 1024px) {
     width: 100%;
     margin-top: 0;
     padding: 16px;
-    height: auto;
   }
 
   @media (max-width: 768px) {
@@ -1818,115 +1676,39 @@ const SidePanel = styled.div`
 const TabsContainer = styled.div`
   flex-shrink: 0;
   z-index: 10;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.7) 0%,
-    rgba(20, 20, 20, 0.5) 100%
-  );
-  backdrop-filter: blur(15px);
-  border-bottom: 2px solid rgba(78, 205, 196, 0.2);
-  padding: 20px 20px 16px 20px;
+  background: #ffffff;
+  border-bottom: 1px solid #e9ecef;
+  padding: 16px 16px 12px 16px;
   margin: 0;
   position: relative;
 
-  /* 매거진 스타일 수평선 */
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(78, 205, 196, 0.8) 20%,
-      rgba(78, 205, 196, 0.4) 50%,
-      rgba(78, 205, 196, 0.8) 80%,
-      transparent 100%
-    );
-  }
-
   @media (max-width: 768px) {
-    padding: 12px;
+    padding: 8px;
     margin: 0;
   }
 
   @media (max-width: 480px) {
-    padding: 10px;
+    padding: 0.8%;
   }
 `
 
 const HeaderSection = styled.div`
   width: 100%;
-  padding: 20px 0 30px 0;
+  padding: 8px 0 12px 0;
   text-align: center;
   position: relative;
+  color: #2c3e50;
   z-index: 1;
+  margin-bottom: 8px;
 
   .fitting-room-title {
-    font-family: 'NanumSquare', sans-serif;
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: #ffffff;
-    text-shadow:
-      0 0 10px rgba(168, 232, 64, 0.8),
-      0 0 20px rgba(168, 232, 64, 0.6),
-      0 0 30px rgba(168, 232, 64, 0.4),
-      0 2px 4px rgba(0, 0, 0, 0.3);
-    letter-spacing: -0.02em;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     line-height: 1.2;
-    margin: 0;
-    background: linear-gradient(45deg, #a8e840, #4ecdc4, #ff6b6b);
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: gradientShift 3s ease-in-out infinite;
-    position: relative;
 
-    &::before {
-      content: attr(data-text);
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(45deg, #a8e840, #4ecdc4, #ff6b6b);
-      background-size: 200% 200%;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      filter: blur(2px);
-      z-index: -1;
-      animation: gradientShift 3s ease-in-out infinite;
-    }
-  }
-
-  @keyframes gradientShift {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  /* 반응형 조정 */
-  @media (max-width: 768px) {
-    padding: 15px 0 25px 0;
-
-    .fitting-room-title {
-      font-size: 2rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    padding: 10px 0 20px 0;
-
-    .fitting-room-title {
-      font-size: 1.75rem;
+    @media (max-width: 768px) {
+      font-size: 1.5rem;
     }
   }
 `
@@ -1934,40 +1716,31 @@ const HeaderSection = styled.div`
 const GridContainer = styled.div`
   flex: 1;
   position: relative;
-  overflow: visible;
-  min-height: 500px; /* 8개 상품 2줄이 보이기 위한 최소 높이 설정 */
-  padding-right: 10px;
-  background: linear-gradient(
-    180deg,
-    rgba(10, 10, 10, 0.8) 0%,
-    rgba(0, 0, 0, 0.9) 100%
-  );
-  backdrop-filter: blur(10px);
+  overflow-y: auto;
+  max-height: 100%;
+  min-height: 100px;
+  padding: 16px;
+  background: #ffffff;
   margin: 0;
 
-  /* 패션 매거진 그리드 패턴 */
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image:
-      linear-gradient(rgba(78, 205, 196, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(78, 205, 196, 0.03) 1px, transparent 1px);
-    background-size: 30px 30px;
-    pointer-events: none;
-    z-index: 0;
+  @media (min-width: 1440px) {
+    min-height: 200px;
+    padding: 2% 1.5%;
+  }
+
+  @media (min-width: 1200px) and (max-width: 1439px) {
+    min-height: 175px;
+    padding: 1.8% 1.5%;
   }
 
   @media (max-width: 768px) {
-    padding: 12px;
-    margin: 0;
+    min-height: 120px;
+    padding: 1%;
   }
 
   @media (max-width: 480px) {
-    padding: 10px;
+    min-height: 100px;
+    padding: 0.8%;
   }
 `
 
