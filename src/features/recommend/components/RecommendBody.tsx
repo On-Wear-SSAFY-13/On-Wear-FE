@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css, keyframes } from '@emotion/react'
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import ProductCard from '@/common/components/ProductCard'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
 import Spinner from '@/common/components/Spinner'
@@ -66,6 +66,7 @@ export default function RecommendBody() {
   )
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [showLoginToast, setShowLoginToast] = useState(false)
+  const listRef = useRef<HTMLUListElement | null>(null)
   const productsToShow = 10 // 한 번에 보여줄 상품 수
   const member_id = member ? member.memberId : 0
 
@@ -250,12 +251,12 @@ export default function RecommendBody() {
     })
   }
 
-  const handleNextClick = () => {
-    setCurrentIndex((prevIndex) => {
-      const nextIndex = prevIndex + productsToShow
-      return nextIndex >= products.length ? 0 : nextIndex
-    })
-  }
+  // const handleNextClick = () => {
+  //   setCurrentIndex((prevIndex) => {
+  //     const nextIndex = prevIndex + productsToShow
+  //     return nextIndex >= products.length ? 0 : nextIndex
+  //   })
+  // }
 
   return (
     <div css={containerStyle}>
@@ -267,7 +268,7 @@ export default function RecommendBody() {
             ))}
           </div>
           <div css={sliderContainerStyle}>
-            <ul css={gridStyle}>
+            <ul css={rowListStyle} ref={listRef}>
               {Array(10)
                 .fill(null)
                 .map((_, i) => (
@@ -313,7 +314,7 @@ export default function RecommendBody() {
               <path d="M15 18l-6-6 6-6" />
             </svg>
           </button>
-          <ul css={gridStyle}>
+          <ul css={rowListStyle} ref={listRef}>
             {visibleProducts.map((p) => (
               <ProductCard
                 key={p.productId}
@@ -325,7 +326,9 @@ export default function RecommendBody() {
           </ul>
           <button
             css={sliderButtonStyle('right')}
-            onClick={handleNextClick}
+            onClick={() =>
+              listRef.current?.scrollBy({ left: 900, behavior: 'smooth' })
+            }
             aria-label="다음 상품"
           >
             <svg
@@ -449,23 +452,26 @@ const sliderButtonStyle = (position: 'left' | 'right') => css`
   }
 `
 
-const gridStyle = css`
+const rowListStyle = css`
   list-style: none;
   padding: 0;
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 24px;
-  transition: transform 0.5s ease-in-out;
+  margin: 0;
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
-  @media (max-width: 992px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+  &::-webkit-scrollbar {
+    display: none;
   }
 
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+  li,
+  & > * {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+    width: clamp(260px, 28vw, 360px);
   }
 `
 
