@@ -40,6 +40,7 @@ type CodiDetailModalProps = {
   lowerLiked: boolean
   onToggleUpperLike: () => void
   onToggleLowerLike: () => void
+  onTryOn?: () => void
 }
 
 export default function CodiDetailModal({
@@ -122,6 +123,10 @@ export default function CodiDetailModal({
       }
     }
   }
+
+  // (옵션) 외부에서 try-on 동작을 연결하고 싶을 때 사용할 수 있도록 보존
+  // 현재 UI에는 버튼이 없지만 prop이 넘어오면 상위에서 트리거 가능
+  // intentionally unused for now; keep for future use
 
   // 찜하기 핸들러 (로그인 체크 + 세션스토리지 저장 포함)
   const handleToggleUpperLike = () => {
