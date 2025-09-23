@@ -84,24 +84,23 @@ export default function IsHotItemsBody() {
         const { recommended_products } = response.data.result
 
         // 중복 제거 방어 코드
-        const uniqueProducts = Array.from(
-          new Map(
-            recommended_products.map((p: RecommendedProduct) => [
-              p.productId,
-              p,
-            ]),
-          ).values(),
+        const uniqueMap = new Map<string, RecommendedProduct>()
+        recommended_products.forEach((p: RecommendedProduct) =>
+          uniqueMap.set(p.productId, p),
         )
+        const uniqueProducts = Array.from(uniqueMap.values())
 
         if (isInitial) {
-          setProducts(uniqueProducts as RecommendedProduct[])
+          setProducts(uniqueProducts)
         } else {
           setProducts((prev) => {
             // 전체 배열에서 중복 제거
             const allProducts = [...prev, ...uniqueProducts]
-            return Array.from(
-              new Map(allProducts.map((p) => [p.productId, p])).values(),
-            ) as RecommendedProduct[]
+            const uniqueMap = new Map<string, RecommendedProduct>()
+            allProducts.forEach((p: RecommendedProduct) =>
+              uniqueMap.set(p.productId, p),
+            )
+            return Array.from(uniqueMap.values())
           })
         }
 
@@ -373,7 +372,6 @@ const sliderContainerStyle = css`
 `
 
 const rightContentStyle = css`
-  @import url(https://fonts.googleapis.com/css?family=Montserrat:800,200);
   width: 20%;
   height: calc(100vh - 40px);
   background: #072bed;

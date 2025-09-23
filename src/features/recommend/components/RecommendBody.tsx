@@ -104,7 +104,9 @@ export default function RecommendBody() {
     const response = await addToWishlist(id)
     if (response.status === 200) {
       setProducts((prev) =>
-        prev.map((p) => (p.productId === id ? { ...p, liked: !p.liked } : p)),
+        prev.map((p: Product) =>
+          p.productId === id ? { ...p, liked: !p.liked } : p,
+        ),
       )
     }
 
@@ -173,7 +175,7 @@ export default function RecommendBody() {
 
   const handleModalLikeChange = (productId: string, isLiked: boolean) => {
     setProducts((prev) =>
-      prev.map((p) =>
+      prev.map((p: Product) =>
         p.productId === productId ? { ...p, liked: isLiked } : p,
       ),
     )
