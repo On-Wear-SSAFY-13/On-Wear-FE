@@ -31,15 +31,15 @@ export default function CodiDetail({
       <hr css={firstDividerStyle} />
       <div css={metaStyle}>
         <div css={rowStyle}>
-          <span css={labelStyle}>브랜드명</span>
+          <span css={labelStyle}>BRAND</span>
           <span css={textStyle}>{brand}</span>
         </div>
         <div css={rowStyle}>
-          <span css={labelStyle}>제품명</span>
+          <span css={labelStyle}>NAME</span>
           <span css={textStyle}>{name}</span>
         </div>
         <div css={rowStyle}>
-          <span css={labelStyle}>가격</span>
+          <span css={labelStyle}>PRICE</span>
           <span css={priceStyle}>₩ {formatPrice(price)}</span>
         </div>
         <div css={rowStyle}>
@@ -50,14 +50,12 @@ export default function CodiDetail({
         </div>
       </div>
 
-      <hr css={dividerStyle} />
-
       {/* 하단 영역 - 태그와 액션 버튼을 함께 배치 */}
       <div css={bottomSectionStyle}>
         {/* 태그 섹션 */}
         {tags && tags.length > 0 && (
           <div css={tagsSectionStyle}>
-            <span css={labelStyle}>태그</span>
+            <span css={labelStyle}>TAGS</span>
             <div css={tagsContainerStyle}>
               {tags.map((tag, index) => (
                 <span key={index} css={tagStyle}>
@@ -80,10 +78,10 @@ export default function CodiDetail({
             ]}
             onClick={onToggleLike}
           >
-            {liked ? '❤️' : '🩶'} {liked ? '찜하기 취소' : '찜하기'}
+            {liked ? '❤️' : '🩶'} {liked ? 'LIKED' : 'LIKE'}
           </button>
           <button css={[actionButtonStyle, tryOnButtonStyle]} onClick={onTryOn}>
-            시착해보기
+            TRY ON
           </button>
         </div>
       </div>
@@ -121,15 +119,17 @@ const metaStyle = css`
 
 const rowStyle = css`
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   padding: 8px 0;
+  gap: 50px;
 `
 
 const labelStyle = css`
   font-weight: 600;
   color: #495057;
-  min-width: 80px;
+  min-width: 60px;
+  border-bottom: 1px solid #666a6e;
+  width: 10%;
 `
 
 const textStyle = css`
@@ -137,12 +137,15 @@ const textStyle = css`
   text-align: right;
   font-weight: 700;
   flex: 1;
+  word-break: break-word;
 `
 
 const priceStyle = css`
   color: #000000ff;
   font-weight: 700;
   font-size: 1.1em;
+  text-align: right;
+  flex: 1;
 `
 
 const linkStyle = css`
@@ -202,7 +205,7 @@ const actionButtonStyle = css`
   flex: 1;
   padding: 12px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 3px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;

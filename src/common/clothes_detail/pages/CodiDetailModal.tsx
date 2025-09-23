@@ -2,7 +2,6 @@
 import { css } from '@emotion/react'
 import { createPortal } from 'react-dom'
 import { useState, useEffect } from 'react'
-import { Shirt } from 'lucide-react'
 import CodiImages from '@/common/clothes_detail/components/CodiImages'
 import CodiDetail from '@/common/clothes_detail/components/CodiInfo'
 import { useAuthStore } from '@/common/auth'
@@ -16,7 +15,6 @@ type LikeActionLog = {
   productId: string | null
   searchTerm: string | null
 }
-import PantsIcon from '@/common/assets/pants.svg'
 
 type ClothesItem = {
   id: string
@@ -193,8 +191,7 @@ export default function CodiDetailModal({
               ]}
               onClick={() => setViewMode('upper')}
             >
-              <Shirt size={16} />
-              {viewMode === 'upper' && <span>상의</span>}
+              {viewMode === 'upper' ? <span>UPPER</span> : <span>U</span>}
             </button>
             <button
               css={[
@@ -203,8 +200,7 @@ export default function CodiDetailModal({
               ]}
               onClick={() => setViewMode('lower')}
             >
-              <img src={PantsIcon} alt="하의" width={16} height={16} />
-              {viewMode === 'lower' && <span>하의</span>}
+              {viewMode === 'lower' ? <span>LOWER</span> : <span>L</span>}
             </button>
           </div>
         </section>
@@ -254,9 +250,9 @@ const backdropStyle = css`
 
 const containerStyle = css`
   background: #fff;
-  border-radius: 16px;
-  max-width: 700px;
-  width: 90%;
+  // border-radius: 16px;
+  width: 700px;
+  height: 500px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;

@@ -26,7 +26,6 @@ const imageContainerStyle = css`
   align-items: center;
   justify-content: center;
   background: #f8f9fa;
-  border-radius: 12px;
   overflow: hidden;
 `
 

@@ -293,9 +293,8 @@ const backdropStyle = css`
 
 const containerStyle = css`
   background: #fff;
-  border-radius: 16px;
-  max-width: 700px;
-  width: 90%;
+  width: 700px;
+  height: 500px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
@@ -318,11 +317,15 @@ const closeButtonStyle = css`
 `
 
 const leftSectionStyle = css`
-  /* 좌측 섹션 스타일 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 `
 
 const rightSectionStyle = css`
-  /* 우측 섹션 스타일 */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 `
 
 const loadingStyle = css`
