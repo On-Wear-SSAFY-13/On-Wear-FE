@@ -1291,7 +1291,10 @@ const MyPageContent = () => {
       document.body.removeChild(a)
       URL.revokeObjectURL(blobUrl)
 
-      success('다운로드 완료!')
+      success(
+        '다운로드 완료!',
+        '마네킹 이미지가 성공적으로 다운로드되었습니다.',
+      )
     } catch {
       showError('다운로드 실패!', '이미지 다운로드에 실패했습니다.')
     } finally {
