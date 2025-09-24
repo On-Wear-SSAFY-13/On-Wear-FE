@@ -76,8 +76,8 @@ export default function ProductGrid({
 const ProductGridContainer = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
-  margin-bottom: 40px;
+  gap: 0;
+  margin-bottom: 0;
 
   @media (max-width: 1200px) {
     grid-template-columns: repeat(3, 1fr);

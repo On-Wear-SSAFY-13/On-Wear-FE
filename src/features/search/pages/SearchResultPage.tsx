@@ -725,7 +725,7 @@ export default function SearchResultPage() {
 }
 
 const Container = styled.div`
-  position: absolute;
+  position: fixed;
   left: 80px;
   right: 0;
   top: 0;
@@ -733,6 +733,8 @@ const Container = styled.div`
   max-width: none;
   margin: 0;
   padding: 20px;
+  background: #0f1115;
+  overflow-y: auto;
   transition: left 0.3s ease;
 
   nav:hover ~ & {
