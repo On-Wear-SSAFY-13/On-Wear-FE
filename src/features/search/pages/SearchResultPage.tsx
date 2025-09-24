@@ -4,7 +4,8 @@ import styled from '@emotion/styled'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
 import SearchHeader from '@/features/search/components/SearchHeader'
-import FilterSection from '@/features/search/components/FilterSection'
+// FilterSection is used inside RigntSide component
+import RigntSide from '@/features/search/components/rigntside'
 import ActiveFilters from '@/features/search/components/ActiveFilters'
 import ProductGrid from '@/features/search/components/ProductGrid'
 import { SectionTitle } from '@/features/search/components/SearchItemStyles'
@@ -603,68 +604,95 @@ export default function SearchResultPage() {
 
   return (
     <Container>
-      {/* 검색바 */}
-      <SearchBar ref={searchRef} isExpanded={isSearchExpanded}>
-        <SearchInput
-          type="text"
-          value={searchValue}
-          onClick={handleSearchInputClick}
-          onChange={handleSearchInputChange}
-          onKeyDown={handleSearchInputKeyDown}
-          placeholder="검색어를 입력하세요"
-        />
-        {searchValue && (
-          <ClearButton onClick={handleClearSearch}>×</ClearButton>
-        )}
-        <SearchIcon onClick={() => handleSearch(searchValue)}>🔍︎</SearchIcon>
+      <MainContent>
+        {/* 검색바 */}
+        <SearchBar ref={searchRef} isExpanded={isSearchExpanded}>
+          <SearchInput
+            type="text"
+            value={searchValue}
+            onClick={handleSearchInputClick}
+            onChange={handleSearchInputChange}
+            onKeyDown={handleSearchInputKeyDown}
+            placeholder="검색어를 입력하세요"
+          />
+          {searchValue && (
+            <ClearButton onClick={handleClearSearch}>×</ClearButton>
+          )}
+          <SearchIcon onClick={() => handleSearch(searchValue)}>🔍︎</SearchIcon>
 
-        {isSearchExpanded && (
-          <SearchDropdown>
-            {/* 최근 검색어 */}
-            {recentSearches.length > 0 && (
-              <>
-                <SectionTitle>최근 검색어</SectionTitle>
-                <RecentSearches>
-                  {recentSearches.map((search, index) => (
-                    <RecentSearchTag
-                      key={index}
-                      onClick={() => handleSearchFromDropdown(search)}
-                    >
-                      <RecentSearchText>{search}</RecentSearchText>
-                      <DeleteButton
-                        onClick={(e) => handleDeleteRecentSearch(search, e)}
+          {isSearchExpanded && (
+            <SearchDropdown>
+              {/* 최근 검색어 */}
+              {recentSearches.length > 0 && (
+                <>
+                  <SectionTitle>최근 검색어</SectionTitle>
+                  <RecentSearches>
+                    {recentSearches.map((search, index) => (
+                      <RecentSearchTag
+                        key={index}
+                        onClick={() => handleSearchFromDropdown(search)}
                       >
-                        ×
-                      </DeleteButton>
-                    </RecentSearchTag>
-                  ))}
-                </RecentSearches>
-              </>
-            )}
+                        <RecentSearchText>{search}</RecentSearchText>
+                        <DeleteButton
+                          onClick={(e) => handleDeleteRecentSearch(search, e)}
+                        >
+                          ×
+                        </DeleteButton>
+                      </RecentSearchTag>
+                    ))}
+                  </RecentSearches>
+                </>
+              )}
 
-            <TwoColumnLayout>
-              <Column>
-                <SectionTitle>추천 검색어</SectionTitle>
-                <RecommSearchList onSearch={handleSearchFromDropdown} />
-              </Column>
+              <TwoColumnLayout>
+                <Column>
+                  <SectionTitle>추천 검색어</SectionTitle>
+                  <RecommSearchList onSearch={handleSearchFromDropdown} />
+                </Column>
 
-              <Column>
-                <SectionTitle>실시간 순위</SectionTitle>
-                <PopularSearchList onSearch={handleSearchFromDropdown} />
-              </Column>
-            </TwoColumnLayout>
-          </SearchDropdown>
-        )}
-      </SearchBar>
+                <Column>
+                  <SectionTitle>실시간 순위</SectionTitle>
+                  <PopularSearchList onSearch={handleSearchFromDropdown} />
+                </Column>
+              </TwoColumnLayout>
+            </SearchDropdown>
+          )}
+        </SearchBar>
 
-      {/* 검색 결과 헤더 */}
-      <SearchHeader
-        query={query}
-        resultCount={isFilterApplied ? sortedProducts.length : totalElements}
-      />
+        {/* 검색 결과 헤더 */}
+        <SearchHeader
+          query={query}
+          resultCount={isFilterApplied ? sortedProducts.length : totalElements}
+        />
 
-      {/* 필터 섹션 */}
-      <FilterSection
+        {/* 현재 적용된 필터 표시 */}
+        <ActiveFilters
+          priceRanges={priceRanges}
+          selectedBrands={selectedBrands}
+          selectedStyles={selectedStyles}
+          wishlistOnly={wishlistOnly}
+          sortOption={sortOption}
+          onRemovePriceRange={handleRemovePriceRange}
+          onRemoveBrand={handleRemoveBrand}
+          onRemoveStyle={handleRemoveStyle}
+          onRemoveWishlist={handleRemoveWishlist}
+          onRemoveSort={handleRemoveSort}
+        />
+
+        {/* 검색 결과 */}
+        <ProductGrid
+          products={paginatedProducts}
+          loading={loading}
+          error={error}
+          hasMore={isFilterApplied ? hasMoreFiltered : hasMore}
+          onProductClick={handleProductClick}
+          onToggleLike={handleToggleLike}
+          onLoadMore={handleLoadMore}
+        />
+      </MainContent>
+
+      {/* 우측 필터 사이드바 */}
+      <RigntSide
         priceRanges={priceRanges}
         onPriceRangesChange={handlePriceRangesChange}
         selectedBrands={selectedBrands}
@@ -677,31 +705,6 @@ export default function SearchResultPage() {
         onSortChange={handleSortChange}
         availableBrands={availableBrands}
         availableStyles={availableStyles}
-      />
-
-      {/* 현재 적용된 필터 표시 */}
-      <ActiveFilters
-        priceRanges={priceRanges}
-        selectedBrands={selectedBrands}
-        selectedStyles={selectedStyles}
-        wishlistOnly={wishlistOnly}
-        sortOption={sortOption}
-        onRemovePriceRange={handleRemovePriceRange}
-        onRemoveBrand={handleRemoveBrand}
-        onRemoveStyle={handleRemoveStyle}
-        onRemoveWishlist={handleRemoveWishlist}
-        onRemoveSort={handleRemoveSort}
-      />
-
-      {/* 검색 결과 */}
-      <ProductGrid
-        products={paginatedProducts}
-        loading={loading}
-        error={error}
-        hasMore={isFilterApplied ? hasMoreFiltered : hasMore}
-        onProductClick={handleProductClick}
-        onToggleLike={handleToggleLike}
-        onLoadMore={handleLoadMore}
       />
 
       {/* 상품 상세 모달 */}
@@ -734,7 +737,9 @@ const Container = styled.div`
   margin: 0;
   padding: 20px;
   background: #0f1115;
-  overflow-y: auto;
+  overflow-y: hidden;
+  display: flex;
+  flex-direction: row;
   transition: left 0.3s ease;
 
   nav:hover ~ & {
@@ -742,11 +747,41 @@ const Container = styled.div`
   }
 `
 
+const MainContent = styled.div`
+  width: 80%;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 0 20px;
+  overscroll-behavior: contain;
+
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+`
+
+// Sidebar styles moved to RigntSide component
+
 const SearchBar = styled.div<{ isExpanded: boolean }>`
   position: relative;
   width: 100%;
   max-width: 600px;
-  margin: 0 auto 30px;
+  margin: 80px auto 30px;
   border: 2px solid ${(props) => (props.isExpanded ? '#007bff' : '#e9ecef')};
   border-radius: 25px;
   background: white;

@@ -108,30 +108,46 @@ export default function FilterSection({
 
       {/* 필터 컴포넌트들 */}
       {activeFilter === 'price' && (
-        <PriceFilter
-          onPriceRangesChange={onPriceRangesChange}
-          priceRanges={priceRanges}
-        />
+        <Panel>
+          <PanelScroll>
+            <PriceFilter
+              onPriceRangesChange={onPriceRangesChange}
+              priceRanges={priceRanges}
+            />
+          </PanelScroll>
+        </Panel>
       )}
 
       {activeFilter === 'brand' && (
-        <BrandFilter
-          onBrandsChange={onBrandsChange}
-          availableBrands={availableBrands}
-          selectedBrands={selectedBrands}
-        />
+        <Panel>
+          <PanelScroll>
+            <BrandFilter
+              onBrandsChange={onBrandsChange}
+              availableBrands={availableBrands}
+              selectedBrands={selectedBrands}
+            />
+          </PanelScroll>
+        </Panel>
       )}
 
       {activeFilter === 'style' && (
-        <StyleFilter
-          onStylesChange={onStylesChange}
-          availableStyles={availableStyles}
-          selectedStyles={selectedStyles}
-        />
+        <Panel>
+          <PanelScroll>
+            <StyleFilter
+              onStylesChange={onStylesChange}
+              availableStyles={availableStyles}
+              selectedStyles={selectedStyles}
+            />
+          </PanelScroll>
+        </Panel>
       )}
 
       {activeFilter === 'sort' && (
-        <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
+        <Panel>
+          <PanelScroll>
+            <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
+          </PanelScroll>
+        </Panel>
       )}
     </FilterSectionContainer>
   )
@@ -141,7 +157,9 @@ const FilterSectionContainer = styled.div`
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
+  color: #ffffff;
+  background: transparent;
 `
 
 const FilterTabs = styled.div`
@@ -149,23 +167,45 @@ const FilterTabs = styled.div`
   gap: 8px;
   margin-bottom: 16px;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
 `
 
 const FilterTab = styled.button<{ isActive: boolean }>`
-  padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#007bff' : '#e9ecef')};
+  padding: 8px 14px;
+  border: 1px solid
+    ${(props) => (props.isActive ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
   border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#007bff' : 'white')};
-  color: ${(props) => (props.isActive ? 'white' : '#666')};
+  background: ${(props) =>
+    props.isActive ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
+  color: ${(props) =>
+    props.isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #007bff;
-    color: ${(props) => (props.isActive ? 'white' : '#007bff')};
-    background: ${(props) => (props.isActive ? '#0056b3' : '#f8f9fa')};
+    border-color: #a8e840;
+    background: ${(props) =>
+      props.isActive
+        ? 'rgba(168, 232, 64, 0.22)'
+        : 'rgba(255, 255, 255, 0.06)'};
   }
+`
+
+const Panel = styled.div`
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+  max-height: 50vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+`
+
+const PanelScroll = styled.div`
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 `
