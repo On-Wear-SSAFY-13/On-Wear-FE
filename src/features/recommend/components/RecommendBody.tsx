@@ -4,7 +4,6 @@ import '@emotion/react'
 import { useState, useCallback, useEffect } from 'react'
 import ProductCard from '@/common/components/ProductCard'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
-import Spinner from '@/common/components/Spinner'
 import ClothesDetailModal from '@/common/clothes_detail/pages/ClothesDetailModal'
 import {
   addToWishlist,
@@ -148,23 +147,43 @@ export default function RecommendBody() {
   const handleProductClick = async (productId: string) => {
     try {
       const response = await getProductDetail(productId)
-
       if (response.success && response.data) {
+        const d = response.data
         const clothesData: ClothesData = {
-          productId: response.data.productId,
-          productBrand: response.data.productBrand,
-          productName: response.data.productName,
-          productPrice: response.data.productPrice,
-          productImageUrl: response.data.productImageUrl,
-          productUrl: response.data.productUrl,
-          styleList: response.data.styleList,
-          liked: response.data.isLiked,
+          productId: d.productId,
+          productBrand: d.productBrand,
+          productName: d.productName,
+          productPrice: d.productPrice,
+          productImageUrl: d.productImageUrl,
+          productUrl: d.productUrl,
+          styleList: d.styleList,
+          liked: d.isLiked,
         }
         setSelectedProduct(clothesData)
         setIsModalOpen(true)
+        return
       }
     } catch (err) {
-      console.error('Error fetching product detail:', err)
+      console.warn('상품 상세 API 실패, 목록 데이터로 대체합니다.', err)
+    }
+
+    // 폴백: 현재 목록에서 동일 상품을 찾아 모달 표시
+    const found = products.find((p) => p.productId === productId)
+    if (found) {
+      const fallback: ClothesData = {
+        productId: found.productId,
+        productBrand: found.productBrand,
+        productName: found.productName,
+        productPrice: found.productPrice,
+        productImageUrl: found.productImageUrl,
+        productUrl: found.productUrl,
+        styleList: found.styleList,
+        liked: found.liked,
+      }
+      setSelectedProduct(fallback)
+      setIsModalOpen(true)
+    } else {
+      console.warn('상품 정보를 불러오지 못했어요')
     }
   }
 
@@ -193,9 +212,6 @@ export default function RecommendBody() {
                   <ProductCardSkeleton key={i} />
                 ))}
             </ul>
-            <div css={spinnerOverlayStyle}>
-              <Spinner />
-            </div>
           </>
         ) : (
           <ul css={gridStyle}>
@@ -306,24 +322,24 @@ const titleContainerStyle = css`
 `
 
 const highlightStyle = css`
-  font-size: 48px;
-  font-weight: 800;
+  font-size: 36px;
+  font-weight: 600;
   color: #a8e840;
   letter-spacing: -1px;
 `
 
 const titleStyle = css`
-  font-size: 48px;
-  font-weight: 800;
+  font-size: 36px;
+  font-weight: 600;
   color: #ffffff;
   letter-spacing: -1px;
 `
 
 const descStyle = css`
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
-  line-height: 1.5;
+  line-height: 1.4;
   margin: 0;
 `
 
@@ -374,13 +390,4 @@ const gridStyle = css`
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
-`
-
-const spinnerOverlayStyle = css`
-  position: absolute;
-  top: 50vh;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1000;
-  margin-top: -100px;
 `
