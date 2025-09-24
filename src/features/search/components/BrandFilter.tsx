@@ -81,19 +81,18 @@ export default function BrandFilter({
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      <BrandList>
+      <ListBox>
         {filteredBrands.map((brand) => (
-          <BrandItem key={brand}>
-            <BrandCheckbox
-              type="checkbox"
-              id={`brand-${brand}`}
-              checked={currentSelectedBrands.has(brand)}
-              onChange={() => handleBrandToggle(brand)}
-            />
-            <BrandLabel htmlFor={`brand-${brand}`}>{brand}</BrandLabel>
-          </BrandItem>
+          <ListButton
+            key={brand}
+            type="button"
+            isActive={currentSelectedBrands.has(brand)}
+            onClick={() => handleBrandToggle(brand)}
+          >
+            {brand}
+          </ListButton>
         ))}
-      </BrandList>
+      </ListBox>
 
       {filteredBrands.length === 0 && searchTerm && (
         <NoResults>검색 결과가 없습니다.</NoResults>
@@ -103,11 +102,8 @@ export default function BrandFilter({
 }
 
 const BrandFilterContainer = styled.div`
-  padding: 16px;
-  border: 1px solid #e9ecef;
-  border-radius: 8px;
-  background: white;
-  margin-bottom: 16px;
+  padding: 0;
+  background: transparent;
 `
 
 const FilterHeader = styled.div`
@@ -119,8 +115,8 @@ const FilterHeader = styled.div`
 
 const FilterTitle = styled.h3`
   font-size: 16px;
-  font-weight: 600;
-  color: #333;
+  font-weight: 800;
+  color: #ffffff;
   margin: 0;
 `
 
@@ -130,71 +126,90 @@ const FilterActions = styled.div`
 `
 
 const ActionButton = styled.button`
-  padding: 4px 8px;
-  border: 1px solid #007bff;
-  border-radius: 4px;
-  background: white;
-  color: #007bff;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffff;
   font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #007bff;
-    color: white;
-    border-color: #0056b3;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #a8e840;
+    color: #a8e840;
   }
 `
 
 const SearchInput = styled.input`
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid #dee2e6;
-  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  border-radius: 8px;
+  border-radius: 8px;
   font-size: 14px;
   margin-bottom: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
 
   &:focus {
     outline: none;
-    border-color: #6c757d;
-    box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.1);
+    border-color: #a8e840;
+    box-shadow: 0 0 0 2px rgba(168, 232, 64, 0.15);
   }
 `
 
-const BrandList = styled.div`
+const ListBox = styled.div`
   max-height: 200px;
   overflow-y: auto;
-  border: 1px solid #e9ecef;
-  border-radius: 6px;
-  padding: 8px;
-`
-
-const BrandItem = styled.div`
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 4px;
+  background: #0f1115;
   display: flex;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid #f8f9fa;
-
-  &:last-child {
-    border-bottom: none;
-  }
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 4px 20px;
+  width: 100%;
+  max-width: 280px;
 `
 
-const BrandCheckbox = styled.input`
-  margin-right: 8px;
-  cursor: pointer;
-`
-
-const BrandLabel = styled.label`
+const ListButton = styled.button<{ isActive: boolean }>`
+  padding: 8px 14px;
+  border: 1px solid
+    ${(props) => (props.isActive ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
+  border-radius: 12px;
+  background: ${(props) =>
+    props.isActive ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
+  color: ${(props) =>
+    props.isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
   font-size: 14px;
-  color: #333;
+  font-weight: 700;
   cursor: pointer;
-  flex: 1;
+  transition: all 0.2s ease;
+  text-align: center;
+  width: 100%;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    border-color: #a8e840;
+    background: ${(props) =>
+      props.isActive
+        ? 'rgba(168, 232, 64, 0.22)'
+        : 'rgba(255, 255, 255, 0.06)'};
+  }
 `
 
 const NoResults = styled.div`
   text-align: center;
-  color: #666;
+  color: rgba(255, 255, 255, 0.7);
   font-size: 14px;
   padding: 20px;
 `

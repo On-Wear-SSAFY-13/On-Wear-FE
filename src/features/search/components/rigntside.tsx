@@ -22,15 +22,15 @@ export default function RigntSide(props: RigntSideProps) {
     <RightSidebar>
       <SidebarContent>
         <SidebarTitle>
-          <span>SEARCH</span>
+          {/* <span>SEARCH</span> */}
           <span>FILTERS</span>
         </SidebarTitle>
         <SidebarDescription>
           원하는 조건으로
           <br />
-          <span>검색 결과를</span>
+          검색 결과를
           <br />
-          필터링하세요
+          <span>필터링</span>하세요
         </SidebarDescription>
 
         <FilterSection {...props} />
@@ -51,10 +51,12 @@ const RightSidebar = styled.div`
   overflow: hidden;
   position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
   font-family: 'Montserrat', sans-serif;
   overscroll-behavior: contain;
+  margin: 0;
+  padding: 0;
 `
 
 const SidebarContent = styled.div`
@@ -65,7 +67,7 @@ const SidebarContent = styled.div`
   flex-direction: column;
   justify-content: flex-start;
   position: relative;
-  overflow-y: auto;
+  overflow: hidden;
   box-sizing: border-box;
   overscroll-behavior: contain;
 `
@@ -108,14 +110,12 @@ const SidebarDescription = styled.p`
 `
 
 const SidebarDecor = styled.div`
-  position: relative;
-  bottom: 0;
-  left: 0;
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: auto;
-  padding-top: 20px;
 `
 
 const SidebarCircle = styled.span`

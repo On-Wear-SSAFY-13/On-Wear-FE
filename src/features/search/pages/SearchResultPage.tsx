@@ -138,12 +138,13 @@ export default function SearchResultPage() {
     priceRanges.length > 0 ||
     selectedBrands.length > 0 ||
     selectedStyles.length > 0 ||
-    wishlistOnly
+    wishlistOnly ||
+    !!sortOption
 
   // 필터가 적용된 경우: 클라이언트 페이지네이션, 필터가 없는 경우: API 페이지네이션
   const paginatedProducts = isFilterApplied
     ? sortedProducts.slice(0, (filteredCurrentPage + 1) * itemsPerPage)
-    : products
+    : sortedProducts
   const hasMoreFiltered = isFilterApplied
     ? paginatedProducts.length < sortedProducts.length
     : false
@@ -735,7 +736,7 @@ const Container = styled.div`
   bottom: 0;
   max-width: none;
   margin: 0;
-  padding: 20px;
+  padding: 0 0 20px 20px;
   background: #0f1115;
   overflow-y: hidden;
   display: flex;
@@ -783,7 +784,7 @@ const SearchBar = styled.div<{ isExpanded: boolean }>`
   max-width: 600px;
   margin: 80px auto 30px;
   border: 2px solid ${(props) => (props.isExpanded ? '#007bff' : '#e9ecef')};
-  border-radius: 25px;
+  border-radius: 3px;
   background: white;
   transition: border-color 0.2s ease;
 `

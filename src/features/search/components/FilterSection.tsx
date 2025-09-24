@@ -42,119 +42,172 @@ export default function FilterSection({
 
   return (
     <FilterSectionContainer>
-      {/* 필터 탭 */}
-      <FilterTabs>
-        <FilterTab
-          isActive={activeFilter === 'price'}
-          onClick={() => {
-            setActiveFilter(activeFilter === 'price' ? null : 'price')
-            if (activeFilter !== 'price') {
-              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
-            }
-          }}
-        >
-          가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
-        </FilterTab>
-        <FilterTab
-          isActive={activeFilter === 'brand'}
-          onClick={() => {
-            setActiveFilter(activeFilter === 'brand' ? null : 'brand')
-            if (activeFilter !== 'brand') {
-              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
-            }
-          }}
-        >
-          브랜드별 {selectedBrands.length > 0 && `(${selectedBrands.length})`}
-        </FilterTab>
-        <FilterTab
-          isActive={activeFilter === 'style'}
-          onClick={() => {
-            setActiveFilter(activeFilter === 'style' ? null : 'style')
-            if (activeFilter !== 'style') {
-              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
-            }
-          }}
-        >
-          스타일별 {selectedStyles.length > 0 && `(${selectedStyles.length})`}
-        </FilterTab>
-        <FilterTab
-          isActive={activeFilter === 'wishlist'}
-          onClick={() => {
-            if (activeFilter === 'wishlist') {
-              // 이미 활성화된 경우: 필터 닫기
-              setActiveFilter(null)
-              onWishlistChange(false) // 찜한 상품 필터 해제
-            } else {
-              // 활성화되지 않은 경우: 필터 열고 찜한 상품만 보기 활성화
-              setActiveFilter('wishlist')
-              onWishlistChange(true)
-            }
-          }}
-        >
-          찜한 상품 {wishlistOnly && '(선택됨)'}
-        </FilterTab>
-        <FilterTab
-          isActive={activeFilter === 'sort'}
-          onClick={() => {
-            setActiveFilter(activeFilter === 'sort' ? null : 'sort')
-            if (activeFilter !== 'sort') {
-              onWishlistChange(false) // 다른 탭 클릭 시 찜한 상품 필터 해제
-            }
-          }}
-        >
-          정렬 {sortOption && '(선택됨)'}
-        </FilterTab>
-      </FilterTabs>
+      {activeFilter === null && (
+        <>
+          {/* 정렬 */}
+          <FilterTabs>
+            <FilterTab
+              isActive={false}
+              onClick={() => {
+                onWishlistChange(false)
+                setActiveFilter('sort')
+              }}
+            >
+              정렬 {sortOption && '(선택됨)'}
+            </FilterTab>
+          </FilterTabs>
 
-      {/* 필터 컴포넌트들 */}
-      {activeFilter === 'price' && (
-        <Panel>
-          <PanelScroll>
-            <PriceFilter
-              onPriceRangesChange={onPriceRangesChange}
-              priceRanges={priceRanges}
-            />
-          </PanelScroll>
-        </Panel>
-      )}
+          {/* 가격별 */}
+          <FilterTabs>
+            <FilterTab
+              isActive={false}
+              onClick={() => {
+                onWishlistChange(false)
+                setActiveFilter('price')
+              }}
+            >
+              가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
+            </FilterTab>
+          </FilterTabs>
 
-      {activeFilter === 'brand' && (
-        <Panel>
-          <PanelScroll>
-            <BrandFilter
-              onBrandsChange={onBrandsChange}
-              availableBrands={availableBrands}
-              selectedBrands={selectedBrands}
-            />
-          </PanelScroll>
-        </Panel>
-      )}
+          {/* 브랜드별 */}
+          <FilterTabs>
+            <FilterTab
+              isActive={false}
+              onClick={() => {
+                onWishlistChange(false)
+                setActiveFilter('brand')
+              }}
+            >
+              브랜드별{' '}
+              {selectedBrands.length > 0 && `(${selectedBrands.length})`}
+            </FilterTab>
+          </FilterTabs>
 
-      {activeFilter === 'style' && (
-        <Panel>
-          <PanelScroll>
-            <StyleFilter
-              onStylesChange={onStylesChange}
-              availableStyles={availableStyles}
-              selectedStyles={selectedStyles}
-            />
-          </PanelScroll>
-        </Panel>
+          {/* 스타일별 */}
+          <FilterTabs>
+            <FilterTab
+              isActive={false}
+              onClick={() => {
+                onWishlistChange(false)
+                setActiveFilter('style')
+              }}
+            >
+              스타일별{' '}
+              {selectedStyles.length > 0 && `(${selectedStyles.length})`}
+            </FilterTab>
+          </FilterTabs>
+
+          {/* 찜한 상품 */}
+          <FilterTabs>
+            <FilterTab
+              isActive={false}
+              onClick={() => {
+                onWishlistChange(true)
+                setActiveFilter('wishlist')
+              }}
+            >
+              찜한 상품 {wishlistOnly && '(선택됨)'}
+            </FilterTab>
+          </FilterTabs>
+        </>
       )}
 
       {activeFilter === 'sort' && (
-        <Panel>
-          <PanelScroll>
-            <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
-          </PanelScroll>
-        </Panel>
+        <>
+          <FilterTabs>
+            <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
+              정렬 {sortOption && '(선택됨)'}
+            </FilterTab>
+          </FilterTabs>
+          <Panel>
+            <PanelScroll>
+              <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
+            </PanelScroll>
+          </Panel>
+        </>
+      )}
+
+      {activeFilter === 'price' && (
+        <>
+          <FilterTabs>
+            <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
+              가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
+            </FilterTab>
+          </FilterTabs>
+          <Panel>
+            <PanelScroll>
+              <PriceFilter
+                onPriceRangesChange={onPriceRangesChange}
+                priceRanges={priceRanges}
+              />
+            </PanelScroll>
+          </Panel>
+        </>
+      )}
+
+      {activeFilter === 'brand' && (
+        <>
+          <FilterTabs>
+            <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
+              브랜드별{' '}
+              {selectedBrands.length > 0 && `(${selectedBrands.length})`}
+            </FilterTab>
+          </FilterTabs>
+          <Panel>
+            <PanelScroll>
+              <BrandFilter
+                onBrandsChange={onBrandsChange}
+                availableBrands={availableBrands}
+                selectedBrands={selectedBrands}
+              />
+            </PanelScroll>
+          </Panel>
+        </>
+      )}
+
+      {activeFilter === 'style' && (
+        <>
+          <FilterTabs>
+            <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
+              스타일별{' '}
+              {selectedStyles.length > 0 && `(${selectedStyles.length})`}
+            </FilterTab>
+          </FilterTabs>
+          <Panel>
+            <PanelScroll>
+              <StyleFilter
+                onStylesChange={onStylesChange}
+                availableStyles={availableStyles}
+                selectedStyles={selectedStyles}
+              />
+            </PanelScroll>
+          </Panel>
+        </>
+      )}
+
+      {activeFilter === 'wishlist' && (
+        <>
+          <FilterTabs>
+            <FilterTab
+              isActive={true}
+              onClick={() => {
+                onWishlistChange(false)
+                setActiveFilter(null)
+              }}
+            >
+              찜한 상품 {wishlistOnly && '(선택됨)'}
+            </FilterTab>
+          </FilterTabs>
+          {/* 찜한 상품은 패널 UI가 따로 없으므로 버튼 토글만 */}
+        </>
       )}
     </FilterSectionContainer>
   )
 }
 
 const FilterSectionContainer = styled.div`
-  margin-bottom: 20px;
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -164,48 +217,89 @@ const FilterSectionContainer = styled.div`
 
 const FilterTabs = styled.div`
   display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  width: 100%;
+  max-width: 280px;
 `
 
 const FilterTab = styled.button<{ isActive: boolean }>`
-  padding: 8px 14px;
-  border: 1px solid
-    ${(props) => (props.isActive ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
-  border-radius: 20px;
-  background: ${(props) =>
-    props.isActive ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
-  color: ${(props) =>
-    props.isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
-  font-size: 14px;
-  font-weight: 700;
+  padding: 12px 12px;
+  border: 1px solid #374151;
+  background: #1a1a1a;
+  border-radius: 5px; /*기존 8px*/
+  font-size: 15px;
+  font-weight: 800;
   cursor: pointer;
-  transition: all 0.2s ease;
+  position: relative;
+  text-align: center;
+  overflow: hidden;
+  color: ${(props) => (props.isActive ? '#a8e840' : '#9ca3af')};
+  transition: all 0.3s ease;
+
+  /* 샤라락 스윕 효과 - HotItems 하위 탭과 동일 */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(168, 232, 64, 0.1),
+      transparent
+    );
+    transition: left 0.5s ease;
+  }
 
   &:hover {
     border-color: #a8e840;
-    background: ${(props) =>
-      props.isActive
-        ? 'rgba(168, 232, 64, 0.22)'
-        : 'rgba(255, 255, 255, 0.06)'};
+    background: #0f1115;
+    color: #a8e840;
+    transform: translateY(-1px);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(168, 232, 64, 0.2);
   }
+
+  &:hover::before {
+    left: 100%;
+  }
+
+  ${(props) =>
+    props.isActive &&
+    `
+    background: #0f1115;
+    color: #a8e840;
+    border: 1px solid #a8e840;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), 0 0 20px rgba(168, 232, 64, 0.3);
+    transform: translateY(-1px);
+  `}
 `
 
 const Panel = styled.div`
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 12px;
-  backdrop-filter: blur(4px);
-  max-height: 50vh;
-  overflow-y: auto;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  max-height: none;
+  overflow: hidden;
   overscroll-behavior: contain;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+  max-width: 280px;
 `
 
 const PanelScroll = styled.div`
-  max-height: 46vh;
-  overflow-y: auto;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
   overscroll-behavior: contain;
 `
+
+// Grid/Cell removed for 1-column layout

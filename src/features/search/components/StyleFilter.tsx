@@ -68,27 +68,26 @@ export default function StyleFilter({
         </FilterActions>
       </FilterHeader>
 
-      <StyleGrid>
-        {availableStyles.map((style) => (
-          <StyleTag
-            key={style}
-            isSelected={currentSelectedStyles.has(style)}
-            onClick={() => handleStyleToggle(style)}
-          >
-            {style}
-          </StyleTag>
-        ))}
-      </StyleGrid>
+      <ScrollableBox>
+        <StyleGrid>
+          {availableStyles.map((style) => (
+            <StyleTag
+              key={style}
+              isSelected={currentSelectedStyles.has(style)}
+              onClick={() => handleStyleToggle(style)}
+            >
+              {style}
+            </StyleTag>
+          ))}
+        </StyleGrid>
+      </ScrollableBox>
     </StyleFilterContainer>
   )
 }
 
 const StyleFilterContainer = styled.div`
-  padding: 16px;
-  border: 1px solid #e9ecef;
-  border-radius: 8px;
-  background: white;
-  margin-bottom: 16px;
+  padding: 0;
+  background: transparent;
 `
 
 const FilterHeader = styled.div`
@@ -100,8 +99,8 @@ const FilterHeader = styled.div`
 
 const FilterTitle = styled.h3`
   font-size: 16px;
-  font-weight: 600;
-  color: #333;
+  font-weight: 800;
+  color: #ffffff;
   margin: 0;
 `
 
@@ -111,42 +110,69 @@ const FilterActions = styled.div`
 `
 
 const ActionButton = styled.button`
-  padding: 4px 8px;
-  border: 1px solid #007bff;
-  border-radius: 4px;
-  background: white;
-  color: #007bff;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
   font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    background: #007bff;
-    color: white;
-    border-color: #0056b3;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #a8e840;
+    color: #a8e840;
   }
 `
 
 const StyleGrid = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+  max-width: 280px;
+`
+
+const ScrollableBox = styled.div`
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 8px 20px;
+  background: #0f1115;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 280px;
 `
 
 const StyleTag = styled.button<{ isSelected: boolean }>`
   padding: 6px 12px;
-  border: 1px solid ${(props) => (props.isSelected ? '#007bff' : '#e9ecef')};
-  border-radius: 16px;
-  background: ${(props) => (props.isSelected ? '#007bff' : 'white')};
-  color: ${(props) => (props.isSelected ? 'white' : '#666')};
+  border: 1px solid
+    ${(props) => (props.isSelected ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
+  border-radius: 12px;
+  background: ${(props) =>
+    props.isSelected ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
+  color: ${(props) =>
+    props.isSelected ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-height: 36px;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
-    border-color: #007bff;
-    color: ${(props) => (props.isSelected ? 'white' : '#007bff')};
-    background: ${(props) => (props.isSelected ? '#0056b3' : '#f8f9fa')};
+    border-color: #a8e840;
+    background: ${(props) =>
+      props.isSelected
+        ? 'rgba(168, 232, 64, 0.22)'
+        : 'rgba(255, 255, 255, 0.06)'};
   }
 `

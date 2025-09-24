@@ -201,26 +201,39 @@ const PriceFilterContainer = styled.div`
 
 const PriceButtons = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+  max-width: 280px;
 `
 
 const PriceButton = styled.button<{ isActive: boolean }>`
-  padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#007bff' : '#e9ecef')};
-  border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#007bff' : 'white')};
-  color: ${(props) => (props.isActive ? 'white' : '#666')};
+  padding: 8px 14px;
+  border: 1px solid
+    ${(props) => (props.isActive ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
+  border-radius: 12px;
+  background: ${(props) =>
+    props.isActive ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
+  color: ${(props) =>
+    props.isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-height: 36px;
+  min-width: 120px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
-    border-color: #007bff;
-    color: ${(props) => (props.isActive ? 'white' : '#007bff')};
-    background: ${(props) => (props.isActive ? '#0056b3' : '#f8f9fa')};
+    border-color: #a8e840;
+    background: ${(props) =>
+      props.isActive
+        ? 'rgba(168, 232, 64, 0.22)'
+        : 'rgba(255, 255, 255, 0.06)'};
   }
 `
 
@@ -228,31 +241,34 @@ const CustomPriceRange = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 12px;
-  padding: 12px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
+  margin: 8px auto;
+  padding: 12px 20px;
+  background: #0f1115;
+  border-radius: 10px;
+  border: 1px solid #374151;
+  width: 100%;
+  max-width: 280px;
 `
 
 const PriceInput = styled.input`
   width: 100px;
   padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
   font-size: 14px;
   text-align: center;
-  background: white;
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
 
   &:focus {
     outline: none;
-    border-color: #6c757d;
-    box-shadow: 0 0 0 2px rgba(108, 117, 125, 0.1);
+    border-color: #a8e840;
+    box-shadow: 0 0 0 2px rgba(168, 232, 64, 0.15);
   }
 `
 
 const PriceLabel = styled.span`
   font-size: 14px;
-  color: #666;
-  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
 `

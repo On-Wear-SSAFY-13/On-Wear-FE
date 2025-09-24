@@ -63,25 +63,38 @@ export default function SortFilter({
 
 const SortButtons = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 auto;
+  padding: 0 20px;
+  width: 100%;
+  max-width: 280px;
 `
 
 const SortButton = styled.button<{ isActive: boolean }>`
-  padding: 8px 16px;
-  border: 1px solid ${(props) => (props.isActive ? '#6c757d' : '#e9ecef')};
-  border-radius: 20px;
-  background: ${(props) => (props.isActive ? '#6c757d' : 'white')};
-  color: ${(props) => (props.isActive ? 'white' : '#666')};
+  padding: 8px 14px;
+  border: 1px solid
+    ${(props) => (props.isActive ? '#a8e840' : 'rgba(255, 255, 255, 0.3)')};
+  border-radius: 5px;
+  background: ${(props) =>
+    props.isActive ? 'rgba(168, 232, 64, 0.15)' : 'transparent'};
+  color: ${(props) =>
+    props.isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.9)'};
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
+  min-height: 36px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 
   &:hover {
-    border-color: #6c757d;
-    color: ${(props) => (props.isActive ? 'white' : '#6c757d')};
-    background: ${(props) => (props.isActive ? '#5a6268' : '#f8f9fa')};
+    border-color: #a8e840;
+    background: ${(props) =>
+      props.isActive
+        ? 'rgba(168, 232, 64, 0.22)'
+        : 'rgba(255, 255, 255, 0.06)'};
   }
 `
