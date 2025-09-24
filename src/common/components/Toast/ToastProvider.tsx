@@ -7,7 +7,7 @@ interface ToastProviderProps {
   children: ReactNode
 }
 
-export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
+export const ToastProvider = ({ children }: ToastProviderProps) => {
   const [toasts, setToasts] = useState<ToastProps[]>([])
 
   const removeToast = useCallback((id: string) => {

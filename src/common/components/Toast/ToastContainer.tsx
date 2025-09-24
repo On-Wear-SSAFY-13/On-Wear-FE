@@ -7,10 +7,7 @@ interface ToastContainerProps {
   onClose: (id: string) => void
 }
 
-export const ToastContainer: React.FC<ToastContainerProps> = ({
-  toasts,
-  onClose,
-}) => {
+export const ToastContainer = ({ toasts, onClose }: ToastContainerProps) => {
   return createPortal(
     <Container>
       {toasts.map((toast) => (

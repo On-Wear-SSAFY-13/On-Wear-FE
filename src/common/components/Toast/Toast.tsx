@@ -12,14 +12,14 @@ export interface ToastProps {
   onClose: (id: string) => void
 }
 
-export const Toast: React.FC<ToastProps> = ({
+export const Toast = ({
   id,
   type,
   title,
   message,
   duration = 3000,
   onClose,
-}) => {
+}: ToastProps) => {
   const toastRef = useRef<HTMLDivElement>(null)
   const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined)
 
