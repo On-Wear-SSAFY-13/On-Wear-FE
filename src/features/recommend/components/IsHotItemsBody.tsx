@@ -1,6 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { ChevronUp } from 'lucide-react'
 import ProductCard from '@/common/components/ProductCard'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
 import Spinner from '@/common/components/Spinner'
@@ -56,6 +57,8 @@ export default function IsHotItemsBody() {
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(true)
+  const [showScrollToTop, setShowScrollToTop] = useState(false)
+  const mainContentRef = useRef<HTMLDivElement>(null)
   const productsPerPage = 20 // 한 번에 불러올 상품 수
   const maxProducts = 100 // 최대 상품 수
 
@@ -138,6 +141,30 @@ export default function IsHotItemsBody() {
   useEffect(() => {
     fetchProducts(0, true)
   }, [fetchProducts])
+
+  // 스크롤 감지하여 맨 위로 가기 버튼 표시/숨김
+  useEffect(() => {
+    const mainContent = mainContentRef.current
+    if (!mainContent) return
+
+    const handleScroll = () => {
+      const scrollTop = mainContent.scrollTop
+      setShowScrollToTop(scrollTop > 300)
+    }
+
+    mainContent.addEventListener('scroll', handleScroll)
+    return () => mainContent.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const scrollToTop = () => {
+    const mainContent = mainContentRef.current
+    if (mainContent) {
+      mainContent.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      })
+    }
+  }
 
   // 스크롤 이벤트 핸들러
   const handleScroll = useCallback(
@@ -282,7 +309,18 @@ export default function IsHotItemsBody() {
         ) : (
           <>
             {error && <div css={errorStyle}>{error}</div>}
-            <div css={sliderContainerStyle} onScroll={handleScroll}>
+            <div
+              css={sliderContainerStyle}
+              ref={mainContentRef}
+              onScroll={handleScroll}
+            >
+              {/* 맨 위로 가기 버튼 */}
+              {showScrollToTop && (
+                <button css={scrollToTopButtonStyle} onClick={scrollToTop}>
+                  <ChevronUp size={20} />
+                </button>
+              )}
+
               <ul css={gridStyle}>
                 {products.map((p) => (
                   <ProductCard
@@ -292,10 +330,19 @@ export default function IsHotItemsBody() {
                     onToggleLike={onToggleLike}
                   />
                 ))}
-                {isLoadingMore && (
+                {isLoadingMore ? (
                   <div css={loadingMoreStyle}>
                     <Spinner />
                   </div>
+                ) : (
+                  !hasMore &&
+                  products.length > 0 && (
+                    <div css={endMessageStyle}>
+                      <div css={endLineStyle} />
+                      <p css={endTextStyle}>모든 상품을 불러왔어요</p>
+                      <div css={endLineStyle} />
+                    </div>
+                  )
                 )}
               </ul>
             </div>
@@ -315,14 +362,14 @@ export default function IsHotItemsBody() {
                   <div css={dividerStyle} />
                   {/* <p css={textTitleStyle}>지금 가장 인기있는 아이템</p> */}
                 </div>
-                {/* <div css={styleTagsContainerStyle}>
+                <div css={styleTagsContainerStyle}>
                   <span css={styleTagStyle}>#상의</span>
                   <span css={styleTagStyle}>#하의</span>
                   <span css={styleTagStyle}>#아우터</span>
                   <span css={styleTagStyle}>#신발</span>
                   <span css={styleTagStyle}>#악세서리</span>
-                </div> */}
-                {/* <div css={dividerStyle} /> */}
+                </div>
+                <div css={dividerStyle} />
                 <div css={bgTextContainerStyle}>
                   <div css={[animateTextStyle, leftStyle]}>
                     <span css={scrollingTextStyle}>ON-WEAR&nbsp;</span>
@@ -569,25 +616,25 @@ const dividerStyle = css`
 //   margin: 0;
 // `
 
-// const styleTagsContainerStyle = css`
-//   display: flex;
-//   flex-wrap: wrap;
-//   gap: 8px;
-//   margin: 20px 0;
-// `
+const styleTagsContainerStyle = css`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+`
 
-// const styleTagStyle = css`
-//   display: inline-block;
-//   padding: 6px 12px;
-//   background: rgba(168, 232, 64, 0.2);
-//   border: 1px solid rgba(168, 232, 64, 0.4);
-//   border-radius: 20px;
-//   color: #a8e840;
-//   font-size: 14px;
-//   font-weight: 600;
-//   transition: all 0.2s ease;
-//   cursor: default;
-// `
+const styleTagStyle = css`
+  display: inline-block;
+  padding: 6px 12px;
+  background: rgba(168, 232, 64, 0.2);
+  border: 1px solid rgba(168, 232, 64, 0.4);
+  border-radius: 20px;
+  color: #a8e840;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: default;
+`
 
 const bgTextContainerStyle = css`
   position: relative;
@@ -595,6 +642,7 @@ const bgTextContainerStyle = css`
   overflow: hidden;
   transform: skewY(-5deg);
   margin: 20px 0;
+  margin-top: 150px;
   height: 400px;
 `
 
@@ -623,15 +671,15 @@ const scrollingTextStyle = css`
   font-family: 'Montserrat', sans-serif;
   font-size: 100px;
   color: transparent;
-  -webkit-text-stroke: 1.5px #a8e840;
+  -webkit-text-stroke: 2px #a8e840;
   text-transform: uppercase;
   display: inline-block;
   line-height: 0.75;
-  min-width: auto;
   font-weight: 800;
-  opacity: 0.2;
+  opacity: 0.9;
   user-select: none;
-  text-shadow: 0 0 15px rgba(168, 232, 64, 0.2);
+  text-shadow:
+    0 0 10px rgba(168, 232, 64, 0.4),
   filter: drop-shadow(0 0 5px rgba(168, 232, 64, 0.3));
 `
 
@@ -658,4 +706,68 @@ const loadingMoreStyle = css`
   display: flex;
   justify-content: center;
   padding: 20px;
+`
+
+const scrollToTopButtonStyle = css`
+  position: absolute;
+  top: 92%;
+  left: 75%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  width: 48px;
+  height: 48px;
+  background: #1a1a1a;
+  border: 1px solid #a8e840;
+  border-radius: 50%;
+  color: #a8e840;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(168, 232, 64, 0.3);
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #0f1115;
+    color: #60a5fa;
+    border-color: #60a5fa;
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.4),
+      0 0 30px rgba(96, 165, 250, 0.4);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+`
+
+const endMessageStyle = css`
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  width: 100%;
+`
+
+const endLineStyle = css`
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(168, 232, 64, 0.1),
+    rgba(168, 232, 64, 0.3),
+    rgba(168, 232, 64, 0.1)
+  );
+`
+
+const endTextStyle = css`
+  color: rgba(168, 232, 64, 0.6);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+  white-space: nowrap;
 `

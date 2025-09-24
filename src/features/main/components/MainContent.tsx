@@ -66,7 +66,7 @@ export default function MainContent() {
     {
       category: 'Image Search',
       title: '사진과 유사한 옷들을 한 번에',
-      description: '비슷한 스타일을 빠르고 간편하게 찾기기',
+      description: '비슷한 스타일을 빠르고 간편하게 찾기',
       date: '',
       author: '',
     },
@@ -278,7 +278,8 @@ const subTitleStyle = css`
 `
 
 const descriptionStyle = css`
-  font-size: 1rem;
+  font-size: 1.1rem;
   margin-bottom: 1rem;
   opacity: 0.9;
+  margin-left: 3px;
 `

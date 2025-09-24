@@ -15,6 +15,7 @@ import { getProductDetail } from '@/common/clothes_detail/apis/clothesDetailApi'
 import type { ClothesData } from '@/common/clothes_detail/types/clothes'
 import { useAuthStore } from '@/common/auth'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
+import Spinner from '@/common/components/Spinner'
 
 type Product = {
   productId: string
@@ -50,7 +51,12 @@ export default function RecommendBody() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [showLoginToast, setShowLoginToast] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const [page, setPage] = useState(0)
+  const [hasMore, setHasMore] = useState(true)
   const [styleTagsList, setStyleTagsList] = useState<string[]>([])
+  const productsPerPage = 20 // 한 번에 불러올 상품 수
+  const maxProducts = 100 // 최대 상품 수
 
   // 찜 목록 조회
   const fetchWishlist = useCallback(async () => {
@@ -65,36 +71,94 @@ export default function RecommendBody() {
   }, [])
 
   // 상품 불러오기
-  const fetchProducts = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const wishlist = await fetchWishlist()
-      const response = await getRecommendedProducts(0, 100)
-      const { recommended_products, styleTags } = response.data.result
-      const newStyleTagsList = styleTags.map((tag: [string, number]) => tag[0])
-      setStyleTagsList(newStyleTagsList)
+  const fetchProducts = useCallback(
+    async (pageNum: number, isInitial = false) => {
+      if (isInitial) {
+        setIsLoading(true)
+      } else {
+        setIsLoadingMore(true)
+      }
 
-      const likedIds = new Set(
-        wishlist.map((item: LikedProduct) => item.productId),
-      )
-      const productsWithLikes = recommended_products.map(
-        (product: Product) => ({
-          ...product,
-          liked: likedIds.has(product.productId),
-        }),
-      )
+      try {
+        const wishlist = await fetchWishlist()
+        const response = await getRecommendedProducts(pageNum, productsPerPage)
+        const { recommended_products, styleTags } = response.data.result
 
-      setProducts(productsWithLikes)
-      setIsLoading(false)
-    } catch (err) {
-      console.error('Error fetching recommended products:', err)
-      setIsLoading(false)
-    }
-  }, [fetchWishlist])
+        if (isInitial && styleTags) {
+          const newStyleTagsList = styleTags.map(
+            (tag: [string, number]) => tag[0],
+          )
+          setStyleTagsList(newStyleTagsList)
+        }
+
+        const likedIds = new Set(
+          wishlist.map((item: LikedProduct) => item.productId),
+        )
+
+        // 중복 제거 방어 코드
+        const uniqueMap = new Map<string, Product>()
+        recommended_products.forEach((product: Product) =>
+          uniqueMap.set(product.productId, {
+            ...product,
+            liked: likedIds.has(product.productId),
+          }),
+        )
+        const uniqueProducts = Array.from(uniqueMap.values())
+
+        if (isInitial) {
+          setProducts(uniqueProducts)
+        } else {
+          setProducts((prev) => {
+            // 전체 배열에서 중복 제거
+            const allProducts = [...prev, ...uniqueProducts]
+            const uniqueMap = new Map<string, Product>()
+            allProducts.forEach((p) => uniqueMap.set(p.productId, p))
+            return Array.from(uniqueMap.values())
+          })
+        }
+
+        // 더 불러올 상품이 있는지 확인
+        setHasMore(
+          uniqueProducts.length === productsPerPage &&
+            (pageNum + 1) * productsPerPage < maxProducts,
+        )
+
+        if (isInitial) {
+          setIsLoading(false)
+        } else {
+          setIsLoadingMore(false)
+        }
+      } catch (err) {
+        console.error('Error fetching recommended products:', err)
+        if (isInitial) {
+          setIsLoading(false)
+        } else {
+          setIsLoadingMore(false)
+        }
+      }
+    },
+    [fetchWishlist, productsPerPage],
+  )
 
   useEffect(() => {
-    fetchProducts()
+    fetchProducts(0, true)
   }, [fetchProducts])
+
+  // 스크롤 이벤트 핸들러
+  const handleScroll = useCallback(
+    (e: React.UIEvent<HTMLDivElement>) => {
+      const { scrollTop, clientHeight, scrollHeight } = e.currentTarget
+      if (scrollHeight - scrollTop <= clientHeight * 1.5) {
+        // 스크롤이 하단에 가까워지면
+        if (!isLoadingMore && hasMore) {
+          const nextPage = page + 1
+          setPage(nextPage)
+          fetchProducts(nextPage, false)
+        }
+      }
+    },
+    [fetchProducts, isLoadingMore, hasMore, page],
+  )
 
   // 찜하기, 찜한 상품 정보(id) 세션 저장
   const onToggleLike = async (id: string) => {
@@ -205,7 +269,7 @@ export default function RecommendBody() {
 
   return (
     <>
-      <div css={mainContentStyle}>
+      <div css={mainContentStyle} onScroll={handleScroll}>
         {isLoading ? (
           <>
             <ul css={gridStyle}>
@@ -226,6 +290,11 @@ export default function RecommendBody() {
                 onToggleLike={onToggleLike}
               />
             ))}
+            {isLoadingMore && (
+              <div css={loadingMoreStyle}>
+                <Spinner />
+              </div>
+            )}
           </ul>
         )}
       </div>
@@ -442,12 +511,19 @@ const styleTagStyle = css`
   padding: 6px 12px;
   background: rgba(168, 232, 64, 0.2);
   border: 1px solid rgba(168, 232, 64, 0.4);
-  border-radius: 20px;
+  border-radius: 5px;
   color: #a8e840;
   font-size: 14px;
   font-weight: 600;
   transition: all 0.2s ease;
   cursor: default;
+`
+
+const loadingMoreStyle = css`
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
 `
 
 const gridStyle = css`
@@ -500,6 +576,7 @@ const bgTextContainerStyle = css`
   overflow: hidden;
   transform: skewY(-5deg);
   margin: 20px 0;
+  margin-top: 150px;
   height: 400px;
 `
 
@@ -528,14 +605,14 @@ const scrollingTextStyle = css`
   font-family: 'Montserrat', sans-serif;
   font-size: 100px;
   color: transparent;
-  -webkit-text-stroke: 1.5px #a8e840;
+  -webkit-text-stroke: 2px #a8e840;
   text-transform: uppercase;
   display: inline-block;
   line-height: 0.75;
-  min-width: auto;
   font-weight: 800;
-  opacity: 0.2;
+  opacity: 0.9;
   user-select: none;
-  text-shadow: 0 0 15px rgba(168, 232, 64, 0.2);
-  filter: drop-shadow(0 0 5px rgba(168, 232, 64, 0.3));
+  text-shadow:
+    0 0 10px rgba(168, 232, 64, 0.4),
+  filter: drop-shadow(0 0 8px rgba(168, 232, 64, 0.6));
 `
