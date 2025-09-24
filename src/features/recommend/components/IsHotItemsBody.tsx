@@ -290,8 +290,8 @@ export default function IsHotItemsBody() {
             <div css={rightContentStyle}>
               <div css={rightContentBoxStyle}>
                 <div css={titleContainerStyle}>
-                  <span css={highlightStyle}>HOT</span>
-                  <span css={titleStyle}>ITEMS</span>
+                  <span css={highlightStyle}>SHUFFLE</span>
+                  <span css={titleStyle}>PICKs</span>
                 </div>
                 <p css={descStyle}>
                   로그인하고
