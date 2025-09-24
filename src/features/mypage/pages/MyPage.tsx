@@ -1397,7 +1397,6 @@ const MyPageContent = () => {
         </LeftSection>
 
         <ModelSection>
-          이 너무 작게
           <ModelViewerContainer>
             <ModelViewer
               mannequinImage={mannequinImage}
@@ -1433,17 +1432,6 @@ const MyPageContent = () => {
             <CategoryTabs
               activeCategory={activeCategory}
               onCategoryClick={handleCategoryClick}
-              activeTab={activeTab}
-              isSelectionMode={uiState.selection.isMode}
-              onSelectClick={handleSelectClick}
-              onSaveClick={handleSaveClick}
-              onCancelClick={handleCancelClick}
-              canSave={canSave}
-              isDeleteMode={uiState.deleteMode.isMode}
-              onDeleteClick={handleCodiDeleteClick}
-              onDeleteSaveClick={handleDeleteSaveClick}
-              onDeleteCancelClick={handleDeleteCancelClick}
-              canDelete={canDelete}
             />
           </TabsContainer>
 
@@ -1476,6 +1464,15 @@ const MyPageContent = () => {
               isDeleteMode={uiState.deleteMode.isMode}
               selectedCodiIds={uiState.deleteMode.selectedCodiIds}
               onCodiSelect={handleCodiSelect}
+              // 코디 선택/삭제 버튼 관련 props 추가
+              onSelectClick={handleSelectClick}
+              onSaveClick={handleSaveClick}
+              onCancelClick={handleCancelClick}
+              canSave={canSave}
+              onDeleteClick={handleCodiDeleteClick}
+              onDeleteSaveClick={handleDeleteSaveClick}
+              onDeleteCancelClick={handleDeleteCancelClick}
+              canDelete={canDelete}
             />
           </GridContainer>
         </SidePanel>

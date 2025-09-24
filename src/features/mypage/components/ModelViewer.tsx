@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import styled from '@emotion/styled'
 import defaultMannequinImage from '@/common/assets/default_mannequin2.png'
-import CatLoader from '@/common/components/CatLoader'
+import SkateLoading from './SkateLoading'
 
 interface ModelViewerProps {
   mannequinImage: string
@@ -33,12 +33,9 @@ const ModelViewer = ({
     <ModelFrame>
       <ModelImage key={displayImage} $imageUrl={displayImage} />
 
-      {/* 로딩 상태일 때 cat loader 표시 */}
-      {isLoading && (
-        <LoadingOverlay>
-          <CatLoader />
-        </LoadingOverlay>
-      )}
+      {/* 시착 로딩 모달 표시 */}
+      {/* <TryOnLoadingModal isVisible={isLoading} /> */}
+      <SkateLoading isVisible={isLoading} />
 
       <NavigationButtons>
         <LeftArrowButton onClick={onLeftArrow}>
@@ -91,7 +88,6 @@ const ModelImage = styled.div<{ $imageUrl: string }>`
   background-size: contain; /* contain으로 설정하여 이미지 전체가 보이도록 함 */
   background-position: center;
   background-repeat: no-repeat;
-  border-radius: 8px;
 `
 
 const NavigationButtons = styled.div`
@@ -167,20 +163,6 @@ const PhotoThumbnail = styled.div<{
   &:hover {
     border-color: #404040;
   }
-`
-
-const LoadingOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(248, 248, 248, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 15;
-  border-radius: 8px;
 `
 
 export default ModelViewer

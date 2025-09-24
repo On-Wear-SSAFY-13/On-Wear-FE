@@ -76,6 +76,15 @@ interface HybridScrollGridProps {
   isDeleteMode?: boolean
   selectedCodiIds?: number[]
   onCodiSelect?: (coordinationId: number) => void
+  // 코디 선택/삭제 버튼 관련 props
+  onSelectClick?: () => void
+  onSaveClick?: () => void
+  onCancelClick?: () => void
+  canSave?: boolean
+  onDeleteClick?: () => void
+  onDeleteSaveClick?: () => void
+  onDeleteCancelClick?: () => void
+  canDelete?: boolean
 }
 
 const HybridScrollGrid = ({
@@ -97,6 +106,14 @@ const HybridScrollGrid = ({
   isDeleteMode = false,
   selectedCodiIds = [],
   onCodiSelect,
+  onSelectClick,
+  onSaveClick,
+  onCancelClick,
+  canSave = false,
+  onDeleteClick,
+  onDeleteSaveClick,
+  onDeleteCancelClick,
+  canDelete = false,
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -458,7 +475,6 @@ const HybridScrollGrid = ({
               // 이미지 URL들을 직접 계산 (최적화를 위해 상수로 추출)
               const upperImage = codiItem?.upperImage
               const lowerImage = codiItem?.lowerImage
-              const singleImage = item.image
 
               // 체크박스 표시 조건 디버깅
               const shouldShowCheckbox =
@@ -544,26 +560,29 @@ const HybridScrollGrid = ({
                       <MemoizedUpperHalf
                         $imageUrl={upperImage}
                         $isGrayscale={currentHoveredArea === 'try-on'}
+                        $isSelected={isSelected}
                       />
                       <MemoizedLowerHalf
                         $imageUrl={lowerImage}
                         $isGrayscale={currentHoveredArea === 'detail'}
+                        $isSelected={isSelected}
                       />
                     </SplitCoordinationImage>
                   ) : (
-                    // 단일 상품: 전체 이미지 구조 사용
+                    // 단일 상품: 전체 이미지 구조 사용 (호버 시 필터 오버레이 적용)
                     <SingleProductImage
                       className="clothing-image"
                       data-image-container="single"
                       $imageUrl={item.image}
+                      $isSelected={isSelected}
                     >
-                      <SingleImageOverlay
-                        $isGrayscale={currentHoveredArea === 'try-on'}
-                        $imageUrl={item.image}
+                      <SingleProductFilterOverlay
+                        $isVisible={currentHoveredArea === 'try-on'}
+                        $area="upper"
                       />
-                      <SingleImageOverlay
-                        $isGrayscale={currentHoveredArea === 'detail'}
-                        $imageUrl={item.image}
+                      <SingleProductFilterOverlay
+                        $isVisible={currentHoveredArea === 'detail'}
+                        $area="lower"
                       />
                     </SingleProductImage>
                   )}
@@ -700,24 +719,6 @@ const HybridScrollGrid = ({
                       </DetailArea>
                     </HoverOverlay>
                   )}
-
-                  {/* 호버 효과는 이제 UpperHalf와 LowerHalf 컴포넌트에서 직접 처리됨 */}
-
-                  {/* 체크박스 선택 시 전체 이미지 흑백 필터 오버레이 */}
-                  {isSelected &&
-                    (codiItem?.isFullCoordination ? (
-                      // 전체 코디의 경우: 분할된 이미지로 구성된 전체 영역에 흑백 필터
-                      <SelectedGrayscaleOverlay className="selected-grayscale-overlay">
-                        <SelectedGrayscaleUpperHalf $imageUrl={upperImage} />
-                        <SelectedGrayscaleLowerHalf $imageUrl={lowerImage} />
-                      </SelectedGrayscaleOverlay>
-                    ) : (
-                      // 단일 상품의 경우: 전체 이미지에 흑백 필터
-                      <SelectedGrayscaleOverlay
-                        className="selected-grayscale-overlay"
-                        $imageUrl={singleImage}
-                      />
-                    ))}
                 </ClothingItemCard>
               )
             })}
@@ -746,6 +747,71 @@ const HybridScrollGrid = ({
         </PageText>
         <ItemsText>총 {filteredItems.length}개 상품</ItemsText>
       </PageInfo>
+
+      {/* 코디 선택/삭제 버튼들 - 중앙 하단에 위치 */}
+      <CoordinationActionsContainer>
+        {activeTab === 'wishlist' ? (
+          // 찜목록 탭: 코디 선택 버튼만 표시
+          isSelectionMode ? (
+            <ActionButtonGroup>
+              <CoordinationActionButton
+                onClick={onSaveClick}
+                disabled={!canSave}
+                colorIndex={1}
+                width="100px"
+              >
+                코디 저장
+              </CoordinationActionButton>
+              <CoordinationActionButton
+                onClick={onCancelClick}
+                disabled={false}
+                colorIndex={1}
+                width="80px"
+              >
+                취소
+              </CoordinationActionButton>
+            </ActionButtonGroup>
+          ) : (
+            <CoordinationActionButton
+              onClick={onSelectClick}
+              disabled={false}
+              colorIndex={1}
+              width="120px"
+            >
+              코디 선택
+            </CoordinationActionButton>
+          )
+        ) : // 내 코디 탭: 코디 삭제 버튼 표시
+        isDeleteMode ? (
+          <ActionButtonGroup>
+            <CoordinationActionButton
+              onClick={onDeleteSaveClick}
+              disabled={!canDelete}
+              colorIndex={2}
+              width="100px"
+            >
+              삭제
+            </CoordinationActionButton>
+            <CoordinationActionButton
+              onClick={onDeleteCancelClick}
+              disabled={false}
+              colorIndex={1}
+              width="80px"
+            >
+              취소
+            </CoordinationActionButton>
+          </ActionButtonGroup>
+        ) : (
+          <CoordinationActionButton
+            onClick={onDeleteClick}
+            disabled={false}
+            colorIndex={2}
+            width="120px"
+          >
+            코디 삭제
+          </CoordinationActionButton>
+        )}
+      </CoordinationActionsContainer>
     </HybridContainer>
   )
 }
@@ -920,8 +986,6 @@ const ClothingItemCard = styled.div<{ $isCheckboxMode?: boolean }>`
   }
 `
 
-// ClothingImage 컴포넌트 제거 - 이제 모든 상품이 SplitCoordinationImage 구조 사용
-
 // 전체 코디용 분할 이미지 컨테이너
 const SplitCoordinationImage = styled.div<{ $isFullCoordination?: boolean }>`
   width: 100%;
@@ -932,22 +996,27 @@ const SplitCoordinationImage = styled.div<{ $isFullCoordination?: boolean }>`
   overflow: hidden;
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: filter;
-  /* filter 속성 완전 제거 - 부모에서만 제어 */
 `
 
 // 상의 이미지 (상단 절반) - 상의 전체 이미지 표시
-const UpperHalf = styled.div<{ $imageUrl?: string; $isGrayscale?: boolean }>`
+const UpperHalf = styled.div<{
+  $imageUrl?: string
+  $isGrayscale?: boolean
+  $isSelected?: boolean
+}>`
   width: 100%;
   height: 50%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
   background-image: ${(props) =>
     props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-repeat: no-repeat;
-  background-size: contain; /* 상의 전체 이미지가 보이도록 contain 사용 */
+  background-size: cover; /* 카드 전체를 덮도록 cover 사용 */
   background-position: center; /* 중앙 정렬 */
   position: relative;
   filter: ${(props) =>
-    props.$isGrayscale ? 'grayscale(100%) brightness(0.15)' : 'none'};
+    props.$isGrayscale || props.$isSelected
+      ? 'grayscale(100%) brightness(0.15)'
+      : 'none'};
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &::after {
@@ -962,79 +1031,80 @@ const UpperHalf = styled.div<{ $imageUrl?: string; $isGrayscale?: boolean }>`
 `
 
 // 하의 이미지 (하단 절반) - 하의 전체 이미지 표시
-const LowerHalf = styled.div<{ $imageUrl?: string; $isGrayscale?: boolean }>`
+const LowerHalf = styled.div<{
+  $imageUrl?: string
+  $isGrayscale?: boolean
+  $isSelected?: boolean
+}>`
   width: 100%;
   height: 50%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
   background-image: ${(props) =>
     props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-repeat: no-repeat;
-  background-size: contain; /* 하의 전체 이미지가 보이도록 contain 사용 */
+  background-size: cover; /* 카드 전체를 덮도록 cover 사용 */
   background-position: center; /* 중앙 정렬 */
   filter: ${(props) =>
-    props.$isGrayscale ? 'grayscale(100%) brightness(0.15)' : 'none'};
+    props.$isGrayscale || props.$isSelected
+      ? 'grayscale(100%) brightness(0.15)'
+      : 'none'};
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 `
 
 // 단일 상품용 전체 이미지 컨테이너
-const SingleProductImage = styled.div<{ $imageUrl?: string }>`
+const SingleProductImage = styled.div<{
+  $imageUrl?: string
+  $isSelected?: boolean
+}>`
   width: 100%;
   height: 100%;
   background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
   background-image: ${(props) =>
     props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
   background-repeat: no-repeat;
-  background-size: contain; /* 전체 이미지가 보이도록 contain 사용 */
+  background-size: cover; /* 카드 전체를 덮도록 cover 사용 */
   background-position: center; /* 중앙 정렬 */
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: ${(props) =>
+    props.$isSelected ? 'grayscale(100%) brightness(0.15)' : 'none'};
 
   &:hover {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   }
-
-  transition: box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 `
 
-// 단일 상품용 이미지 오버레이 (호버 효과용)
-const SingleImageOverlay = styled.div<{
-  $imageUrl?: string
-  $isGrayscale?: boolean
+// 단일 상품용 필터 오버레이 (영역별 호버 시 필터만 적용)
+const SingleProductFilterOverlay = styled.div<{
+  $isVisible?: boolean
+  $area?: 'upper' | 'lower'
 }>`
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
   width: 100%;
-  height: 100%;
-  background-image: ${(props) =>
-    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-  filter: ${(props) =>
-    props.$isGrayscale ? 'grayscale(100%) brightness(0.15)' : 'none'};
-  opacity: ${(props) => (props.$isGrayscale ? 1 : 0)};
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  height: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  opacity: ${(props) => (props.$isVisible ? 1 : 0)};
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
-  z-index: 1;
+  z-index: 10;
 
-  &:first-of-type {
-    /* 상단 영역 호버용 */
+  ${(props) =>
+    props.$area === 'upper' &&
+    `
     top: 0;
-    height: 50%;
-  }
+  `}
 
-  &:last-of-type {
-    /* 하단 영역 호버용 */
-    top: 50%;
-    height: 50%;
-  }
+  ${(props) =>
+    props.$area === 'lower' &&
+    `
+    bottom: 0;
+  `}
 `
 
 const EmptyState = styled.div`
@@ -1120,7 +1190,6 @@ const RetryButton = styled.button`
   background-color: #007bff;
   color: white;
   border: none;
-  border-radius: 6px;
   font-family: 'NanumSquare', sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -1205,7 +1274,7 @@ const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
 
 const PageInfo = styled.div`
   position: absolute;
-  bottom: 20px; /* 컨테이너 하단에서 20px 위 */
+  bottom: 50px; /* 축소된 코디 버튼 컨테이너 위쪽에 위치 */
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -1224,13 +1293,12 @@ const PageInfo = styled.div`
   pointer-events: none; /* 클릭 이벤트 차단 */
 
   @media (max-width: 768px) {
-    bottom: 15px;
+    bottom: 45px;
     padding: 6px 12px;
-    /* border-radius: 14px; */
   }
 
   @media (max-width: 480px) {
-    bottom: 10px;
+    bottom: 40px;
     padding: 5px 10px;
     border-radius: 12px;
   }
@@ -1342,6 +1410,7 @@ const CheckboxPolyline = styled.polyline<{ $checked: boolean }>`
 const TryOnArea = styled.div`
   flex: 1;
   display: flex;
+  width: 100%
   align-items: center;
   justify-content: center;
   position: relative;
@@ -1372,7 +1441,6 @@ const HoverOverlay = styled.div`
   opacity: 0;
   visibility: hidden;
   transition: all 0.3s ease;
-  /* border-radius: 14px; */
   overflow: hidden;
   z-index: 20; /* 흑백 오버레이보다 위에 */
 `
@@ -1393,7 +1461,6 @@ const TryOnButton = styled.button<{ disabled?: boolean }>`
   justify-content: center;
   position: relative;
   z-index: 25; /* 흑백 오버레이보다 위에 */
-  /* border-radius: 14px 14px 0 0; */
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7); /* 텍스트 가독성 향상 */
 
   &:hover {
@@ -1448,14 +1515,19 @@ const DetailButton = styled.button`
   }
 `
 
-// 기존 GrayscaleOverlay 제거 - 이제 UpperHalf/LowerHalf 컴포넌트에서 직접 처리
-
 // React.memo로 최적화된 UpperHalf 컴포넌트
 const MemoizedUpperHalf = memo<{
   $imageUrl?: string
   $isGrayscale?: boolean
-}>(({ $imageUrl, $isGrayscale }) => {
-  return <UpperHalf $imageUrl={$imageUrl} $isGrayscale={$isGrayscale} />
+  $isSelected?: boolean
+}>(({ $imageUrl, $isGrayscale, $isSelected }) => {
+  return (
+    <UpperHalf
+      $imageUrl={$imageUrl}
+      $isGrayscale={$isGrayscale}
+      $isSelected={$isSelected}
+    />
+  )
 })
 
 MemoizedUpperHalf.displayName = 'MemoizedUpperHalf'
@@ -1464,71 +1536,193 @@ MemoizedUpperHalf.displayName = 'MemoizedUpperHalf'
 const MemoizedLowerHalf = memo<{
   $imageUrl?: string
   $isGrayscale?: boolean
-}>(({ $imageUrl, $isGrayscale }) => {
-  return <LowerHalf $imageUrl={$imageUrl} $isGrayscale={$isGrayscale} />
+  $isSelected?: boolean
+}>(({ $imageUrl, $isGrayscale, $isSelected }) => {
+  return (
+    <LowerHalf
+      $imageUrl={$imageUrl}
+      $isGrayscale={$isGrayscale}
+      $isSelected={$isSelected}
+    />
+  )
 })
 
 MemoizedLowerHalf.displayName = 'MemoizedLowerHalf'
 
-// 체크박스 선택 시 전체 이미지 흑백 필터 오버레이
-const SelectedGrayscaleOverlay = styled.div<{ $imageUrl?: string }>`
+// 코디 선택/삭제 버튼 컨테이너 - 최하단에 투명한 형태로 위치
+const CoordinationActionsContainer = styled.div`
   position: absolute;
-  top: 0;
+  bottom: 0; /* 컨테이너 맨 아래에 완전히 붙임 */
   left: 0;
   right: 0;
-  bottom: 0;
-  background-image: ${(props) =>
-    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  filter: grayscale(100%) brightness(0.6) contrast(0.8); /* 더 어둡고 대비가 낮은 흑백 필터 */
-  opacity: 1; /* 선택된 상태에서는 항상 표시 */
-  z-index: 25; /* 버튼들보다 위에 표시하여 선택된 상태를 명확히 함 */
-  pointer-events: none;
-  will-change: opacity, filter;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  display: flex;
-  flex-direction: column;
-  transition: opacity 0.3s ease;
-`
-
-// 선택된 상태의 상의 부분 (전체 코디용)
-const SelectedGrayscaleUpperHalf = styled.div<{ $imageUrl?: string }>`
   width: 100%;
-  height: 50%;
-  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
-  background-image: ${(props) =>
-    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
-  background-repeat: no-repeat;
-  background-size: contain; /* 전체 이미지가 보이도록 contain 사용 */
-  background-position: center;
-  filter: grayscale(100%) brightness(0.6) contrast(0.8); /* 더 어둡고 대비가 낮은 흑백 필터 */
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 20px; /* 상하 패딩 축소 */
+  padding-bottom: 20px;
+  background: transparent; /* 배경 투명화 */
+  z-index: 1001; /* PageInfo보다 위에 */
+  min-height: 40px; /* 높이 축소 */
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.3);
+  @media (max-width: 768px) {
+    padding: 6px 18px; /* 상하 패딩 축소 */
+    gap: 10px;
+    min-height: 36px; /* 높이 축소 */
+  }
+
+  @media (max-width: 480px) {
+    padding: 4px 16px; /* 상하 패딩 축소 */
+    gap: 8px;
+    min-height: 32px; /* 높이 축소 */
   }
 `
 
-// 선택된 상태의 하의 부분 (전체 코디용)
-const SelectedGrayscaleLowerHalf = styled.div<{ $imageUrl?: string }>`
-  width: 100%;
-  height: 50%;
-  background: linear-gradient(135deg, #e8e8e8 0%, #d0d0d0 100%);
-  background-image: ${(props) =>
-    props.$imageUrl ? `url(${props.$imageUrl})` : 'none'};
-  background-repeat: no-repeat;
-  background-size: contain; /* 전체 이미지가 보이도록 contain 사용 */
-  background-position: center;
-  filter: grayscale(100%) brightness(0.6) contrast(0.8); /* 더 어둡고 대비가 낮은 흑백 필터 */
+// 액션 버튼 그룹
+const ActionButtonGroup = styled.div`
+  display: flex;
+  gap: 6px; /* 간격 축소 */
+  align-items: center;
+
+  @media (max-width: 767px) {
+    gap: 4px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 2px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 `
+
+// 코디 액션 버튼 인터페이스
+interface CoordinationActionButtonProps {
+  children: React.ReactNode
+  onClick?: () => void
+  disabled?: boolean
+  colorIndex?: number
+  width?: string
+  className?: string
+  title?: string
+}
+
+// 코디 액션 버튼 컴포넌트
+const CoordinationActionButton = ({
+  children,
+  onClick,
+  disabled = false,
+  colorIndex = 0,
+  width = '140px',
+  className,
+  title,
+}: CoordinationActionButtonProps) => {
+  return (
+    <StyledCoordinationActionButton
+      onClick={onClick}
+      disabled={disabled}
+      colorIndex={colorIndex}
+      width={width}
+      className={className}
+      title={title}
+    >
+      {children}
+    </StyledCoordinationActionButton>
+  )
+}
+
+interface StyledCoordinationActionButtonProps {
+  colorIndex: number
+  width: string
+}
+
+const StyledCoordinationActionButton = styled.button<StyledCoordinationActionButtonProps>`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px; /* 상하 패딩 축소 */
+  margin: 0;
+  color: #ffffff;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  letter-spacing: 1.5px;
+  overflow: hidden;
+  background: ${(props) => getCleanButtonColor(props.colorIndex)};
+  border: none;
+  cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
+  width: ${(props) => props.width};
+  height: 36px; /* 높이 축소 */
+  font-size: 11px;
+  font-family: 'NanumSquare', sans-serif;
+  font-weight: 700;
+  opacity: ${(props) => (props.disabled ? 0.5 : 1)};
+  pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  min-width: 80px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &:hover:not(:disabled) {
+    background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(-1px);
+    transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.4);
+  }
+
+  @media (max-width: 768px) {
+    padding: 8px 16px; /* 상하 패딩 축소 */
+    height: 32px; /* 높이 축소 */
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    min-width: 70px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 6px 12px; /* 상하 패딩 축소 */
+    height: 28px; /* 높이 축소 */
+    font-size: 9px;
+    letter-spacing: 1px;
+    min-width: 60px;
+    max-width: 90px;
+  }
+`
+
+// 버튼 색상 함수들
+const getCleanButtonColor = (index: number): string => {
+  const colors = [
+    '#6c757d', // 기본 회색
+    '#3b82f6', // 파란색 (코디 선택용)
+    '#dc3545', // 빨간색 (삭제용)
+    '#28a745', // 초록색 (저장용)
+    '#ffc107', // 노란색
+    '#17a2b8', // 청록색
+  ]
+  return colors[index % colors.length]
+}
+
+const getCleanButtonHoverColor = (index: number): string => {
+  const colors = [
+    '#5a6268', // 기본 회색 호버
+    '#2563eb', // 파란색 호버
+    '#c82333', // 빨간색 호버
+    '#218838', // 초록색 호버
+    '#e0a800', // 노란색 호버
+    '#138496', // 청록색 호버
+  ]
+  return colors[index % colors.length]
+}
 
 export default HybridScrollGrid
