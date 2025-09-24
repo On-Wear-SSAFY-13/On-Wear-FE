@@ -472,6 +472,7 @@ export default function HotItemsPage() {
                       onPageChange={(page) =>
                         loadMoreProducts(cat, subKey, page)
                       }
+                      onScrollToTop={scrollToTop}
                       isLoggedIn={isLoggedIn}
                     />
                   </div>
