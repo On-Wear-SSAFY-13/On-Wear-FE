@@ -34,10 +34,10 @@ type LikedProduct = {
   productCategory: string
 }
 
-type LikeActionLog = {
+type UserActionLog = {
   userId: number
   timestamp: string
-  actionType: 'like' | 'unlike'
+  actionType: 'like' | 'unlike' | 'goDetail'
   productId: string | null
   searchTerm: string | null
 }
@@ -176,13 +176,13 @@ export default function RecommendBody() {
       )
     }
 
-    const existingLogs: LikeActionLog[] = JSON.parse(
-      sessionStorage.getItem('liked_products') || '[]',
+    const existingLogs: UserActionLog[] = JSON.parse(
+      sessionStorage.getItem('user_actions') || '[]',
     )
 
     const isAlreadyLiked = existingLogs.some((log) => log.productId === id)
 
-    const newLog: LikeActionLog = {
+    const newLog: UserActionLog = {
       userId: member?.memberId || 0,
       timestamp: new Date().toISOString(),
       actionType: 'like',
@@ -190,7 +190,7 @@ export default function RecommendBody() {
       searchTerm: null,
     }
 
-    let updatedLogs: LikeActionLog[]
+    let updatedLogs: UserActionLog[]
 
     if (!isAlreadyLiked) {
       updatedLogs = [...existingLogs, newLog]
@@ -198,13 +198,13 @@ export default function RecommendBody() {
       updatedLogs = existingLogs.filter((log) => log.productId !== id)
     }
 
-    sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
+    sessionStorage.setItem('user_actions', JSON.stringify(updatedLogs))
 
     if (updatedLogs.length >= 5) {
       try {
         await sendUserMetrics(updatedLogs)
         console.log('찜 목록이 5개가 되어 서버로 전송되었습니다.')
-        sessionStorage.removeItem('liked_products')
+        sessionStorage.removeItem('user_actions')
       } catch (error) {
         console.error('서버 저장 중 오류 발생:', error)
       }
@@ -228,6 +228,30 @@ export default function RecommendBody() {
         }
         setSelectedProduct(clothesData)
         setIsModalOpen(true)
+
+        // // 상품 조회 로그 저장
+        // const existingLogs: UserActionLog[] = JSON.parse(
+        //   sessionStorage.getItem('user_actions') || '[]',
+        // )
+        // const newLog: UserActionLog = {
+        //   userId: member?.memberId || 0,
+        //   timestamp: new Date().toISOString(),
+        //   actionType: 'goDetail',
+        //   productId,
+        //   searchTerm: null,
+        // }
+        // const updatedLogs = [...existingLogs, newLog]
+        // sessionStorage.setItem('user_actions', JSON.stringify(updatedLogs))
+
+        // if (updatedLogs.length >= 5) {
+        //   try {
+        //     await sendUserMetrics(updatedLogs)
+        //     console.log('사용자 행동 로그가 5개가 되어 서버로 전송되었습니다.')
+        //     sessionStorage.removeItem('user_actions')
+        //   } catch (error) {
+        //     console.error('서버 저장 중 오류 발생:', error)
+        //   }
+        // }
         return
       }
     } catch (err) {
