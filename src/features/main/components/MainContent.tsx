@@ -141,7 +141,8 @@ const mainContainerStyle = css`
   width: 100%;
   height: 100vh;
   background: #fff;
-  overflow-y: auto;
+  overflow-y: hidden;
+  overflow-x: hidden;
   scroll-behavior: smooth;
   scroll-snap-type: y mandatory;
 
@@ -255,14 +256,14 @@ const leftArticleContentStyle = css`
 `
 
 const categoryStyle = css`
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0.5rem;
   text-transform: uppercase;
 `
 
 const mainTitleStyle = css`
-  font-size: 2.5rem;
+  font-size: 3.5rem;
   font-weight: 800;
   margin-bottom: 1rem;
   line-height: 1.2;
@@ -270,7 +271,7 @@ const mainTitleStyle = css`
 `
 
 const subTitleStyle = css`
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
   line-height: 1.3;
