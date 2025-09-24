@@ -7,7 +7,7 @@ interface ProductSectionProps {
   products: PopularProduct[]
   loading: boolean
   page: number
-  totalPages: number
+  last: boolean
   onProductClick: (productId: string) => void
   onToggleLike: (productId: string) => void
   onPageChange: (page: number) => void
@@ -18,7 +18,7 @@ export default function ProductSection({
   products,
   loading,
   page,
-  totalPages,
+  last,
   onProductClick,
   onToggleLike,
   onPageChange,
@@ -53,7 +53,7 @@ export default function ProductSection({
       </div>
 
       {/* 더보기 버튼 */}
-      {page < totalPages - 1 && (
+      {!last && (
         <div css={loadMoreContainerStyle}>
           <button
             css={loadMoreButtonStyle}
@@ -71,32 +71,33 @@ export default function ProductSection({
 const productSectionStyle = css`
   position: relative;
   display: block;
-  background: #16191f;
-  border: 1px solid #222733;
+  background: transparent;
+  border: none;
   border-radius: 0; /* 네모 박스 */
-  padding: 16px;
+  padding: 8px;
 `
 
 const productGridStyle = css`
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  /* 행은 자동으로 증가하여 20개 이상도 자연스럽게 배치 */
-  gap: 20px;
+  grid-template-columns: repeat(3, 1fr);
+  /* 행은 자동으로 증가하여 30개 이상도 자연스럽게 배치 */
+  gap: 0;
   flex: 1;
   /* 고정 높이를 제거해 섹션이 내용에 맞춰 자연스럽게 높이 결정 */
 
   @media (max-width: 1200px) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 
   @media (max-width: 768px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
   }
 
   @media (max-width: 480px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(1, 1fr);
+    gap: 0;
   }
 `
 

@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { ChevronUp } from 'lucide-react'
 import CategoryTabs from '@/features/hotitems/components/CategoryTabs'
 import ProductCardSkeleton from '@/common/components/ProductCardSkeleton'
@@ -53,6 +53,7 @@ interface CategoryProducts {
     products: PopularProduct[]
     page: number
     totalPages: number
+    last: boolean
     loading: boolean
     error: string | null
   }
@@ -73,6 +74,7 @@ export default function HotItemsPage() {
   const [showLoginToast, setShowLoginToast] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [showScrollToTop, setShowScrollToTop] = useState(false)
+  const mainContentRef = useRef<HTMLDivElement>(null)
   // 단일 섹션 렌더링으로 스크롤/관찰 상태 제거
 
   // 컴포넌트 마운트 시 찜한 상품 목록 가져오기 (로그인 상태일 때만)
@@ -104,20 +106,26 @@ export default function HotItemsPage() {
 
   // 스크롤 감지하여 맨 위로 가기 버튼 표시/숨김
   useEffect(() => {
+    const mainContent = mainContentRef.current
+    if (!mainContent) return
+
     const handleScroll = () => {
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop
+      const scrollTop = mainContent.scrollTop
       setShowScrollToTop(scrollTop > 300)
     }
 
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
+    mainContent.addEventListener('scroll', handleScroll)
+    return () => mainContent.removeEventListener('scroll', handleScroll)
   }, [])
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    })
+    const mainContent = mainContentRef.current
+    if (mainContent) {
+      mainContent.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      })
+    }
   }
 
   // 특정 카테고리의 상품 가져오기
@@ -149,7 +157,7 @@ export default function HotItemsPage() {
         const response = await getPopularProducts(
           categoryKey,
           normalizedPage,
-          20,
+          30,
         )
         if (response.success && response.data) {
           const productsWithLikedStatus =
@@ -168,7 +176,8 @@ export default function HotItemsPage() {
                   ]
                 : productsWithLikedStatus,
               page: normalizedPage,
-              totalPages: Math.min(response.data.popularClothes.totalPages, 10), // 최대 10페이지로 제한
+              totalPages: response.data.popularClothes.totalPages,
+              last: response.data.popularClothes.last,
               loading: false,
               error: null,
             },
@@ -408,84 +417,106 @@ export default function HotItemsPage() {
 
   return (
     <div css={containerStyle}>
-      {isLoading ? (
-        <>
-          <CategoryTabs
-            selectedCategory={selectedCategory}
-            activeSection={activeSection}
-            categories={
-              selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
-            }
-            onCategoryChange={handleCategoryChange}
-            onSubCategoryClick={handleSubCategoryClick}
-          />
-          <div css={categorySectionStyle}>
-            {(() => {
-              const [, subKey] = activeSection.split('/')
-              const label = (
-                selectedCategory === 'upper'
-                  ? UPPER_CATEGORIES
-                  : LOWER_CATEGORIES
-              ).find((c) => c.key === subKey)?.label
-              return (
-                <div css={sectionStyle}>
-                  <h3 css={categoryNameStyle}>{label}</h3>
-                  <div css={productGridStyle}>
-                    {Array(10)
-                      .fill(null)
-                      .map((_, i) => (
-                        <ProductCardSkeleton key={i} />
-                      ))}
+      <div css={mainContentStyle} ref={mainContentRef}>
+        {isLoading ? (
+          <>
+            <div css={categorySectionStyle}>
+              {(() => {
+                return (
+                  <div css={sectionStyle}>
+                    <div css={productGridStyle}>
+                      {Array(30)
+                        .fill(null)
+                        .map((_, i) => (
+                          <ProductCardSkeleton key={i} />
+                        ))}
+                    </div>
                   </div>
-                </div>
-              )
-            })()}
-          </div>
-        </>
-      ) : (
-        <>
-          {/* 카테고리 탭 */}
-          <CategoryTabs
-            selectedCategory={selectedCategory}
-            activeSection={activeSection}
-            categories={
-              selectedCategory === 'upper' ? UPPER_CATEGORIES : LOWER_CATEGORIES
-            }
-            onCategoryChange={handleCategoryChange}
-            onSubCategoryClick={handleSubCategoryClick}
-          />
+                )
+              })()}
+            </div>
+          </>
+        ) : (
+          <>
+            {/* 활성 하위 카테고리 섹션만 표시 */}
+            <div css={categorySectionStyle}>
+              {(() => {
+                const [cat, subKey] = activeSection.split('/') as [
+                  CategoryType,
+                  string,
+                ]
+                const sectionId = `${cat}/${subKey}`
+                const categoryData = categoryProducts[sectionId]
+                const label = (
+                  selectedCategory === 'upper'
+                    ? UPPER_CATEGORIES
+                    : LOWER_CATEGORIES
+                ).find((c) => c.key === subKey)?.label
 
-          {/* 활성 하위 카테고리 섹션만 표시 */}
-          <div css={categorySectionStyle}>
-            {(() => {
-              const [cat, subKey] = activeSection.split('/') as [
-                CategoryType,
-                string,
-              ]
-              const sectionId = `${cat}/${subKey}`
-              const categoryData = categoryProducts[sectionId]
-              const label = (
+                return (
+                  <div data-section={sectionId}>
+                    <CategorySection
+                      categoryLabel={label || ''}
+                      categoryData={
+                        categoryData || {
+                          products: [],
+                          page: 0,
+                          totalPages: 0,
+                          last: true,
+                          loading: false,
+                          error: null,
+                        }
+                      }
+                      onProductClick={handleProductClick}
+                      onToggleLike={handleToggleLike}
+                      onPageChange={(page) =>
+                        loadMoreProducts(cat, subKey, page)
+                      }
+                      isLoggedIn={isLoggedIn}
+                    />
+                  </div>
+                )
+              })()}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div css={rightContentStyle}>
+        <div css={rightContentBoxStyle}>
+          <div css={titleContainerStyle}>
+            <span css={highlightStyle}>HOT</span>
+            <span css={titleStyle}>ITEMS</span>
+          </div>
+          <p css={descStyle}>
+            지금
+            <br />
+            <span css={gradientTextStyle}>인기 있는</span> 아이템을
+            <br />
+            만나보세요
+          </p>
+
+          {/* 카테고리 탭 */}
+          <div css={categoryTabsContainerStyle}>
+            <CategoryTabs
+              selectedCategory={selectedCategory}
+              activeSection={activeSection}
+              categories={
                 selectedCategory === 'upper'
                   ? UPPER_CATEGORIES
                   : LOWER_CATEGORIES
-              ).find((c) => c.key === subKey)?.label
-
-              return (
-                <div data-section={sectionId}>
-                  <CategorySection
-                    categoryLabel={label || ''}
-                    categoryData={categoryData}
-                    onProductClick={handleProductClick}
-                    onToggleLike={handleToggleLike}
-                    onPageChange={(page) => loadMoreProducts(cat, subKey, page)}
-                    isLoggedIn={isLoggedIn}
-                  />
-                </div>
-              )
-            })()}
+              }
+              onCategoryChange={handleCategoryChange}
+              onSubCategoryClick={handleSubCategoryClick}
+            />
           </div>
-        </>
-      )}
+
+          <div css={decorStyle}>
+            <span css={circleStyle} />
+            <span css={lineStyle} />
+          </div>
+        </div>
+      </div>
 
       {/* 상품 상세 모달 */}
       {selectedProduct && (
@@ -515,16 +546,20 @@ export default function HotItemsPage() {
 }
 
 const containerStyle = css`
-  position: relative;
-  margin-left: 80px;
-  max-width: none;
-  padding: 0 40px 48px;
+  position: absolute;
+  left: 80px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: #0f1115;
   min-height: 100vh;
-  background: #0f1115; /* dark theme background */
-  transition: margin-left 0.3s ease;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  transition: left 0.3s ease;
 
   nav:hover ~ & {
-    margin-left: 200px;
+    left: 200px;
   }
 `
 
@@ -534,48 +569,150 @@ const categorySectionStyle = css`
 
 const productGridStyle = css`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  padding: 20px 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  padding: 8px 0;
 
   @media (max-width: 1200px) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 
   @media (max-width: 768px) {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
   }
 
   @media (max-width: 480px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 0;
   }
 `
 
 const sectionStyle = css`
   margin-bottom: 60px; /* 카테고리 섹션 간 간격 증가 */
-  padding: 10px 0; /* 상하 패딩 증가 */
+  padding: 4px 0; /* 상하 패딩 최소화 */
 `
 
-const categoryNameStyle = css`
-  font-size: 20px;
-  font-weight: 600;
-  color: #e5e7eb;
-  margin: 0px 0 20px 0;
-  text-align: center;
-  position: relative;
+const mainContentStyle = css`
+  width: 80%;
+  height: calc(100vh - 40px);
+  overflow-y: scroll;
+  padding: 0 20px;
 
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 30px;
-    height: 2px;
-    background: #e5e7eb;
+  &::-webkit-scrollbar {
+    width: 10px;
   }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+`
+
+const rightContentStyle = css`
+  width: 20%;
+  height: calc(100vh - 40px);
+  background: #072bed;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  font-family: 'Montserrat', sans-serif;
+`
+
+const rightContentBoxStyle = css`
+  padding: 20px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  position: relative;
+  overflow-y: auto;
+  box-sizing: border-box;
+`
+
+const titleContainerStyle = css`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+`
+
+const highlightStyle = css`
+  font-size: 32px;
+  font-weight: 800;
+  color: #a8e840;
+  letter-spacing: -1px;
+`
+
+const titleStyle = css`
+  font-size: 32px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -1px;
+`
+
+const descStyle = css`
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.4;
+  margin: 0 0 20px 0;
+`
+
+const gradientTextStyle = css`
+  color: #a8e840;
+  font-weight: 800;
+  position: relative;
+  z-index: 1;
+`
+
+const categoryTabsContainerStyle = css`
+  margin: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+`
+
+const decorStyle = css`
+  position: relative;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 20px;
+`
+
+const circleStyle = css`
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #a8e840;
+  box-shadow: 0 0 10px rgba(168, 232, 64, 0.5);
+`
+
+const lineStyle = css`
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #a8e840, rgba(168, 232, 64, 0.3));
 `
 
 const scrollToTopButtonStyle = css`
@@ -584,22 +721,28 @@ const scrollToTopButtonStyle = css`
   right: 24px;
   width: 48px;
   height: 48px;
-  background: #2563eb;
-  border: none;
+  background: #1a1a1a;
+  border: 1px solid #a8e840;
   border-radius: 50%;
-  color: #ffffff;
+  color: #a8e840;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(168, 232, 64, 0.3);
   transition: all 0.3s ease;
   z-index: 1000;
 
   &:hover {
-    background: #1d4ed8;
+    background: #0f1115;
+    color: #60a5fa;
+    border-color: #60a5fa;
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.4),
+      0 0 30px rgba(96, 165, 250, 0.4);
   }
 
   &:active {

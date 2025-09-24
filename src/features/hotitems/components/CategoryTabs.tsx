@@ -46,9 +46,6 @@ export default function CategoryTabs({
         </button>
       </div>
 
-      {/* 구분선 */}
-      <div css={categoryDividerStyle}></div>
-
       {/* 하위 카테고리 버튼들 */}
       <div css={subCategoryContainerStyle}>
         {categories.map((category) => {
@@ -73,37 +70,34 @@ export default function CategoryTabs({
 }
 
 const stickyTabsStyle = css`
-  background: #0f1115;
-  padding: 24px 0; /* 영역 조금 더 확보 */
-  border-bottom: 1px solid #1f232b;
+  background: transparent;
+  padding: 0;
+  border-bottom: none;
 `
 
 const categoryTabsStyle = css`
   display: flex;
-  justify-content: center;
+  gap: 8px;
   margin-bottom: 0;
-`
-
-const categoryDividerStyle = css`
-  width: 100%;
-  height: 1px;
-  background: #1f232b;
-  margin-bottom: 24px;
+  justify-content: center;
 `
 
 const categoryTabStyle = css`
-  padding: 16px 28px; /* 탭 터치 영역 확대 */
+  padding: 16px 20px;
   border: none;
   background: transparent;
-  font-size: 22px; /* 글자 조금 더 크게 */
-  font-weight: 700; /* 더 두껍게 */
-  color: #9ca3af;
+  font-size: 18px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
   cursor: pointer;
   transition: all 0.3s ease;
+  text-align: center;
   position: relative;
+  flex: 1;
+  min-width: 80px;
 
   &:hover {
-    color: #e5e7eb;
+    color: rgba(255, 255, 255, 0.9);
   }
 
   &::after {
@@ -114,13 +108,14 @@ const categoryTabStyle = css`
     transform: translateX(-50%);
     width: 0;
     height: 2px;
-    background: #e5e7eb;
+    background: #a8e840;
     transition: width 0.3s ease;
+    z-index: 2;
   }
 `
 
 const activeCategoryTabStyle = css`
-  color: #e5e7eb;
+  color: #a8e840;
 
   &::after {
     width: 100%;
@@ -129,41 +124,86 @@ const activeCategoryTabStyle = css`
 
 const subCategoryContainerStyle = css`
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 20px;
+  padding: 0 2px;
 `
 
 const subCategoryButtonStyle = css`
-  padding: 10px 16px;
-  border: 1px solid #2a2f3a;
-  background: #12151b;
-  border-radius: 0; /* 직각 */
-  font-size: 15px;
+  padding: 12px 12px;
+  border: 1px solid #374151;
+  background: #1a1a1a;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 600;
   color: #9ca3af;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    color 0.2s ease;
-  letter-spacing: 0.2px;
+  transition: all 0.3s ease;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(168, 232, 64, 0.1),
+      transparent
+    );
+    transition: left 0.5s ease;
+  }
 
   &:hover {
-    border-color: #3b82f6;
-    background: #161a22;
-    color: #e5e7eb;
+    border-color: #a8e840;
+    background: #0f1115;
+    color: #a8e840;
+    transform: translateY(-1px);
+    box-shadow:
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(168, 232, 64, 0.2);
+
+    &::before {
+      left: 100%;
+    }
   }
 
   &:focus-visible {
-    outline: 2px solid #3b82f6;
+    outline: 2px solid #a8e840;
     outline-offset: 2px;
   }
 `
 
 const activeSubCategoryButtonStyle = css`
-  background: transparent;
-  color: #ffffff;
-  border: 2px solid #2563eb;
-  box-shadow: none;
+  background: #0f1115;
+  color: #a8e840;
+  border: 1px solid #a8e840;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(168, 232, 64, 0.3);
+  transform: translateY(-1px);
+
+  &::before {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(168, 232, 64, 0.2),
+      transparent
+    );
+  }
+
+  &:hover {
+    background: #0f1115;
+    color: #60a5fa;
+    border-color: #60a5fa;
+    box-shadow:
+      0 6px 16px rgba(0, 0, 0, 0.4),
+      0 0 30px rgba(96, 165, 250, 0.4);
+  }
 `
