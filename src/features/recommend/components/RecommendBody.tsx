@@ -50,6 +50,7 @@ export default function RecommendBody() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [showLoginToast, setShowLoginToast] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [styleTagsList, setStyleTagsList] = useState<string[]>([])
 
   // 찜 목록 조회
   const fetchWishlist = useCallback(async () => {
@@ -69,7 +70,9 @@ export default function RecommendBody() {
     try {
       const wishlist = await fetchWishlist()
       const response = await getRecommendedProducts(0, 100)
-      const { recommended_products } = response.data.result
+      const { recommended_products, styleTags } = response.data.result
+      const newStyleTagsList = styleTags.map((tag: [string, number]) => tag[0])
+      setStyleTagsList(newStyleTagsList)
 
       const likedIds = new Set(
         wishlist.map((item: LikedProduct) => item.productId),
@@ -235,9 +238,56 @@ export default function RecommendBody() {
           <p css={descStyle}>
             당신만의
             <br />
-            <span css={gradientTextStyle}>맞춤 스타일</span>로<br />
+            <span css={gradientTextStyle}>맞춤 스타일</span>
+            로<br />
             추천해드려요
           </p>
+          <div css={dividerContainerStyle}>
+            <div css={dividerStyle} />
+            <p css={textTitleStyle}>{member?.memberName}님의 취향은?</p>
+          </div>
+          <div css={styleTagsContainerStyle}>
+            {styleTagsList.map((tag, index) => (
+              <span key={index} css={styleTagStyle}>
+                #{tag}
+              </span>
+            ))}
+          </div>
+          <div css={dividerStyle} />
+          <div css={bgTextContainerStyle}>
+            <div css={[animateTextStyle, leftStyle]}>
+              <span css={scrollingTextStyle}>ON-WEAR&nbsp;</span>
+              <span css={scrollingTextStyle}>ON-WEAR&nbsp;</span>
+              <span css={scrollingTextStyle}>ON-WEAR&nbsp;</span>
+            </div>
+            <div css={animateTextStyle}>
+              <span css={scrollingTextStyle}>GOOD FASHION&nbsp;</span>
+              <span css={scrollingTextStyle}>GOOD FASHION&nbsp;</span>
+              <span css={scrollingTextStyle}>GOOD FASHION&nbsp;</span>
+            </div>
+            <div css={[animateTextStyle, leftStyle]}>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                STYLE&nbsp;
+              </span>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                STYLE&nbsp;
+              </span>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                STYLE&nbsp;
+              </span>
+            </div>
+            <div css={animateTextStyle}>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                TREND&nbsp;
+              </span>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                TREND&nbsp;
+              </span>
+              <span css={[scrollingTextStyle, { opacity: 0.2 }]}>
+                TREND&nbsp;
+              </span>
+            </div>
+          </div>
           <div css={decorStyle}>
             <span css={circleStyle} />
             <span css={lineStyle} />
@@ -269,7 +319,7 @@ const mainContentStyle = css`
   width: 80%;
   height: calc(100vh - 40px);
   overflow-y: scroll;
-  padding: 10px 20px;
+  padding: 30px 20px;
 
   &::-webkit-scrollbar {
     width: 10px;
@@ -312,7 +362,7 @@ const rightContentBoxStyle = css`
   flex-direction: column;
   justify-content: flex-start;
   position: relative;
-  overflow-y: auto;
+  overflow: hidden;
   box-sizing: border-box;
 `
 
@@ -380,6 +430,26 @@ const lineStyle = css`
   background: linear-gradient(90deg, #a8e840, rgba(168, 232, 64, 0.3));
 `
 
+const styleTagsContainerStyle = css`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+`
+
+const styleTagStyle = css`
+  display: inline-block;
+  padding: 6px 12px;
+  background: rgba(168, 232, 64, 0.2);
+  border: 1px solid rgba(168, 232, 64, 0.4);
+  border-radius: 20px;
+  color: #a8e840;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: default;
+`
+
 const gridStyle = css`
   list-style: none;
   margin: 0;
@@ -397,4 +467,75 @@ const gridStyle = css`
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
+`
+const dividerContainerStyle = css`
+  margin-top: 40px;
+`
+
+const dividerStyle = css`
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(168, 232, 64, 0.8),
+    rgba(168, 232, 64, 0.3),
+    rgba(168, 232, 64, 0.1)
+  );
+  margin-bottom: 20px;
+  margin-top: 15px;
+  box-shadow: 0 1px 2px rgba(168, 232, 64, 0.2);
+`
+
+const textTitleStyle = css`
+  font-size: 25px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -1px;
+  margin: 0;
+`
+
+const bgTextContainerStyle = css`
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  transform: skewY(-5deg);
+  margin: 20px 0;
+  height: 400px;
+`
+
+const animateTextStyle = css`
+  animation: textScrolling 20s linear infinite;
+  will-change: transform;
+  display: block;
+  position: relative;
+  white-space: nowrap;
+
+  @keyframes textScrolling {
+    0% {
+      transform: translate3d(-100%, 0, 0);
+    }
+    100% {
+      transform: translate3d(0%, 0, 0);
+    }
+  }
+`
+
+const leftStyle = css`
+  animation-direction: reverse;
+`
+
+const scrollingTextStyle = css`
+  font-family: 'Montserrat', sans-serif;
+  font-size: 100px;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #a8e840;
+  text-transform: uppercase;
+  display: inline-block;
+  line-height: 0.75;
+  min-width: auto;
+  font-weight: 800;
+  opacity: 0.2;
+  user-select: none;
+  text-shadow: 0 0 15px rgba(168, 232, 64, 0.2);
+  filter: drop-shadow(0 0 5px rgba(168, 232, 64, 0.3));
 `
