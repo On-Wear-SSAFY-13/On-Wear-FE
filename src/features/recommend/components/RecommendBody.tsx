@@ -269,7 +269,7 @@ const mainContentStyle = css`
   width: 80%;
   height: calc(100vh - 40px);
   overflow-y: scroll;
-  padding: 0 20px;
+  padding: 10px 20px;
 
   &::-webkit-scrollbar {
     width: 10px;
