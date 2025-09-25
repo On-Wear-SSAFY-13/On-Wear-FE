@@ -105,4 +105,23 @@ export const SectionTitle = styled.h3`
   font-weight: 500;
   color: #ffffff;
   margin: 0 0 8px 0;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 85px;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      #072bed 0%,
+      #072bed 50%,
+      rgba(7, 43, 237, 0.3) 80%,
+      rgba(7, 43, 237, 0.1) 100%
+    );
+    // border-radius: 2px;
+    box-shadow: 0 0 8px rgba(7, 43, 237, 0.4);
+  }
 `

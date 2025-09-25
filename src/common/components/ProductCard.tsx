@@ -110,7 +110,7 @@ const likeBtnStyle = css`
   right: 8px;
   border: 2px solid transparent;
   background: rgba(255, 255, 255, 0.9);
-  border-radius: 0;
+  border-radius: 50%;
   width: 28px;
   height: 28px;
   display: inline-flex;

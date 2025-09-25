@@ -342,7 +342,7 @@ const ModalContent = styled.div`
   overflow-y: auto;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   animation: slideDown 0.2s ease-out;
-  border: 1px solid #60a5fa;
+  border: 1px solid #072bed;
 
   /* 스크롤바 스타일링 */
   &::-webkit-scrollbar {
@@ -355,7 +355,7 @@ const ModalContent = styled.div`
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #60a5fa;
+    background: #072bed;
     border-radius: 0;
     border: 2px solid #0f1115;
   }
@@ -366,7 +366,7 @@ const ModalContent = styled.div`
 
   /* Firefox용 스크롤바 스타일링 */
   scrollbar-width: thin;
-  scrollbar-color: #60a5fa transparent;
+  scrollbar-color: #072bed transparent;
 
   @keyframes slideDown {
     from {
@@ -386,11 +386,7 @@ const ModalHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(
-    90deg,
-    rgba(96, 165, 250, 0.1) 0%,
-    transparent 100%
-  );
+  background: rgba(96, 165, 250, 0.1);
 `
 
 const SearchInput = styled.input`
@@ -424,7 +420,8 @@ const RecentSearches = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-top: 15px;
+  margin-bottom: 20px;
 `
 
 const RecentSearchTag = styled.div`
@@ -436,12 +433,10 @@ const RecentSearchTag = styled.div`
   border: 1px solid #666666;
   border-radius: 3px;
   cursor: pointer;
-  transition: all 0.2s ease;
   font-size: 13px;
   color: #cccccc;
   &:hover {
-    background: rgba(59, 130, 246, 0.1);
-    border-color: #3b82f6;
+    border-color: #a8e840;
     color: #ffffff;
   }
 `
@@ -472,14 +467,14 @@ const DeleteButton = styled.span`
 
 const LoadingText = styled.p`
   font-size: 14px;
-  color: #60a5fa;
+  color: #072bed;
   margin: 10px 0;
   text-align: center;
 `
 
 const NoResultsText = styled.p`
   font-size: 14px;
-  color: #60a5fa;
+  color: #072bed;
   margin: 10px 0;
   text-align: center;
 `
