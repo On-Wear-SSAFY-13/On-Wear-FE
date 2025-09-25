@@ -12,7 +12,7 @@ interface ActiveFiltersProps {
   onRemoveBrand: (index: number) => void
   onRemoveStyle: (index: number) => void
   onRemoveWishlist: () => void
-  onRemoveSort: () => void
+  onRemoveSort: (index: number) => void
 }
 
 export default function ActiveFilters({
@@ -79,7 +79,7 @@ export default function ActiveFilters({
               (sortOption === 'name-desc' && 'Name (Z-A)') ||
               (sortOption === 'price-high' && 'Price (High to Low)') ||
               (sortOption === 'price-low' && 'Price (Low to High)')}
-            <RemoveFilterButton onClick={onRemoveSort}>
+            <RemoveFilterButton onClick={() => onRemoveSort(index)}>
               <X size={12} />
             </RemoveFilterButton>
           </FilterTag>

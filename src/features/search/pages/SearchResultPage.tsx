@@ -702,8 +702,9 @@ export default function SearchResultPage() {
     setWishlistOnly(false)
   }
 
-  const handleRemoveSort = () => {
-    setSortOptions([])
+  const handleRemoveSort = (index: number) => {
+    const newSortOptions = sortOptions.filter((_, i) => i !== index)
+    setSortOptions(newSortOptions)
   }
 
   // 검색어 지우기 핸들러
