@@ -39,7 +39,7 @@ export default function RigntSide(props: RigntSideProps) {
         <FilterSection {...props} />
 
         {/* 두 번째 그라데이션 구분선 */}
-        <SidebarDivider />
+        <SecondSidebarDivider />
 
         <SidebarDecor>
           <SidebarCircle />
@@ -153,5 +153,19 @@ const SidebarDivider = styled.div`
   );
   margin-bottom: 20px;
   margin-top: 55px;
+  box-shadow: 0 1px 2px rgba(168, 232, 64, 0.2);
+`
+
+const SecondSidebarDivider = styled.div`
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(168, 232, 64, 0.8),
+    rgba(168, 232, 64, 0.3),
+    rgba(168, 232, 64, 0.1)
+  );
+  margin-bottom: 20px;
+  margin-top: 20px;
   box-shadow: 0 1px 2px rgba(168, 232, 64, 0.2);
 `

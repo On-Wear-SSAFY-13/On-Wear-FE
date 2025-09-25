@@ -335,7 +335,7 @@ const ModalOverlay = styled.div`
 
 const ModalContent = styled.div`
   background: #0f1115;
-  border-radius: 0;
+  border-radius: 8px;
   width: 95%;
   max-width: 700px;
   max-height: 80vh;
@@ -431,7 +431,7 @@ const RecentSearchTag = styled.div`
   padding: 6px 8px;
   background: transparent;
   border: 1px solid #666666;
-  border-radius: 3px;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 13px;
   color: #cccccc;

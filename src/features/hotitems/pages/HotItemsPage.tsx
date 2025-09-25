@@ -515,9 +515,6 @@ export default function HotItemsPage() {
             />
           </div>
 
-          {/* 두 번째 그라데이션 구분선 */}
-          <div css={secondDividerStyle} />
-
           <div css={decorStyle}>
             <span css={circleStyle} />
             <span css={lineStyle} />
@@ -735,20 +732,6 @@ const dividerStyle = css`
   );
   margin-bottom: 20px;
   margin-top: 55px;
-  box-shadow: 0 1px 2px rgba(168, 232, 64, 0.2);
-`
-
-const secondDividerStyle = css`
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(168, 232, 64, 0.8),
-    rgba(168, 232, 64, 0.3),
-    rgba(168, 232, 64, 0.1)
-  );
-  margin-bottom: 20px;
-  margin-top: 15px;
   box-shadow: 0 1px 2px rgba(168, 232, 64, 0.2);
 `
 
