@@ -257,9 +257,7 @@ const MyPageContent = () => {
     uiState.deleteMode.isMode,
     uiState.deleteMode.selectedCodiIds,
   ])
-  const [mannequinImage, setMannequinImage] = useState<string>(
-    defaultMannequinImage,
-  )
+  const [mannequinImage, setMannequinImage] = useState<string>('')
   const [originalMannequinImage, setOriginalMannequinImage] = useState<string>(
     defaultMannequinImage,
   )
@@ -304,7 +302,13 @@ const MyPageContent = () => {
   const [selectedMannequinIndex, setSelectedMannequinIndex] = useState(0)
 
   // 마네킹 이미지 표시용 배열 (4개 고정) - useMemo로 최적화
+  // 깜빡임 방지를 위해 데이터 로딩 전까지는 빈 문자열 사용
   const mannequinImages = useMemo(() => {
+    // 마네킹 데이터가 아직 로딩되지 않았다면 빈 문자열 배열 반환
+    if (mannequins.length === 0) {
+      return ['', '', '', '']
+    }
+
     return Array.from({ length: 4 }, (_, i) => {
       const mannequin = mannequins[i]
       return mannequin &&
@@ -333,12 +337,15 @@ const MyPageContent = () => {
         })
         setOriginalMannequinImages(initialImages)
 
-        // 첫 번째 마네킹을 기본 선택 및 이미지 설정
+        // 첫 번째 마네킹을 기본 선택 및 이미지 즉시 설정 (깜빡임 방지)
         if (result.data.length > 0 && result.data[0]) {
           setSelectedMannequinIndex(0)
-          if (result.data[0].mannequinImageUrl !== 'default_mannequin_image') {
-            setMannequinImage(result.data[0].mannequinImageUrl)
-          }
+          const firstMannequinImage =
+            result.data[0].mannequinImageUrl !== 'default_mannequin_image'
+              ? result.data[0].mannequinImageUrl
+              : defaultMannequinImage
+          setMannequinImage(firstMannequinImage)
+          setOriginalMannequinImage(firstMannequinImage)
         }
       }
     } catch (error) {
@@ -1068,8 +1075,14 @@ const MyPageContent = () => {
     setOriginalMannequinImages(mannequinImages)
   }
 
-  // 마네킹 이미지 초기화
+  // 마네킹 이미지 초기화 - 시착을 한 번도 하지 않았다면 초기화하지 않음
   const handleResetMannequin = () => {
+    // 아직 시착을 한 번도 하지 않았다면 초기화하지 않음
+    if (uiState.tryOn.isFirstTryOn) {
+      warning('초기화 불가', '시착한 상품이 없어서 초기화할 수 없습니다.')
+      return
+    }
+
     setMannequinImage(originalMannequinImage)
 
     // 썸네일 이미지 원본 복원 - 최적화
