@@ -38,11 +38,11 @@ export default function ActiveFilters({
 
   return (
     <ActiveFiltersContainer>
-      <FilterLabel>적용된 필터:</FilterLabel>
+      <FilterLabel>Applied Filters:</FilterLabel>
       <FilterTags>
         {priceRanges.map((range, index) => (
           <FilterTag key={`price-${index}`}>
-            가격: {range.min.toLocaleString()}~{range.max.toLocaleString()}원
+            Price: {range.min.toLocaleString()}~{range.max.toLocaleString()}
             <RemoveFilterButton onClick={() => onRemovePriceRange(index)}>
               <X size={12} />
             </RemoveFilterButton>
@@ -50,7 +50,7 @@ export default function ActiveFilters({
         ))}
         {selectedBrands.map((brand, index) => (
           <FilterTag key={`brand-${index}`}>
-            브랜드: {brand}
+            Brand: {brand}
             <RemoveFilterButton onClick={() => onRemoveBrand(index)}>
               <X size={12} />
             </RemoveFilterButton>
@@ -58,7 +58,7 @@ export default function ActiveFilters({
         ))}
         {selectedStyles.map((style, index) => (
           <FilterTag key={`style-${index}`}>
-            스타일: {style}
+            Style: {style}
             <RemoveFilterButton onClick={() => onRemoveStyle(index)}>
               <X size={12} />
             </RemoveFilterButton>
@@ -66,7 +66,7 @@ export default function ActiveFilters({
         ))}
         {wishlistOnly && (
           <FilterTag>
-            찜한 상품만
+            Wishlist Only
             <RemoveFilterButton onClick={onRemoveWishlist}>
               <X size={12} />
             </RemoveFilterButton>
@@ -74,11 +74,11 @@ export default function ActiveFilters({
         )}
         {sortOptions.map((sortOption, index) => (
           <FilterTag key={`sort-${index}`}>
-            정렬:{' '}
-            {(sortOption === 'name-asc' && '이름순 (가나다)') ||
-              (sortOption === 'name-desc' && '이름순 (하파타)') ||
-              (sortOption === 'price-high' && '고가순') ||
-              (sortOption === 'price-low' && '저가순')}
+            Sort:{' '}
+            {(sortOption === 'name-asc' && 'Name (A-Z)') ||
+              (sortOption === 'name-desc' && 'Name (Z-A)') ||
+              (sortOption === 'price-high' && 'Price (High to Low)') ||
+              (sortOption === 'price-low' && 'Price (Low to High)')}
             <RemoveFilterButton onClick={onRemoveSort}>
               <X size={12} />
             </RemoveFilterButton>
@@ -92,9 +92,9 @@ export default function ActiveFilters({
 const ActiveFiltersContainer = styled.div`
   margin-bottom: 20px;
   padding: 16px;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 1px solid #e9ecef;
+  background: #0f1115;
+  border-radius: 5px;
+  border: 1px solid #404040;
 `
 
 const FilterLabel = styled.span`
@@ -116,9 +116,9 @@ const FilterTag = styled.div`
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #007bff;
+  background: #072bed;
   color: white;
-  border-radius: 16px;
+  border-radius: 5px;
   font-size: 13px;
   font-weight: 500;
 `
