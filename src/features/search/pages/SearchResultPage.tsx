@@ -791,7 +791,7 @@ const SearchBar = styled.div<{ isExpanded: boolean }>`
 
 const SearchInput = styled.input`
   width: 100%;
-  padding: 12px 50px 12px 20px;
+  padding: 12px 20px 12px 40px;
   border: none;
   border-radius: 25px;
   font-size: 16px;
@@ -801,7 +801,7 @@ const SearchInput = styled.input`
 
 const ClearButton = styled.div`
   position: absolute;
-  right: 45px;
+  right: 15px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 18px;
@@ -824,7 +824,7 @@ const ClearButton = styled.div`
 
 const SearchIcon = styled.div`
   position: absolute;
-  right: 15px;
+  left: 10px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 18px;
