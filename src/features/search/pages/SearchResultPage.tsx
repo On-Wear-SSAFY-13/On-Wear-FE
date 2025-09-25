@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import styled from '@emotion/styled'
+import { X } from 'lucide-react'
 import PopularSearchList from '@/features/search/components/PopularSearchList'
 import RecommSearchList from '@/features/search/components/RecommSearchList'
 import SearchHeader from '@/features/search/components/SearchHeader'
@@ -646,7 +647,9 @@ export default function SearchResultPage() {
             placeholder="검색어를 입력하세요"
           />
           {searchValue && (
-            <ClearButton onClick={handleClearSearch}>×</ClearButton>
+            <ClearButton onClick={handleClearSearch}>
+              <X size={16} />
+            </ClearButton>
           )}
           <SearchIcon onClick={() => handleSearch(searchValue)}>🔍︎</SearchIcon>
 
@@ -666,7 +669,7 @@ export default function SearchResultPage() {
                         <DeleteButton
                           onClick={(e) => handleDeleteRecentSearch(search, e)}
                         >
-                          ×
+                          <X size={12} />
                         </DeleteButton>
                       </RecentSearchTag>
                     ))}
@@ -833,7 +836,6 @@ const ClearButton = styled.div`
   right: 15px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 18px;
   cursor: pointer;
   color: #999;
   transition: all 0.2s ease;
@@ -914,8 +916,6 @@ const DeleteButton = styled.button`
   border: none;
   color: #999;
   cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
   padding: 0;
   width: 20px;
   height: 20px;

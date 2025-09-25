@@ -1,4 +1,5 @@
 import styled from '@emotion/styled'
+import { X } from 'lucide-react'
 import { type SortOption } from '@/features/search/components/SortFilter'
 
 interface ActiveFiltersProps {
@@ -43,7 +44,7 @@ export default function ActiveFilters({
           <FilterTag key={`price-${index}`}>
             가격: {range.min.toLocaleString()}~{range.max.toLocaleString()}원
             <RemoveFilterButton onClick={() => onRemovePriceRange(index)}>
-              ×
+              <X size={12} />
             </RemoveFilterButton>
           </FilterTag>
         ))}
@@ -51,7 +52,7 @@ export default function ActiveFilters({
           <FilterTag key={`brand-${index}`}>
             브랜드: {brand}
             <RemoveFilterButton onClick={() => onRemoveBrand(index)}>
-              ×
+              <X size={12} />
             </RemoveFilterButton>
           </FilterTag>
         ))}
@@ -59,7 +60,7 @@ export default function ActiveFilters({
           <FilterTag key={`style-${index}`}>
             스타일: {style}
             <RemoveFilterButton onClick={() => onRemoveStyle(index)}>
-              ×
+              <X size={12} />
             </RemoveFilterButton>
           </FilterTag>
         ))}
@@ -67,7 +68,7 @@ export default function ActiveFilters({
           <FilterTag>
             찜한 상품만
             <RemoveFilterButton onClick={onRemoveWishlist}>
-              ×
+              <X size={12} />
             </RemoveFilterButton>
           </FilterTag>
         )}
@@ -78,7 +79,9 @@ export default function ActiveFilters({
               (sortOption === 'name-desc' && '이름순 (하파타)') ||
               (sortOption === 'price-high' && '고가순') ||
               (sortOption === 'price-low' && '저가순')}
-            <RemoveFilterButton onClick={onRemoveSort}>×</RemoveFilterButton>
+            <RemoveFilterButton onClick={onRemoveSort}>
+              <X size={12} />
+            </RemoveFilterButton>
           </FilterTag>
         ))}
       </FilterTags>
@@ -124,8 +127,6 @@ const RemoveFilterButton = styled.button`
   background: none;
   border: none;
   color: white;
-  font-size: 16px;
-  font-weight: 600;
   cursor: pointer;
   padding: 0;
   width: 18px;

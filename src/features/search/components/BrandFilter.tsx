@@ -261,7 +261,7 @@ const SearchInput = styled.input`
   width: 100%;
   padding: 8px 12px;
   border: 1px solid #374151;
-  border-radius: 8px;
+  border-radius: 4px;
   font-size: 14px;
   margin: 8px auto 12px;
   background: #1a1a1a;
