@@ -10,6 +10,7 @@ interface ProductGridProps {
   products: SearchProduct[]
   loading: boolean
   error: string | null
+  noResults: boolean
   hasMore: boolean
   onProductClick: (productId: string) => void
   onToggleLike: (productId: string) => void
@@ -20,6 +21,7 @@ export default function ProductGrid({
   products,
   loading,
   error,
+  noResults,
   hasMore,
   onProductClick,
   onToggleLike,
@@ -80,6 +82,15 @@ export default function ProductGrid({
       <ErrorContainer>
         <ErrorText>{error}</ErrorText>
       </ErrorContainer>
+    )
+  }
+
+  if (noResults) {
+    return (
+      <NoResults>
+        <NoResultsText>일치하는 상품이 없습니다</NoResultsText>
+        <NoResultsText>다른 검색어로 시도해보세요</NoResultsText>
+      </NoResults>
     )
   }
 

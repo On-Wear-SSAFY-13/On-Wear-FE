@@ -55,6 +55,7 @@ export default function SearchResultPage() {
   const [products, setProducts] = useState<SearchProduct[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [noResults, setNoResults] = useState(false)
   const [currentPage, setCurrentPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
   const [totalElements, setTotalElements] = useState(0)
@@ -192,6 +193,7 @@ export default function SearchResultPage() {
 
       setLoading(true)
       setError(null)
+      setNoResults(false)
 
       try {
         const response = await searchProducts({
@@ -254,8 +256,18 @@ export default function SearchResultPage() {
 
           // 검색 결과가 없어도 에러가 아님
           setError(null)
+          setNoResults(false)
         } else {
-          setError(response.message || '검색에 실패했습니다.')
+          // 검색 결과가 없는 경우 (success: false, code: -10605)
+          if (response.code === -10605) {
+            setProducts([])
+            setHasMore(false)
+            setTotalElements(0)
+            setError(null)
+            setNoResults(true)
+          } else {
+            setError(response.message || '검색에 실패했습니다.')
+          }
         }
       } catch (err: unknown) {
         console.error('Search error:', err)
@@ -267,12 +279,6 @@ export default function SearchResultPage() {
 
         if (error.response?.data?.code === -10400) {
           setError('검색어를 입력해주세요.')
-        } else if (error.response?.data?.code === -10606) {
-          // 검색 결과가 없는 것은 에러가 아님 - 빈 결과로 처리
-          setProducts([])
-          setHasMore(false)
-          setTotalElements(0)
-          setError(null)
         } else if (
           error.code === 'ERR_NETWORK' ||
           error.message?.includes('Network Error')
@@ -790,6 +796,7 @@ export default function SearchResultPage() {
           products={paginatedProducts}
           loading={loading}
           error={error}
+          noResults={noResults}
           hasMore={isFilterApplied ? hasMoreFiltered : hasMore}
           onProductClick={handleProductClick}
           onToggleLike={handleToggleLike}
