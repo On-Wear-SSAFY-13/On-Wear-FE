@@ -42,7 +42,7 @@ export default function SearchResultPage() {
   const [selectedBrands, setSelectedBrands] = useState<string[]>([])
   const [selectedStyles, setSelectedStyles] = useState<string[]>([])
   const [wishlistOnly, setWishlistOnly] = useState(false)
-  const [sortOption, setSortOption] = useState<SortOption | null>(null)
+  const [sortOptions, setSortOptions] = useState<SortOption[]>([])
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
   const [searchValue, setSearchValue] = useState('')
   const [recentSearches, setRecentSearches] = useState<string[]>([])
@@ -116,20 +116,49 @@ export default function SearchResultPage() {
 
   // 정렬된 상품 계산
   const sortedProducts = [...filteredProducts].sort((a, b) => {
-    if (!sortOption) return 0
+    if (sortOptions.length === 0) return 0
 
-    switch (sortOption) {
+    // 첫 번째 정렬 옵션을 우선 적용
+    const primarySort = sortOptions[0]
+    let result = 0
+
+    switch (primarySort) {
       case 'name-asc':
-        return a.productName.localeCompare(b.productName)
+        result = a.productName.localeCompare(b.productName)
+        break
       case 'name-desc':
-        return b.productName.localeCompare(a.productName)
+        result = b.productName.localeCompare(a.productName)
+        break
       case 'price-high':
-        return b.productPrice - a.productPrice
+        result = b.productPrice - a.productPrice
+        break
       case 'price-low':
-        return a.productPrice - b.productPrice
+        result = a.productPrice - b.productPrice
+        break
       default:
         return 0
     }
+
+    // 동일한 경우 두 번째 정렬 옵션 적용
+    if (result === 0 && sortOptions.length > 1) {
+      const secondarySort = sortOptions[1]
+      switch (secondarySort) {
+        case 'name-asc':
+          result = a.productName.localeCompare(b.productName)
+          break
+        case 'name-desc':
+          result = b.productName.localeCompare(a.productName)
+          break
+        case 'price-high':
+          result = b.productPrice - a.productPrice
+          break
+        case 'price-low':
+          result = a.productPrice - b.productPrice
+          break
+      }
+    }
+
+    return result
   })
 
   // 필터링된 상품들에 페이지네이션 적용
@@ -139,7 +168,7 @@ export default function SearchResultPage() {
     selectedBrands.length > 0 ||
     selectedStyles.length > 0 ||
     wishlistOnly ||
-    !!sortOption
+    sortOptions.length > 0
 
   // 필터가 적용된 경우: 클라이언트 페이지네이션, 필터가 없는 경우: API 페이지네이션
   const paginatedProducts = isFilterApplied
@@ -302,7 +331,7 @@ export default function SearchResultPage() {
   // 필터가 변경될 때 필터링된 상품 페이지 초기화
   useEffect(() => {
     setFilteredCurrentPage(0)
-  }, [priceRanges, selectedBrands, selectedStyles, wishlistOnly, sortOption])
+  }, [priceRanges, selectedBrands, selectedStyles, wishlistOnly, sortOptions])
 
   // 찜한 상품 목록 초기 로드 (핫아이템 패턴)
   useEffect(() => {
@@ -441,8 +470,8 @@ export default function SearchResultPage() {
     setPriceRanges(ranges)
   }
 
-  const handleSortChange = (sort: SortOption | null) => {
-    setSortOption(sort)
+  const handleSortChange = (sorts: SortOption[]) => {
+    setSortOptions(sorts)
   }
 
   // 상품 클릭 핸들러
@@ -594,7 +623,7 @@ export default function SearchResultPage() {
   }
 
   const handleRemoveSort = () => {
-    setSortOption(null)
+    setSortOptions([])
   }
 
   // 검색어 지우기 핸들러
@@ -672,7 +701,7 @@ export default function SearchResultPage() {
           selectedBrands={selectedBrands}
           selectedStyles={selectedStyles}
           wishlistOnly={wishlistOnly}
-          sortOption={sortOption}
+          sortOptions={sortOptions}
           onRemovePriceRange={handleRemovePriceRange}
           onRemoveBrand={handleRemoveBrand}
           onRemoveStyle={handleRemoveStyle}
@@ -702,7 +731,7 @@ export default function SearchResultPage() {
         onStylesChange={setSelectedStyles}
         wishlistOnly={wishlistOnly}
         onWishlistChange={setWishlistOnly}
-        sortOption={sortOption}
+        sortOptions={sortOptions}
         onSortChange={handleSortChange}
         availableBrands={availableBrands}
         availableStyles={availableStyles}

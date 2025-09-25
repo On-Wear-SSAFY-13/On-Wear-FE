@@ -16,8 +16,8 @@ interface FilterSectionProps {
   onStylesChange: (styles: string[]) => void
   wishlistOnly: boolean
   onWishlistChange: (wishlistOnly: boolean) => void
-  sortOption: SortOption | null
-  onSortChange: (sortOption: SortOption | null) => void
+  sortOptions: SortOption[]
+  onSortChange: (sortOptions: SortOption[]) => void
   availableBrands: string[]
   availableStyles: string[]
 }
@@ -31,7 +31,7 @@ export default function FilterSection({
   onStylesChange,
   wishlistOnly,
   onWishlistChange,
-  sortOption,
+  sortOptions,
   onSortChange,
   availableBrands,
   availableStyles,
@@ -53,7 +53,7 @@ export default function FilterSection({
                 setActiveFilter('sort')
               }}
             >
-              SORT {sortOption && '(선택됨)'}
+              SORT {sortOptions.length > 0 && `(${sortOptions.length})`}
             </FilterTab>
           </FilterTabs>
 
@@ -115,12 +115,15 @@ export default function FilterSection({
         <>
           <FilterTabs>
             <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
-              SORT {sortOption && '(선택됨)'}
+              SORT {sortOptions.length > 0 && `(${sortOptions.length})`}
             </FilterTab>
           </FilterTabs>
           <Panel>
             <PanelScroll>
-              <SortFilter onSortChange={onSortChange} sortOption={sortOption} />
+              <SortFilter
+                onSortChange={onSortChange}
+                sortOptions={sortOptions}
+              />
             </PanelScroll>
           </Panel>
         </>
@@ -285,10 +288,24 @@ const Panel = styled.div`
   max-height: none;
   overflow: hidden;
   overscroll-behavior: contain;
-  margin: 0 auto;
+  margin: 12px auto 0;
   padding: 0 20px;
   width: 100%;
   max-width: 280px;
+  animation: slideDown 0.3s ease-out;
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+      max-height: 0;
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+      max-height: 500px;
+    }
+  }
 `
 
 const PanelScroll = styled.div`

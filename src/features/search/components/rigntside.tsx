@@ -11,8 +11,8 @@ interface RigntSideProps {
   onStylesChange: (styles: string[]) => void
   wishlistOnly: boolean
   onWishlistChange: (wishlistOnly: boolean) => void
-  sortOption: SortOption | null
-  onSortChange: (sortOption: SortOption | null) => void
+  sortOptions: SortOption[]
+  onSortChange: (sortOptions: SortOption[]) => void
   availableBrands: string[]
   availableStyles: string[]
 }
