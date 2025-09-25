@@ -188,88 +188,100 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 24px;
+  padding: 8px 20px;
   margin: 0;
-  color: #ffffff;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 1.5px;
-  overflow: hidden;
-  background: ${(props) => getCleanButtonColor(props.colorIndex)};
-  border: none;
+  background: ${(props) =>
+    props.colorIndex === 1
+      ? '#404650'
+      : '#2C3038'}; /* CategoryTab과 동일한 배경색 */
+  color: ${(props) =>
+    props.colorIndex === 1
+      ? '#FFFFFF'
+      : '#B0B8C1'}; /* CategoryTab과 동일한 텍스트 색상 */
+  border: 1px solid #404650; /* CategoryTab과 동일한 테두리 */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); /* CategoryTab과 동일한 박스 섀도우 */
+  border-radius: 0; /* CategoryTab과 동일한 사각형 모양 */
+  font-family: 'NanumSquare', sans-serif;
+  font-weight: ${(props) =>
+    props.colorIndex === 1 ? 700 : 500}; /* CategoryTab과 동일한 폰트 웨이트 */
+  font-size: 14px;
   cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
+  transition: all 0.3s ease; /* CategoryTab과 동일한 transition */
+  white-space: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
   width: ${(props) => props.width};
   height: 44px;
-  font-size: 12px;
-  font-family: 'NanumSquare', sans-serif;
-  font-weight: 700;
   opacity: ${(props) => (props.disabled ? 0.5 : 1)};
   pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-  white-space: nowrap;
-  min-width: 80px;
-  flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-transform: none; /* CategoryTab은 uppercase 사용하지 않음 */
+  letter-spacing: 0;
+  overflow: visible;
 
   &:hover:not(:disabled) {
-    background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.2);
+    background: ${(props) =>
+      props.colorIndex === 1
+        ? '#5A6169'
+        : '#404650'}; /* CategoryTab과 동일한 호버 배경색 */
+    color: #ffffff; /* CategoryTab과 동일한 호버 텍스트 색상 */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); /* CategoryTab과 동일한 호버 박스 섀도우 */
+    transform: none;
   }
 
   &:active:not(:disabled) {
-    transform: translateY(-1px);
-    transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(1px); /* CategoryTab과 동일한 active 효과 */
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.4);
   }
 
-  @media (max-width: 768px) {
-    padding: 10px 20px;
-    height: 40px;
-    font-size: 11px;
-    letter-spacing: 1.2px;
-    min-width: 70px;
+  /* 큰 화면 (width ≥ 1200px) - CategoryTab과 동일한 반응형 */
+  @media (min-width: 1200px) {
+    padding: 10px 24px;
+    font-size: 16px;
+    letter-spacing: 0.5px;
   }
 
-  @media (max-width: 480px) {
-    padding: 8px 16px;
-    height: 36px;
-    font-size: 10px;
-    letter-spacing: 1px;
+  /* 중간 화면 (width: 1024px-1199px) - CategoryTab과 동일한 반응형 */
+  @media (min-width: 1024px) and (max-width: 1199px) {
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+  }
+
+  /* 표준 화면 (width: 768px-1023px) - CategoryTab과 동일한 반응형 */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    padding: 8px 20px;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+  }
+
+  /* 작은 화면 (width: 480px-767px) - CategoryTab과 동일한 반응형 */
+  @media (min-width: 480px) and (max-width: 767px) {
+    padding: 7px 18px;
+    font-size: 13px;
+    letter-spacing: 0.1px;
+  }
+
+  /* 모바일 (width < 480px) - CategoryTab과 동일한 반응형 */
+  @media (max-width: 479px) {
+    padding: 6px 16px;
+    font-size: 12px;
+    letter-spacing: 0;
     min-width: 60px;
-    max-width: 90px;
+  }
+
+  /* 매우 작은 모바일 (width < 360px) - CategoryTab과 동일한 반응형 */
+  @media (max-width: 359px) {
+    padding: 5px 12px;
+    font-size: 11px;
+    min-width: 50px;
   }
 `
 
-// 버튼 색상 함수들
-const getCleanButtonColor = (index: number): string => {
-  const colors = [
-    '#404650', // 기본 다크 그레이 (프로젝트 색상)
-    '#a8e840', // 라임 그린 (프로젝트 시그니처 색상 - 코디 선택용)
-    '#ff4757', // 모던 레드 (삭제용)
-    '#a8e840', // 라임 그린 (저장용)
-    '#ffd700', // 골드 (강조용)
-    '#00d2d3', // 네온 시안
-  ]
-  return colors[index % colors.length]
-}
-
-const getCleanButtonHoverColor = (index: number): string => {
-  const colors = [
-    '#4a525a', // 다크 그레이 호버 (더 밝게)
-    '#92d82f', // 라임 그린 호버 (더 진하게)
-    '#ff3742', // 모던 레드 호버 (더 진하게)
-    '#92d82f', // 라임 그린 호버 (저장용)
-    '#ffcd02', // 골드 호버 (더 진하게)
-    '#00b8b9', // 네온 시안 호버 (더 진하게)
-  ]
-  return colors[index % colors.length]
-}
+// CategoryTab과 동일한 스타일을 위해 색상 함수들 제거
+// colorIndex 1: 활성 상태 (저장/선택 버튼)
+// colorIndex 2: 삭제 상태 (삭제 버튼)
 
 export default ButtonsContainer

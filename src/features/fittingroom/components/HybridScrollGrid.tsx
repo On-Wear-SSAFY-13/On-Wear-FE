@@ -1138,11 +1138,11 @@ const PageSidebar = styled.div`
   padding: 12px 5px;
   background: linear-gradient(
     135deg,
-    rgba(7, 43, 237, 0.95) 0%,
-    rgba(5, 35, 200, 0.95) 100%
+    rgba(45, 52, 64, 0.95) 0%,
+    rgba(32, 38, 48, 0.95) 100%
   );
   border-radius: 18px; /* 반지름 축소 (24px → 18px) */
-  box-shadow: 0 4px 20px rgba(7, 43, 237, 0.3);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   z-index: 1000; /* z-index를 더 높게 설정 */
@@ -1192,8 +1192,8 @@ const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
         ? 'linear-gradient(180deg, #a8e840 0%, rgba(168, 232, 64, 0.95) 100%)'
         : 'rgba(255, 255, 255, 0.6)'};
     transform: scaleX(1.3);
-    box-shadow: 0 4px 12px rgba(168, 232, 64, 0.3);
-    border-color: rgba(168, 232, 64, 0.9);
+    box-shadow: 0 4px 12px rgba(168, 232, 64, 0.4);
+    border-color: rgba(168, 232, 64, 0.8);
   }
 
   &:disabled {

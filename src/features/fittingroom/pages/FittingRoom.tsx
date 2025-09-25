@@ -1403,10 +1403,13 @@ const MyPageContent = () => {
           <TabsContainer>
             <TabButtons activeTab={activeTab} onTabClick={handleTabClick} />
 
-            <CategoryTabs
-              activeCategory={activeCategory}
-              onCategoryClick={handleCategoryClick}
-            />
+            {/* OUTFITS(내 코디) 선택 시 Total, Upper, Lower 버튼 숨김 */}
+            {activeTab === 'wishlist' && (
+              <CategoryTabs
+                activeCategory={activeCategory}
+                onCategoryClick={handleCategoryClick}
+              />
+            )}
           </TabsContainer>
 
           <GridContainer>
