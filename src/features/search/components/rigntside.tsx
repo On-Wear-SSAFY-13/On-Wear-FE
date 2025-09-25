@@ -79,7 +79,7 @@ const SidebarTitle = styled.div`
   margin-bottom: 16px;
   flex-wrap: wrap;
 
-  span:first-child {
+  span:first-of-type {
     font-size: 32px;
     font-weight: 800;
     color: #a8e840;
