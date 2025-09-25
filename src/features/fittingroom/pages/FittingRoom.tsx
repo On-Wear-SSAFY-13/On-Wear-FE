@@ -13,6 +13,7 @@ import {
   CategoryTabs,
   HybridScrollGrid,
   UploadModal,
+  ButtonsContainer,
 } from '@/features/fittingroom/components'
 import FittingClothesDetailModal from '@/common/clothes_detail/pages/FittingClothesDetailModal'
 import CodiDetailModal from '@/common/clothes_detail/pages/CodiDetailModal'
@@ -1437,17 +1438,22 @@ const MyPageContent = () => {
               isDeleteMode={uiState.deleteMode.isMode}
               selectedCodiIds={uiState.deleteMode.selectedCodiIds}
               onCodiSelect={handleCodiSelect}
-              // 코디 선택/삭제 버튼 관련 props 추가
-              onSelectClick={handleSelectClick}
-              onSaveClick={handleSaveClick}
-              onCancelClick={handleCancelClick}
-              canSave={canSave}
-              onDeleteClick={handleCodiDeleteClick}
-              onDeleteSaveClick={handleDeleteSaveClick}
-              onDeleteCancelClick={handleDeleteCancelClick}
-              canDelete={canDelete}
             />
           </GridContainer>
+
+          <ButtonsContainer
+            activeTab={activeTab}
+            isSelectionMode={uiState.selection.isMode}
+            isDeleteMode={uiState.deleteMode.isMode}
+            onSelectClick={handleSelectClick}
+            onSaveClick={handleSaveClick}
+            onCancelClick={handleCancelClick}
+            canSave={canSave}
+            onDeleteClick={handleCodiDeleteClick}
+            onDeleteSaveClick={handleDeleteSaveClick}
+            onDeleteCancelClick={handleDeleteCancelClick}
+            canDelete={canDelete}
+          />
         </SidePanel>
       </MainContent>
 
@@ -1520,7 +1526,6 @@ const MainContent = styled.div`
   background: #0f1115;
   border-radius: 0;
   box-shadow: 0 4px 32px rgba(0, 0, 0, 0.3);
-
   @media (max-width: 1200px) {
     min-height: 500px;
     gap: 16px;
@@ -1913,7 +1918,7 @@ const TabsContainer = styled.div`
   z-index: 10;
   background: #0f1115;
   border-bottom: 1px solid #404650;
-  padding: 16px 0px 12px 0px; /* 좌우 패딩을 0으로 설정하여 완전한 중앙 정렬 확보 */
+  padding: 16px 50px 12px 0px; /* GridContainer와 동일한 우측 여백 적용 */
   margin: 0;
   position: relative;
   display: flex;
@@ -1925,13 +1930,13 @@ const TabsContainer = styled.div`
   text-align: center; /* 하위 요소들까지 중앙 정렬 */
 
   @media (max-width: 768px) {
-    padding: 8px 0px;
+    padding: 8px 40px 8px 0px; /* 모바일에서도 우측 여백 유지 */
     margin: 0;
     width: 100%;
   }
 
   @media (max-width: 480px) {
-    padding: 0.8% 0px;
+    padding: 0.8% 35px 0.8% 0px; /* 작은 화면에서도 우측 여백 유지 */
     width: 100%;
   }
 `
@@ -1945,6 +1950,7 @@ const GridContainer = styled.div`
   min-height: 100px;
   padding: 16px;
   padding-right: 50px; /* 페이지네이션 바를 위한 추가 여백 */
+  padding-bottom: 0; /* 하단 패딩 제거 - ButtonsContainer와 분리됨 */
   background: #0f1115;
   margin: 0;
   width: 100%; /* GridContainer가 SidePanel의 전체 너비를 사용하도록 설정 */
@@ -1952,22 +1958,22 @@ const GridContainer = styled.div`
 
   @media (min-width: 1440px) {
     min-height: 200px;
-    padding: 2% 50px 2% 1.5%;
+    padding: 2% 50px 0 1.5%; /* 하단 패딩 제거 */
   }
 
   @media (min-width: 1200px) and (max-width: 1439px) {
     min-height: 175px;
-    padding: 1.8% 45px 1.8% 1.5%;
+    padding: 1.8% 45px 0 1.5%; /* 하단 패딩 제거 */
   }
 
   @media (max-width: 768px) {
     min-height: 120px;
-    padding: 1% 40px 1% 1%;
+    padding: 1% 40px 0 1%; /* 하단 패딩 제거 */
   }
 
   @media (max-width: 480px) {
     min-height: 100px;
-    padding: 0.8% 35px 0.8% 0.8%;
+    padding: 0.8% 35px 0 0.8%; /* 하단 패딩 제거 */
   }
 `
 

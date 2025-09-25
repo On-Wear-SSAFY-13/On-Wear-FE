@@ -76,15 +76,6 @@ interface HybridScrollGridProps {
   isDeleteMode?: boolean
   selectedCodiIds?: number[]
   onCodiSelect?: (coordinationId: number) => void
-  // 코디 선택/삭제 버튼 관련 props
-  onSelectClick?: () => void
-  onSaveClick?: () => void
-  onCancelClick?: () => void
-  canSave?: boolean
-  onDeleteClick?: () => void
-  onDeleteSaveClick?: () => void
-  onDeleteCancelClick?: () => void
-  canDelete?: boolean
 }
 
 const HybridScrollGrid = ({
@@ -106,14 +97,6 @@ const HybridScrollGrid = ({
   isDeleteMode = false,
   selectedCodiIds = [],
   onCodiSelect,
-  onSelectClick,
-  onSaveClick,
-  onCancelClick,
-  canSave = false,
-  onDeleteClick,
-  onDeleteSaveClick,
-  onDeleteCancelClick,
-  canDelete = false,
 }: HybridScrollGridProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const pageInfoRef = useRef<HTMLDivElement>(null)
@@ -751,71 +734,6 @@ const HybridScrollGrid = ({
         </PageText>
         <ItemsText>총 {filteredItems.length}개 상품</ItemsText>
       </PageInfo>
-
-      {/* 코디 선택/삭제 버튼들 - 중앙 하단에 위치 */}
-      <CoordinationActionsContainer>
-        {activeTab === 'wishlist' ? (
-          // 찜목록 탭: 코디 선택 버튼만 표시
-          isSelectionMode ? (
-            <ActionButtonGroup>
-              <CoordinationActionButton
-                onClick={onSaveClick}
-                disabled={!canSave}
-                colorIndex={1}
-                width="100px"
-              >
-                코디 저장
-              </CoordinationActionButton>
-              <CoordinationActionButton
-                onClick={onCancelClick}
-                disabled={false}
-                colorIndex={1}
-                width="80px"
-              >
-                취소
-              </CoordinationActionButton>
-            </ActionButtonGroup>
-          ) : (
-            <CoordinationActionButton
-              onClick={onSelectClick}
-              disabled={false}
-              colorIndex={1}
-              width="120px"
-            >
-              코디 선택
-            </CoordinationActionButton>
-          )
-        ) : // 내 코디 탭: 코디 삭제 버튼 표시
-        isDeleteMode ? (
-          <ActionButtonGroup>
-            <CoordinationActionButton
-              onClick={onDeleteSaveClick}
-              disabled={!canDelete}
-              colorIndex={2}
-              width="100px"
-            >
-              삭제
-            </CoordinationActionButton>
-            <CoordinationActionButton
-              onClick={onDeleteCancelClick}
-              disabled={false}
-              colorIndex={1}
-              width="80px"
-            >
-              취소
-            </CoordinationActionButton>
-          </ActionButtonGroup>
-        ) : (
-          <CoordinationActionButton
-            onClick={onDeleteClick}
-            disabled={false}
-            colorIndex={2}
-            width="120px"
-          >
-            코디 삭제
-          </CoordinationActionButton>
-        )}
-      </CoordinationActionsContainer>
     </HybridContainer>
   )
 }
@@ -830,7 +748,7 @@ const HybridContainer = styled.div`
   overflow: visible; /* 스크롤 제거 */
   background: transparent;
   margin-top: 16px;
-  padding-right: 20px; /* 페이지네이션 바를 위한 우측 여백 축소 (40px → 20px) */
+  padding-right: 60px; /* PageSidebar 영역을 고려한 우측 여백 확보 (20px → 60px) */
 
   /* 대형 디스플레이에서 더 큰 높이 확보 */
   @media (min-width: 1440px) {
@@ -854,10 +772,13 @@ const HybridContainer = styled.div`
 `
 
 const PageSection = styled.div`
-  position: relative;
+  position: absolute; /* 모든 페이지 동일한 absolute positioning */
+  top: 0;
+  left: 0;
+  right: 0;
   width: 100%;
-  height: auto;
-  min-height: 350px; /* 상품 그리드 세로 영역 확장 (200px → 350px) */
+  height: 100%; /* 모든 페이지가 부모 컨테이너 전체 높이 활용 */
+  min-height: 450px; /* HybridContainer와 일치하는 최소 높이 */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -867,41 +788,27 @@ const PageSection = styled.div`
   box-sizing: border-box; /* 패딩을 포함한 정확한 크기 계산 */
   flex-shrink: 0; /* 페이지 크기가 축소되지 않도록 보장 */
 
-  /* 페이지 간 전환 시 겹침 방지 - 모든 페이지 일관된 레이아웃 확보 */
-  &:first-of-type {
-    position: relative;
-    width: 100%; /* 첫 번째 페이지도 전체 너비 활용 */
-    height: 100%; /* 첫 번째 페이지도 전체 높이 활용 */
-  }
+  /* 첫 번째 페이지도 다른 페이지들과 동일한 스타일 적용 - positioning 통일 */
 
-  &:not(:first-of-type) {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%; /* 다른 페이지들도 동일한 너비 */
-    height: 100%; /* 다른 페이지들도 동일한 높이 */
-  }
-
-  /* 대형 디스플레이에서 더 큰 높이 확보 */
+  /* 대형 디스플레이에서 더 큰 높이 확보 - HybridContainer와 일치 */
   @media (min-width: 1440px) {
-    min-height: 450px; /* 대형 화면에서 더 큰 세로 공간 (250px → 450px) */
+    min-height: 600px; /* HybridContainer와 동일한 높이 */
     padding: 12px 12px 20px 12px;
   }
 
   @media (min-width: 1200px) and (max-width: 1439px) {
-    min-height: 400px; /* 중간 화면에서 더 큰 세로 공간 (225px → 400px) */
+    min-height: 550px; /* HybridContainer와 동일한 높이 */
     padding: 10px 11px 18px 11px;
   }
 
-  /* 반응형 최소 높이 조정 */
+  /* 반응형 최소 높이 조정 - HybridContainer와 일치 */
   @media (max-width: 768px) {
-    min-height: 300px; /* 태블릿에서 더 큰 세로 공간 (180px → 300px) */
+    min-height: 400px; /* HybridContainer와 동일한 높이 */
     padding: 6px 8px 12px 8px;
   }
 
   @media (max-width: 480px) {
-    min-height: 250px; /* 모바일에서 더 큰 세로 공간 (150px → 250px) */
+    min-height: 350px; /* HybridContainer와 동일한 높이 */
     padding: 5px 6px 10px 6px;
   }
 `
@@ -910,7 +817,7 @@ const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 18px; /* 상품 카드 크기 증가에 따른 gap 조정 (16px → 18px) */
-  padding: 0px 40px 0px 0; /* 축소된 페이지사이드바를 고려한 충분한 우측 여백 확보 (30px → 40px) */
+  padding: 0px 70px 0px 0; /* PageSidebar와의 겹침 방지를 위한 우측 여백 확대 (40px → 70px) */
   max-width: 1450px; /* 그리드 최대 너비 추가 확장 (1400px → 1450px) */
   width: 100%;
   align-items: stretch;
@@ -1228,7 +1135,7 @@ const PageSidebar = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px; /* 간격 축소 (10px → 8px) */
-  padding: 12px 6px; /* 패딩 축소로 전체 크기 감소 (16px 12px → 12px 6px) */
+  padding: 12px 5px;
   background: linear-gradient(
     135deg,
     rgba(7, 43, 237, 0.95) 0%,
@@ -1581,181 +1488,5 @@ const MemoizedLowerHalf = memo<{
 })
 
 MemoizedLowerHalf.displayName = 'MemoizedLowerHalf'
-
-// 코디 선택/삭제 버튼 컨테이너 - 최하단에 투명한 형태로 위치
-const CoordinationActionsContainer = styled.div`
-  position: absolute;
-  bottom: 0; /* 컨테이너 맨 아래에 완전히 붙임 */
-  left: 0;
-  right: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 8px 20px; /* 상하 패딩 축소 */
-  padding-bottom: 20px;
-  background: transparent; /* 배경 투명화 */
-  z-index: 1001; /* PageInfo보다 위에 */
-  min-height: 40px; /* 높이 축소 */
-
-  @media (max-width: 768px) {
-    padding: 6px 18px; /* 상하 패딩 축소 */
-    gap: 10px;
-    min-height: 36px; /* 높이 축소 */
-  }
-
-  @media (max-width: 480px) {
-    padding: 4px 16px; /* 상하 패딩 축소 */
-    gap: 8px;
-    min-height: 32px; /* 높이 축소 */
-  }
-`
-
-// 액션 버튼 그룹
-const ActionButtonGroup = styled.div`
-  display: flex;
-  gap: 6px; /* 간격 축소 */
-  align-items: center;
-
-  @media (max-width: 767px) {
-    gap: 4px;
-  }
-
-  @media (max-width: 480px) {
-    gap: 2px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-`
-
-// 코디 액션 버튼 인터페이스
-interface CoordinationActionButtonProps {
-  children: React.ReactNode
-  onClick?: () => void
-  disabled?: boolean
-  colorIndex?: number
-  width?: string
-  className?: string
-  title?: string
-}
-
-// 코디 액션 버튼 컴포넌트
-const CoordinationActionButton = ({
-  children,
-  onClick,
-  disabled = false,
-  colorIndex = 0,
-  width = '140px',
-  className,
-  title,
-}: CoordinationActionButtonProps) => {
-  return (
-    <StyledCoordinationActionButton
-      onClick={onClick}
-      disabled={disabled}
-      colorIndex={colorIndex}
-      width={width}
-      className={className}
-      title={title}
-    >
-      {children}
-    </StyledCoordinationActionButton>
-  )
-}
-
-interface StyledCoordinationActionButtonProps {
-  colorIndex: number
-  width: string
-}
-
-const StyledCoordinationActionButton = styled.button<StyledCoordinationActionButtonProps>`
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 20px; /* 상하 패딩 축소 */
-  margin: 0;
-  color: #ffffff;
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  letter-spacing: 1.5px;
-  overflow: hidden;
-  background: ${(props) => getCleanButtonColor(props.colorIndex)};
-  border: none;
-  cursor: ${(props) => (props.disabled ? 'not-allowed' : 'pointer')};
-  width: ${(props) => props.width};
-  height: 36px; /* 높이 축소 */
-  font-size: 11px;
-  font-family: 'NanumSquare', sans-serif;
-  font-weight: 700;
-  opacity: ${(props) => (props.disabled ? 0.5 : 1)};
-  pointer-events: ${(props) => (props.disabled ? 'none' : 'auto')};
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
-  white-space: nowrap;
-  min-width: 80px;
-  flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-
-  &:hover:not(:disabled) {
-    background: ${(props) => getCleanButtonHoverColor(props.colorIndex)};
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.2);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(-1px);
-    transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  &:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.4);
-  }
-
-  @media (max-width: 768px) {
-    padding: 8px 16px; /* 상하 패딩 축소 */
-    height: 32px; /* 높이 축소 */
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    min-width: 70px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 6px 12px; /* 상하 패딩 축소 */
-    height: 28px; /* 높이 축소 */
-    font-size: 9px;
-    letter-spacing: 1px;
-    min-width: 60px;
-    max-width: 90px;
-  }
-`
-
-// 버튼 색상 함수들
-const getCleanButtonColor = (index: number): string => {
-  const colors = [
-    '#404650', // 기본 다크 그레이 (프로젝트 색상)
-    '#a8e840', // 라임 그린 (프로젝트 시그니처 색상 - 코디 선택용)
-    '#ff4757', // 모던 레드 (삭제용)
-    '#a8e840', // 라임 그린 (저장용)
-    '#ffd700', // 골드 (강조용)
-    '#00d2d3', // 네온 시안
-  ]
-  return colors[index % colors.length]
-}
-
-const getCleanButtonHoverColor = (index: number): string => {
-  const colors = [
-    '#4a525a', // 다크 그레이 호버 (더 밝게)
-    '#92d82f', // 라임 그린 호버 (더 진하게)
-    '#ff3742', // 모던 레드 호버 (더 진하게)
-    '#92d82f', // 라임 그린 호버 (저장용)
-    '#ffcd02', // 골드 호버 (더 진하게)
-    '#00b8b9', // 네온 시안 호버 (더 진하게)
-  ]
-  return colors[index % colors.length]
-}
 
 export default HybridScrollGrid
