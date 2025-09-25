@@ -53,7 +53,7 @@ export default function FilterSection({
                 setActiveFilter('sort')
               }}
             >
-              정렬 {sortOption && '(선택됨)'}
+              SORT {sortOption && '(선택됨)'}
             </FilterTab>
           </FilterTabs>
 
@@ -66,7 +66,7 @@ export default function FilterSection({
                 setActiveFilter('price')
               }}
             >
-              가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
+              PRICE {priceRanges.length > 0 && `(${priceRanges.length})`}
             </FilterTab>
           </FilterTabs>
 
@@ -79,8 +79,7 @@ export default function FilterSection({
                 setActiveFilter('brand')
               }}
             >
-              브랜드별{' '}
-              {selectedBrands.length > 0 && `(${selectedBrands.length})`}
+              BRAND {selectedBrands.length > 0 && `(${selectedBrands.length})`}
             </FilterTab>
           </FilterTabs>
 
@@ -93,8 +92,7 @@ export default function FilterSection({
                 setActiveFilter('style')
               }}
             >
-              스타일별{' '}
-              {selectedStyles.length > 0 && `(${selectedStyles.length})`}
+              STYLE {selectedStyles.length > 0 && `(${selectedStyles.length})`}
             </FilterTab>
           </FilterTabs>
 
@@ -107,7 +105,7 @@ export default function FilterSection({
                 setActiveFilter('wishlist')
               }}
             >
-              찜한 상품 {wishlistOnly && '(선택됨)'}
+              LIKED {wishlistOnly && '(선택됨)'}
             </FilterTab>
           </FilterTabs>
         </>
@@ -117,7 +115,7 @@ export default function FilterSection({
         <>
           <FilterTabs>
             <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
-              정렬 {sortOption && '(선택됨)'}
+              SORT {sortOption && '(선택됨)'}
             </FilterTab>
           </FilterTabs>
           <Panel>
@@ -132,7 +130,7 @@ export default function FilterSection({
         <>
           <FilterTabs>
             <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
-              가격별 {priceRanges.length > 0 && `(${priceRanges.length})`}
+              PRICE {priceRanges.length > 0 && `(${priceRanges.length})`}
             </FilterTab>
           </FilterTabs>
           <Panel>
@@ -150,8 +148,7 @@ export default function FilterSection({
         <>
           <FilterTabs>
             <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
-              브랜드별{' '}
-              {selectedBrands.length > 0 && `(${selectedBrands.length})`}
+              BRAND {selectedBrands.length > 0 && `(${selectedBrands.length})`}
             </FilterTab>
           </FilterTabs>
           <Panel>
@@ -170,8 +167,7 @@ export default function FilterSection({
         <>
           <FilterTabs>
             <FilterTab isActive={true} onClick={() => setActiveFilter(null)}>
-              스타일별{' '}
-              {selectedStyles.length > 0 && `(${selectedStyles.length})`}
+              STYLE {selectedStyles.length > 0 && `(${selectedStyles.length})`}
             </FilterTab>
           </FilterTabs>
           <Panel>
@@ -196,7 +192,7 @@ export default function FilterSection({
                 setActiveFilter(null)
               }}
             >
-              찜한 상품 {wishlistOnly && '(선택됨)'}
+              LIKED {wishlistOnly && '(선택됨)'}
             </FilterTab>
           </FilterTabs>
           {/* 찜한 상품은 패널 UI가 따로 없으므로 버튼 토글만 */}
