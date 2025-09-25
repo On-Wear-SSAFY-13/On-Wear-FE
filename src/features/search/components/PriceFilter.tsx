@@ -17,7 +17,7 @@ const PRICE_RANGES = {
   '30k-50k': { min: 30000, max: 50000 },
   '50k-80k': { min: 50000, max: 80000 },
   '80k-100k': { min: 80000, max: 100000 },
-  'over-100k': { min: 100000, max: 999999 },
+  'over-100k': { min: 100000, max: 100000000 },
 } as const
 
 const PRICE_BUTTONS = [
