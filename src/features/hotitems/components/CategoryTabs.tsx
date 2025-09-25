@@ -83,7 +83,7 @@ const categoryTabsStyle = css`
 `
 
 const categoryTabStyle = css`
-  padding: 16px 20px;
+  padding: 0px 16px 20px 16px;
   border: none;
   background: transparent;
   font-size: 18px;
