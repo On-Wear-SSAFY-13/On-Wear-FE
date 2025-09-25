@@ -13,6 +13,7 @@ interface ActiveFiltersProps {
   onRemoveStyle: (index: number) => void
   onRemoveWishlist: () => void
   onRemoveSort: (index: number) => void
+  onClearAll: () => void
 }
 
 export default function ActiveFilters({
@@ -26,6 +27,7 @@ export default function ActiveFilters({
   onRemoveStyle,
   onRemoveWishlist,
   onRemoveSort,
+  onClearAll,
 }: ActiveFiltersProps) {
   const hasActiveFilters =
     priceRanges.length > 0 ||
@@ -38,7 +40,10 @@ export default function ActiveFilters({
 
   return (
     <ActiveFiltersContainer>
-      <FilterLabel>Applied Filters:</FilterLabel>
+      <FilterHeader>
+        <FilterLabel>Applied Filters:</FilterLabel>
+        <ClearAllButton onClick={onClearAll}>Clear All</ClearAllButton>
+      </FilterHeader>
       <FilterTags>
         {priceRanges.map((range, index) => (
           <FilterTag key={`price-${index}`}>
@@ -97,11 +102,33 @@ const ActiveFiltersContainer = styled.div`
   border: 1px solid #404040;
 `
 
+const FilterHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+`
+
 const FilterLabel = styled.span`
   font-size: 14px;
   font-weight: 600;
   color: #666;
-  margin-right: 12px;
+`
+
+const ClearAllButton = styled.button`
+  background: none;
+  border: 1px solid #666;
+  color: #666;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #666;
+    color: #fff;
+  }
 `
 
 const FilterTags = styled.div`

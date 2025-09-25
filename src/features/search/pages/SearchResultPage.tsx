@@ -77,6 +77,20 @@ export default function SearchResultPage() {
 
   const query = searchParams.get('q') || ''
 
+  // ESC 키로 검색 확장 상태 닫기
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isSearchExpanded) {
+        setIsSearchExpanded(false)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isSearchExpanded])
+
   // 검색 결과에서 브랜드와 스타일 추출
   const availableBrands = Array.from(
     new Set(products.map((product) => product.productBrand).filter(Boolean)),
@@ -707,6 +721,14 @@ export default function SearchResultPage() {
     setSortOptions(newSortOptions)
   }
 
+  const handleClearAll = () => {
+    setPriceRanges([])
+    setSelectedBrands([])
+    setSelectedStyles([])
+    setWishlistOnly(false)
+    setSortOptions([])
+  }
+
   // 검색어 지우기 핸들러
   const handleClearSearch = () => {
     setSearchValue('')
@@ -790,6 +812,7 @@ export default function SearchResultPage() {
           onRemoveStyle={handleRemoveStyle}
           onRemoveWishlist={handleRemoveWishlist}
           onRemoveSort={handleRemoveSort}
+          onClearAll={handleClearAll}
         />
 
         {/* 검색 결과 */}
