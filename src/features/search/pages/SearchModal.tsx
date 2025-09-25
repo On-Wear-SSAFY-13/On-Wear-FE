@@ -335,7 +335,7 @@ const ModalOverlay = styled.div`
 
 const ModalContent = styled.div`
   background: #0f1115;
-  border-radius: 8px;
+  border-radius: 5px;
   width: 95%;
   max-width: 700px;
   max-height: 80vh;
@@ -386,7 +386,6 @@ const ModalHeader = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: rgba(96, 165, 250, 0.1);
 `
 
 const SearchInput = styled.input`
