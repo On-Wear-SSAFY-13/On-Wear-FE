@@ -52,6 +52,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         if (accessToken) {
           try {
             await logoutApi(accessToken)
+            sessionStorage.removeItem('user_actions')
           } catch (error) {
             console.error('백엔드 로그아웃 API 호출 실패:', error)
           }

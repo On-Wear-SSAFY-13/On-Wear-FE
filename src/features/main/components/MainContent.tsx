@@ -258,6 +258,10 @@ const categoryStyle = css`
   font-weight: 600;
   margin-bottom: 0.5rem;
   text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 `
 
 const mainTitleStyle = css`
@@ -266,6 +270,10 @@ const mainTitleStyle = css`
   margin-bottom: 1rem;
   line-height: 1.2;
   white-space: pre-line;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 `
 
 const subTitleStyle = css`
@@ -273,6 +281,10 @@ const subTitleStyle = css`
   font-weight: 700;
   margin-bottom: 0.5rem;
   line-height: 1.3;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 `
 
 const descriptionStyle = css`
@@ -280,4 +292,8 @@ const descriptionStyle = css`
   margin-bottom: 1rem;
   opacity: 0.9;
   margin-left: 3px;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 `
