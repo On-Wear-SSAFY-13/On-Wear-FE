@@ -10,8 +10,47 @@ import {
 import styled from '@emotion/styled'
 import { gsap } from 'gsap'
 import { Observer } from 'gsap/Observer'
+import { Shirt } from 'lucide-react'
+import pantsIcon from '@/common/assets/pants.svg'
 
 gsap.registerPlugin(Observer)
+
+// ClothingTypeIcon 스타일드 컴포넌트
+const ClothingTypeIcon = styled.div`
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  z-index: 20;
+
+  svg,
+  img {
+    width: 16px;
+    height: 16px;
+    color: #333;
+  }
+
+  @media (max-width: 768px) {
+    width: 20px;
+    height: 20px;
+    top: 6px;
+    left: 6px;
+
+    svg,
+    img {
+      width: 14px;
+      height: 14px;
+    }
+  }
+`
 
 // AnimatedCheckbox 컴포넌트 인터페이스
 interface AnimatedCheckboxProps {
@@ -703,6 +742,17 @@ const HybridScrollGrid = ({
                         $isVisible={currentHoveredArea === 'detail'}
                         $area="lower"
                       />
+                      {/* 찜목록 Total 탭일 때만 의류 타입 아이콘 표시 */}
+                      {activeTab === 'wishlist' &&
+                        activeCategory === 'Total' && (
+                          <ClothingTypeIcon>
+                            {item.type === 'top' ? (
+                              <Shirt />
+                            ) : item.type === 'bottom' ? (
+                              <img src={pantsIcon} alt="pants" />
+                            ) : null}
+                          </ClothingTypeIcon>
+                        )}
                     </SingleProductImage>
                   )}
 
