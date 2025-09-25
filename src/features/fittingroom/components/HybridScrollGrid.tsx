@@ -323,6 +323,10 @@ const HybridScrollGrid = ({
             },
           },
         )
+      } else {
+        // 대상 페이지를 찾지 못한 경우에도 애니메이션 상태를 리셋
+        console.warn(`Page ${pageNumber} not found, resetting animation state`)
+        setIsAnimating(false)
       }
     },
     [isAnimating, currentPage, showPageInfoTemporarily],
@@ -347,8 +351,8 @@ const HybridScrollGrid = ({
       target: containerRef.current, // window 대신 컨테이너로 제한
       type: 'wheel,touch,pointer',
       wheelSpeed: -1,
-      onDown: () => !isAnimating && prevPage(),
-      onUp: () => !isAnimating && nextPage(),
+      onDown: () => !isAnimating && prevPage(), // 아래로 스크롤 = 이전 페이지
+      onUp: () => !isAnimating && nextPage(), // 위로 스크롤 = 다음 페이지
       tolerance: 10,
       preventDefault: true,
     })
@@ -821,28 +825,31 @@ const HybridContainer = styled.div`
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 300px;
+  min-height: 450px; /* 상품 출력 부분 세로 영역 확장 (300px → 450px) */
   max-height: none; /* 높이 제한 제거 */
   overflow: visible; /* 스크롤 제거 */
   background: transparent;
   margin-top: 16px;
+  padding-right: 20px; /* 페이지네이션 바를 위한 우측 여백 축소 (40px → 20px) */
 
-  /* 대형 디스플레이에서 적정 높이 확보 */
+  /* 대형 디스플레이에서 더 큰 높이 확보 */
   @media (min-width: 1440px) {
-    min-height: 400px;
+    min-height: 600px; /* 대형 화면에서 더 큰 세로 영역 (400px → 600px) */
   }
 
   @media (min-width: 1200px) and (max-width: 1439px) {
-    min-height: 350px;
+    min-height: 550px; /* 중간 화면에서 더 큰 세로 영역 (350px → 550px) */
   }
 
   /* 반응형 최소 높이 조정 */
   @media (max-width: 768px) {
-    min-height: 300px;
+    min-height: 400px; /* 태블릿에서 더 큰 세로 영역 (300px → 400px) */
+    padding-right: 15px; /* 모바일에서 더 작은 여백 */
   }
 
   @media (max-width: 480px) {
-    min-height: 250px;
+    min-height: 350px; /* 모바일에서 더 큰 세로 영역 (250px → 350px) */
+    padding-right: 12px; /* 작은 화면에서 최소 여백 */
   }
 `
 
@@ -850,17 +857,21 @@ const PageSection = styled.div`
   position: relative;
   width: 100%;
   height: auto;
-  min-height: 200px; /* 상품 그리드에 맞는 최소 높이 */
+  min-height: 350px; /* 상품 그리드 세로 영역 확장 (200px → 350px) */
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  padding: 5px 10px 10px 10px; /* 패딩 최소화 */
+  padding: 8px 10px 15px 10px; /* 세로 패딩 증가로 더 많은 공간 확보 */
+  box-sizing: border-box; /* 패딩을 포함한 정확한 크기 계산 */
+  flex-shrink: 0; /* 페이지 크기가 축소되지 않도록 보장 */
 
-  /* 페이지 간 전환 시 겹침 방지 */
+  /* 페이지 간 전환 시 겹침 방지 - 모든 페이지 일관된 레이아웃 확보 */
   &:first-of-type {
     position: relative;
+    width: 100%; /* 첫 번째 페이지도 전체 너비 활용 */
+    height: 100%; /* 첫 번째 페이지도 전체 높이 활용 */
   }
 
   &:not(:first-of-type) {
@@ -868,84 +879,88 @@ const PageSection = styled.div`
     top: 0;
     left: 0;
     right: 0;
+    width: 100%; /* 다른 페이지들도 동일한 너비 */
+    height: 100%; /* 다른 페이지들도 동일한 높이 */
   }
 
-  /* 대형 디스플레이에서 적정 높이 확보 */
+  /* 대형 디스플레이에서 더 큰 높이 확보 */
   @media (min-width: 1440px) {
-    min-height: 250px;
-    padding: 8px 12px 12px 12px;
+    min-height: 450px; /* 대형 화면에서 더 큰 세로 공간 (250px → 450px) */
+    padding: 12px 12px 20px 12px;
   }
 
   @media (min-width: 1200px) and (max-width: 1439px) {
-    min-height: 225px;
-    padding: 6px 11px 11px 11px;
+    min-height: 400px; /* 중간 화면에서 더 큰 세로 공간 (225px → 400px) */
+    padding: 10px 11px 18px 11px;
   }
 
   /* 반응형 최소 높이 조정 */
   @media (max-width: 768px) {
-    min-height: 180px;
-    padding: 4px 8px 8px 8px;
+    min-height: 300px; /* 태블릿에서 더 큰 세로 공간 (180px → 300px) */
+    padding: 6px 8px 12px 8px;
   }
 
   @media (max-width: 480px) {
-    min-height: 150px;
-    padding: 3px 6px 6px 6px;
+    min-height: 250px; /* 모바일에서 더 큰 세로 공간 (150px → 250px) */
+    padding: 5px 6px 10px 6px;
   }
 `
 
 const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  padding: 0px 16px 0px 0;
-  max-width: 100%;
+  gap: 18px; /* 상품 카드 크기 증가에 따른 gap 조정 (16px → 18px) */
+  padding: 0px 40px 0px 0; /* 축소된 페이지사이드바를 고려한 충분한 우측 여백 확보 (30px → 40px) */
+  max-width: 1450px; /* 그리드 최대 너비 추가 확장 (1400px → 1450px) */
   width: 100%;
   align-items: stretch;
   justify-items: center;
+  justify-content: space-between; /* 공간 효율적 활용 */
   isolation: isolate;
+  margin: 0 auto; /* 중앙 정렬 */
+  box-sizing: border-box; /* 일관된 크기 계산 */
+  min-height: 100%; /* 모든 페이지에서 동일한 최소 높이 */
 
-  /* 1300px 기준 정상 크기 유지 - 대형 화면에서도 그 이상 커지지 않도록 제한 */
-  @media (min-width: 1301px) {
-    grid-template-columns: repeat(
-      4,
-      minmax(auto, 160px)
-    ); /* 1300px에서의 상품 크기 기준 고정 */
-    justify-content: center;
-    gap: 12px;
-    padding: 0px 12px 0px 0;
-    max-width: 1300px; /* 그리드 전체 최대 너비 제한 */
-    margin: 0 auto; /* 중앙 정렬 */
+  /* 대형 디스플레이에서 최적화된 레이아웃 */
+  @media (min-width: 1401px) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px; /* 큰 화면에서 더 넓은 간격 */
+    padding: 0px 40px 0px 0; /* 충분한 우측 여백 유지 */
   }
 
-  @media (min-width: 1200px) and (max-width: 1300px) {
-    gap: 12px;
-    padding: 0px 12px 0px 0;
+  @media (min-width: 1200px) and (max-width: 1400px) {
+    gap: 16px;
+    padding: 0px 35px 0px 0; /* 축소된 사이드바에 맞춰 적절한 여백 (28px → 35px) */
+    max-width: 1350px; /* 중간 크기 화면에서 적절한 너비 */
   }
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    padding: 0px 8px 0px 0;
+    gap: 16px;
+    padding: 0px 30px 0px 0; /* 태블릿에서 적절한 여백 (25px → 30px) */
+    max-width: 1200px;
   }
 
   @media (max-width: 768px) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 0px 4px 0px 0;
+    gap: 14px;
+    padding: 0px 25px 0px 0; /* 모바일에서 적절한 여백 (20px → 25px) */
+    max-width: 100%;
   }
 
   @media (max-width: 480px) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    padding: 0px 2px 0px 0;
+    gap: 12px;
+    padding: 0px 22px 0px 0; /* 작은 화면에서 적절한 여백 (18px → 22px) */
+    max-width: 100%;
   }
 `
 
 const ClothingItemCard = styled.div<{ $isCheckboxMode?: boolean }>`
   position: relative;
   width: 100%;
-  max-width: 160px; /* 1300px 화면에서의 정상 크기 기준 고정 */
-  max-height: 213px; /* 모든 카드 통일 (160px * 4/3 = 213px) */
+  max-width: 210px; /* 상품 이미지 크기 증가로 첫 페이지와 다른 페이지 일관성 확보 (180px → 210px) */
+  max-height: 280px; /* 비율에 맞춰 높이도 증가 (210px * 4/3 = 280px) */
   aspect-ratio: 3/4; /* 모든 카드 3:4 비율 통일 (찜목록과 동일) */
   overflow: hidden; /* visible에서 hidden으로 변경하여 이미지 잘림 방지 */
   cursor: ${({ $isCheckboxMode }) => ($isCheckboxMode ? 'pointer' : 'default')};
@@ -966,23 +981,23 @@ const ClothingItemCard = styled.div<{ $isCheckboxMode?: boolean }>`
   }
 
   @media (max-width: 1200px) {
-    max-width: 140px;
-    max-height: 187px;
+    max-width: 195px; /* 일관성을 위한 크기 증가 (170px → 195px) */
+    max-height: 260px;
   }
 
   @media (max-width: 1024px) {
-    max-width: 130px;
-    max-height: 173px;
+    max-width: 175px; /* 일관성을 위한 크기 증가 (150px → 175px) */
+    max-height: 233px;
   }
 
   @media (max-width: 768px) {
-    max-width: 120px;
-    max-height: 160px;
+    max-width: 160px; /* 일관성을 위한 크기 증가 (140px → 160px) */
+    max-height: 213px;
   }
 
   @media (max-width: 480px) {
-    max-width: 100px;
-    max-height: 133px;
+    max-width: 135px; /* 일관성을 위한 크기 증가 (120px → 135px) */
+    max-height: 180px;
   }
 `
 
@@ -1207,68 +1222,86 @@ const RetryButton = styled.button`
 
 const PageSidebar = styled.div`
   position: absolute;
-  right: 0px;
+  right: 8px; /* 더 오른쪽으로 이동 */
   top: 50%;
-  transform: translateY(-50%);
+  transform: translateY(-50%); /* Y축만 중앙 정렬 */
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px 8px;
-  background: rgba(255, 255, 255, 0.9);
-  border-radius: 24px;
-  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+  gap: 8px; /* 간격 축소 (10px → 8px) */
+  padding: 12px 6px; /* 패딩 축소로 전체 크기 감소 (16px 12px → 12px 6px) */
+  background: linear-gradient(
+    135deg,
+    rgba(7, 43, 237, 0.95) 0%,
+    rgba(5, 35, 200, 0.95) 100%
+  );
+  border-radius: 18px; /* 반지름 축소 (24px → 18px) */
+  box-shadow: 0 4px 20px rgba(7, 43, 237, 0.3);
   backdrop-filter: blur(10px);
-  z-index: 10;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 1000; /* z-index를 더 높게 설정 */
+  opacity: 1;
+  visibility: visible;
+  width: 16px; /* 폭을 절반으로 축소 (32px → 16px) */
 
   @media (max-width: 768px) {
-    right: 0px;
-    padding: 12px 6px;
-    gap: 8px;
-    border-radius: 20px;
+    right: 6px; /* 더 오른쪽으로 이동 */
+    transform: translateY(-50%);
+    padding: 8px 4px; /* 패딩 축소 (12px 6px → 8px 4px) */
+    gap: 6px; /* 간격 축소 (8px → 6px) */
+    border-radius: 14px; /* 반지름 축소 (20px → 14px) */
+    width: 12px; /* 모바일에서 더 작게 (기존 16px → 12px) */
   }
 
   @media (max-width: 480px) {
-    right: 0px;
-    padding: 10px 5px;
-    gap: 6px;
-    border-radius: 16px;
+    right: 4px; /* 더 오른쪽으로 이동 */
+    transform: translateY(-50%);
+    padding: 6px 3px; /* 패딩 축소 (10px 5px → 6px 3px) */
+    gap: 4px; /* 간격 축소 (6px → 4px) */
+    border-radius: 12px; /* 반지름 축소 (16px → 12px) */
+    width: 10px; /* 작은 화면에서 더 작게 (기존 12px → 10px) */
   }
 `
 
 const PageIndicatorBar = styled.button<{ $isActive: boolean }>`
-  width: 4px;
-  height: 32px;
+  width: 4px; /* 폭 축소 (6px → 4px) */
+  height: 28px; /* 높이 축소 (36px → 28px) */
   border: none;
-  border-radius: 2px;
+  border-radius: 2px; /* 반지름 축소 (3px → 2px) */
   background: ${(props) =>
     props.$isActive
-      ? 'linear-gradient(180deg, #007bff 0%, #0056b3 100%)'
-      : 'rgba(200, 200, 200, 0.6)'};
+      ? 'linear-gradient(180deg, #a8e840 0%, rgba(168, 232, 64, 0.9) 100%)'
+      : 'rgba(255, 255, 255, 0.4)'};
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border: 1px solid
+    ${(props) =>
+      props.$isActive ? 'rgba(168, 232, 64, 0.8)' : 'rgba(255, 255, 255, 0.2)'};
 
   &:hover:not(:disabled) {
     background: ${(props) =>
       props.$isActive
-        ? 'linear-gradient(180deg, #0056b3 0%, #004494 100%)'
-        : 'rgba(150, 150, 150, 0.8)'};
-    transform: scaleX(1.2);
+        ? 'linear-gradient(180deg, #a8e840 0%, rgba(168, 232, 64, 0.95) 100%)'
+        : 'rgba(255, 255, 255, 0.6)'};
+    transform: scaleX(1.3);
+    box-shadow: 0 4px 12px rgba(168, 232, 64, 0.3);
+    border-color: rgba(168, 232, 64, 0.9);
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.3;
     cursor: not-allowed;
   }
 
   @media (max-width: 768px) {
-    width: 3px;
-    height: 28px;
+    width: 2px; /* 모바일에서 더 작게 (3px → 2px) */
+    height: 22px; /* 높이 축소 (28px → 22px) */
   }
 
   @media (max-width: 480px) {
-    width: 3px;
-    height: 24px;
+    width: 2px; /* 작은 화면에서 동일 (3px → 2px) */
+    height: 18px; /* 높이 축소 (24px → 18px) */
   }
 `
 
@@ -1703,24 +1736,24 @@ const StyledCoordinationActionButton = styled.button<StyledCoordinationActionBut
 // 버튼 색상 함수들
 const getCleanButtonColor = (index: number): string => {
   const colors = [
-    '#6c757d', // 기본 회색
-    '#3b82f6', // 파란색 (코디 선택용)
-    '#dc3545', // 빨간색 (삭제용)
-    '#28a745', // 초록색 (저장용)
-    '#ffc107', // 노란색
-    '#17a2b8', // 청록색
+    '#404650', // 기본 다크 그레이 (프로젝트 색상)
+    '#a8e840', // 라임 그린 (프로젝트 시그니처 색상 - 코디 선택용)
+    '#ff4757', // 모던 레드 (삭제용)
+    '#a8e840', // 라임 그린 (저장용)
+    '#ffd700', // 골드 (강조용)
+    '#00d2d3', // 네온 시안
   ]
   return colors[index % colors.length]
 }
 
 const getCleanButtonHoverColor = (index: number): string => {
   const colors = [
-    '#5a6268', // 기본 회색 호버
-    '#2563eb', // 파란색 호버
-    '#c82333', // 빨간색 호버
-    '#218838', // 초록색 호버
-    '#e0a800', // 노란색 호버
-    '#138496', // 청록색 호버
+    '#4a525a', // 다크 그레이 호버 (더 밝게)
+    '#92d82f', // 라임 그린 호버 (더 진하게)
+    '#ff3742', // 모던 레드 호버 (더 진하게)
+    '#92d82f', // 라임 그린 호버 (저장용)
+    '#ffcd02', // 골드 호버 (더 진하게)
+    '#00b8b9', // 네온 시안 호버 (더 진하게)
   ]
   return colors[index % colors.length]
 }
