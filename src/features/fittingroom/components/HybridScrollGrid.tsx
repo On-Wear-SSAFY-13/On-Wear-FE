@@ -102,7 +102,13 @@ const HybridScrollGrid = ({
   const pageInfoRef = useRef<HTMLDivElement>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [isAnimating, setIsAnimating] = useState(false)
+  const [isInitialized, setIsInitialized] = useState(false)
   const pageInfoTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  // Refs for stable Observer access to current values
+  const currentPageRef = useRef(1)
+  const totalPagesRef = useRef(1)
+  const isAnimatingRef = useRef(false)
 
   // 반응형 페이지당 아이템 수 계산 (4개씩 한 줄로 유지)
   const [itemsPerPage, setItemsPerPage] = useState(8)
@@ -221,6 +227,19 @@ const HybridScrollGrid = ({
 
   const totalPages = pages.length || 1
 
+  // Update refs when state changes to provide stable access for Observer
+  useEffect(() => {
+    currentPageRef.current = currentPage
+  }, [currentPage])
+
+  useEffect(() => {
+    totalPagesRef.current = totalPages
+  }, [totalPages])
+
+  useEffect(() => {
+    isAnimatingRef.current = isAnimating
+  }, [isAnimating])
+
   // PageInfo 자동 표시/숨김 함수
   const showPageInfoTemporarily = useCallback(() => {
     const pageInfo = pageInfoRef.current
@@ -315,35 +334,137 @@ const HybridScrollGrid = ({
     [isAnimating, currentPage, showPageInfoTemporarily],
   )
 
-  // 다음/이전 페이지로 이동
-  const nextPage = useCallback(() => {
-    const next = currentPage >= totalPages ? 1 : currentPage + 1
-    goToPage(next)
-  }, [currentPage, totalPages, goToPage])
-
-  const prevPage = useCallback(() => {
-    const prev = currentPage <= 1 ? totalPages : currentPage - 1
-    goToPage(prev)
-  }, [currentPage, totalPages, goToPage])
-
-  // GSAP Observer로 스크롤 감지 (HybridScrollGrid 컨테이너 내에서만)
+  // GSAP Observer - 초기화 완료 후에만 생성하여 첫 페이지 스크롤 문제 해결
   useEffect(() => {
-    if (totalPages <= 1 || !containerRef.current) return
+    if (!isInitialized || totalPages <= 1 || !containerRef.current) return
 
-    const observer = Observer.create({
-      target: containerRef.current, // window 대신 컨테이너로 제한
-      type: 'wheel,touch,pointer',
-      wheelSpeed: -1,
-      onDown: () => !isAnimating && prevPage(), // 아래로 스크롤 = 이전 페이지
-      onUp: () => !isAnimating && nextPage(), // 위로 스크롤 = 다음 페이지
-      tolerance: 10,
-      preventDefault: true,
-    })
+    const container = containerRef.current
 
-    return () => observer.kill()
-  }, [currentPage, totalPages, isAnimating, prevPage, nextPage])
+    // 모든 초기화가 완료된 후 Observer 생성
+    const timer = setTimeout(() => {
+      const observer = Observer.create({
+        target: container,
+        type: 'wheel,touch,pointer',
+        wheelSpeed: -1,
+        onDown: () => {
+          // 직접 구현으로 안정성 확보
+          if (isAnimatingRef.current || totalPagesRef.current <= 1) return
 
-  // 초기 설정
+          const prev =
+            currentPageRef.current <= 1
+              ? totalPagesRef.current
+              : currentPageRef.current - 1
+
+          // 직접 애니메이션 실행
+          if (isAnimatingRef.current || prev === currentPageRef.current) return
+
+          const previousPage = currentPageRef.current
+          isAnimatingRef.current = true
+          currentPageRef.current = prev
+          setCurrentPage(prev)
+          setIsAnimating(true)
+
+          // GSAP 애니메이션
+          const allPages = container.querySelectorAll('.page-section')
+          allPages.forEach((page, index) => {
+            if (index === previousPage - 1) {
+              gsap.to(page, {
+                autoAlpha: 0,
+                duration: 0.5,
+                ease: 'power2.inOut',
+              })
+            }
+          })
+
+          const targetPage = container.querySelector(
+            `.page-section:nth-child(${prev})`,
+          )
+          if (targetPage) {
+            gsap.fromTo(
+              targetPage,
+              { autoAlpha: 0, y: 50 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.8,
+                ease: 'power2.out',
+                delay: 0.2,
+                onComplete: () => {
+                  isAnimatingRef.current = false
+                  setIsAnimating(false)
+                },
+              },
+            )
+          } else {
+            isAnimatingRef.current = false
+            setIsAnimating(false)
+          }
+        },
+        onUp: () => {
+          // 직접 구현으로 안정성 확보
+          if (isAnimatingRef.current || totalPagesRef.current <= 1) return
+
+          const next =
+            currentPageRef.current >= totalPagesRef.current
+              ? 1
+              : currentPageRef.current + 1
+
+          // 직접 애니메이션 실행
+          if (isAnimatingRef.current || next === currentPageRef.current) return
+
+          const previousPage = currentPageRef.current
+          isAnimatingRef.current = true
+          currentPageRef.current = next
+          setCurrentPage(next)
+          setIsAnimating(true)
+
+          // GSAP 애니메이션
+          const allPages = container.querySelectorAll('.page-section')
+          allPages.forEach((page, index) => {
+            if (index === previousPage - 1) {
+              gsap.to(page, {
+                autoAlpha: 0,
+                duration: 0.5,
+                ease: 'power2.inOut',
+              })
+            }
+          })
+
+          const targetPage = container.querySelector(
+            `.page-section:nth-child(${next})`,
+          )
+          if (targetPage) {
+            gsap.fromTo(
+              targetPage,
+              { autoAlpha: 0, y: 50 },
+              {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.8,
+                ease: 'power2.out',
+                delay: 0.2,
+                onComplete: () => {
+                  isAnimatingRef.current = false
+                  setIsAnimating(false)
+                },
+              },
+            )
+          } else {
+            isAnimatingRef.current = false
+            setIsAnimating(false)
+          }
+        },
+        tolerance: 10,
+        preventDefault: true,
+      })
+
+      return () => observer.kill()
+    }, 200) // 초기화 완료 후 추가 지연
+
+    return () => clearTimeout(timer)
+  }, [isInitialized, totalPages]) // 초기화 완료와 totalPages에만 의존
+
+  // 초기 설정 - 완료 후 초기화 상태 업데이트
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -358,12 +479,22 @@ const HybridScrollGrid = ({
     })
 
     setCurrentPage(1)
+
+    // 초기 설정 완료 후 초기화 상태 업데이트 (약간의 지연 후)
+    const timer = setTimeout(() => {
+      setIsInitialized(true)
+    }, 300)
+
+    return () => clearTimeout(timer)
   }, [pages])
 
-  // 탭/카테고리 변경 시 첫 페이지로 이동 및 PageInfo 표시
+  // 탭/카테고리 변경 시 첫 페이지로 이동 및 초기화 재설정
   useEffect(() => {
     if (totalPages > 0) {
+      // 초기화 상태 재설정
+      setIsInitialized(false)
       setCurrentPage(1)
+
       const container = containerRef.current
       if (container) {
         const allPages = container.querySelectorAll('.page-section')
@@ -374,8 +505,9 @@ const HybridScrollGrid = ({
           })
         })
 
-        // 탭/카테고리 변경 후 PageInfo 표시
+        // 탭/카테고리 변경 후 초기화 완료 및 PageInfo 표시
         setTimeout(() => {
+          setIsInitialized(true)
           showPageInfoTemporarily()
         }, 300)
       }
