@@ -627,7 +627,7 @@ export default function SearchResultPage() {
         const newLog: UserActionLog = {
           userId: member?.memberId || 0,
           timestamp: new Date().toISOString(),
-          actionType: isCurrentlyLiked ? 'unlike' : 'like',
+          actionType: isAlreadyLiked ? 'unlike' : 'like',
           productId: productId,
           searchTerm: query, // 검색어를 searchTerm으로 저장
         }

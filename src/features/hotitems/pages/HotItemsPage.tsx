@@ -398,7 +398,7 @@ export default function HotItemsPage() {
       const newLog: UserActionLog = {
         userId: member?.memberId || 0,
         timestamp: new Date().toISOString(),
-        actionType: 'like',
+        actionType: isAlreadyLiked ? 'unlike' : 'like',
         productId: productId,
         searchTerm: null,
       }

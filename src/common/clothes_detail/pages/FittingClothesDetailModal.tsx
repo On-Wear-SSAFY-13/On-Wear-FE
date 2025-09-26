@@ -163,7 +163,7 @@ export default function ClothesDetailModal({
         const newLog: UserActionLog = {
           userId: member?.memberId || 0,
           timestamp: new Date().toISOString(),
-          actionType: 'like',
+          actionType: isAlreadyLiked ? 'unlike' : 'like',
           productId: data.productId,
           searchTerm: null, // 상세 모달에서는 검색어 정보 없음
         }
