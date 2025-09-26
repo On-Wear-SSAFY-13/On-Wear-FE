@@ -529,14 +529,32 @@ export default function SearchResultPage() {
 
   // 상품 클릭 핸들러
   const handleProductClick = useCallback(
-    (productId: string) => {
+    async (productId: string) => {
       const product = paginatedProducts.find((p) => p.productId === productId)
       if (product) {
         setSelectedProduct(product)
         setIsModalOpen(true)
+
+        // goDetail 액션 실시간 전송
+        if (member) {
+          const goDetailLog: UserActionLog = {
+            userId: member.memberId,
+            timestamp: new Date().toISOString(),
+            actionType: 'goDetail',
+            productId: productId,
+            searchTerm: query,
+          }
+
+          try {
+            await sendUserMetrics([goDetailLog])
+            console.log('상품 클릭 goDetail 액션이 실시간으로 전송되었습니다.')
+          } catch (error) {
+            console.error('goDetail 액션 전송 중 오류 발생:', error)
+          }
+        }
       }
     },
-    [paginatedProducts],
+    [paginatedProducts, member, query],
   )
 
   // 모달 닫기 핸들러
