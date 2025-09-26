@@ -113,7 +113,7 @@ export default function CodiDetailModal({
     sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
 
     // 찜한 상품이 5개 이상이면 서버에 저장
-    if (updatedLogs.length >= 5) {
+    if (updatedLogs.length >= 1) {
       try {
         await sendUserMetrics(updatedLogs)
         // 저장 후 세션 스토리지 비우기
