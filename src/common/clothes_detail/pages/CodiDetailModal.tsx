@@ -82,7 +82,7 @@ export default function CodiDetailModal({
     callback()
   }
 
-  // 세션스토리지 로그 저장 공통 함수
+  // 세션스토리지 로그 저장 및 실시간 전송 공통 함수
   const saveLikeActionToSession = async (productId: string) => {
     const existingLogs: UserActionLog[] = JSON.parse(
       sessionStorage.getItem('user_actions') || '[]',
@@ -111,6 +111,14 @@ export default function CodiDetailModal({
     // 로그를 세션 스토리지에 저장
     sessionStorage.setItem('user_actions', JSON.stringify(updatedLogs))
 
+    // 실시간으로 사용자 액션 전송
+    try {
+      await sendUserMetrics([newLog])
+      console.log('사용자 액션이 실시간으로 전송되었습니다.')
+    } catch (error) {
+      console.error('사용자 액션 전송 중 오류 발생:', error)
+    }
+
     // 찜한 상품이 5개 이상이면 서버에 저장
     if (updatedLogs.length >= 5) {
       try {
@@ -127,7 +135,7 @@ export default function CodiDetailModal({
   // 현재 UI에는 버튼이 없지만 prop이 넘어오면 상위에서 트리거 가능
   // intentionally unused for now; keep for future use
 
-  // 찜하기 핸들러 (로그인 체크 + 세션스토리지 저장 포함)
+  // 찜하기 핸들러 (로그인 체크 + 세션스토리지 저장 및 실시간 전송 포함)
   const handleToggleUpperLike = () => {
     checkLoginAndExecute(async () => {
       await onToggleUpperLike()

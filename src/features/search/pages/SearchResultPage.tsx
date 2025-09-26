@@ -609,7 +609,7 @@ export default function SearchResultPage() {
         const newLog: UserActionLog = {
           userId: member?.memberId || 0,
           timestamp: new Date().toISOString(),
-          actionType: 'like',
+          actionType: isCurrentlyLiked ? 'unlike' : 'like',
           productId: productId,
           searchTerm: query, // 검색어를 searchTerm으로 저장
         }
@@ -626,6 +626,14 @@ export default function SearchResultPage() {
 
         // 로그를 세션 스토리지에 저장
         sessionStorage.setItem('user_actions', JSON.stringify(updatedLogs))
+
+        // 실시간으로 사용자 액션 전송
+        try {
+          await sendUserMetrics([newLog])
+          console.log('사용자 액션이 실시간으로 전송되었습니다.')
+        } catch (error) {
+          console.error('사용자 액션 전송 중 오류 발생:', error)
+        }
 
         // 찜한 상품이 5개 이상이면 서버에 저장
         if (updatedLogs.length >= 5) {
