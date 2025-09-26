@@ -25,6 +25,14 @@ import { type SortOption } from '@/features/search/components/SortFilter'
 import { useAuthStore } from '@/common/auth'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
 
+type UserActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike' | 'goDetail'
+  productId: string | null
+  searchTerm: string | null
+}
+
 export default function SearchResultPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()

@@ -14,6 +14,14 @@ import { useAuthStore } from '@/common/auth'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
 import { sendUserMetrics } from '@/common/clothes_detail/apis/clothesDetailApi'
 
+type UserActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike' | 'goDetail'
+  productId: string | null
+  searchTerm: string | null
+}
+
 type ClothesDetailModalProps = {
   open: boolean
   onClose: () => void

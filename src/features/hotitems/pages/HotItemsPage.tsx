@@ -20,6 +20,14 @@ import NeedLoginToast from '@/common/components/NeedLoginToast'
 
 type CategoryType = 'upper' | 'lower'
 
+type UserActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike' | 'goDetail'
+  productId: string | null
+  searchTerm: string | null
+}
+
 const UPPER_CATEGORIES = [
   { key: 'hoodie', label: 'Hoodie' },
   { key: 'knitSweater', label: 'Knit' },

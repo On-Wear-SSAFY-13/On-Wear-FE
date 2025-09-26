@@ -8,6 +8,14 @@ import { useAuthStore } from '@/common/auth'
 import NeedLoginToast from '@/common/components/NeedLoginToast'
 import { sendUserMetrics } from '@/common/clothes_detail/apis/clothesDetailApi'
 
+type UserActionLog = {
+  userId: number
+  timestamp: string
+  actionType: 'like' | 'unlike' | 'goDetail'
+  productId: string | null
+  searchTerm: string | null
+}
+
 type ClothesItem = {
   id: string
   brand: string
@@ -124,7 +132,7 @@ export default function CodiDetailModal({
     checkLoginAndExecute(async () => {
       await onToggleUpperLike()
       if (data.upper?.id) {
-        await saveLikeActionToSession(data.upper.id, !upperLiked)
+        await saveLikeActionToSession(data.upper.id)
       }
     })
   }
@@ -133,7 +141,7 @@ export default function CodiDetailModal({
     checkLoginAndExecute(async () => {
       await onToggleLowerLike()
       if (data.lower?.id) {
-        await saveLikeActionToSession(data.lower.id, !lowerLiked)
+        await saveLikeActionToSession(data.lower.id)
       }
     })
   }
