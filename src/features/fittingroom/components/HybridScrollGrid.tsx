@@ -1047,12 +1047,9 @@ const HybridContainer = styled.div`
   position: relative;
   width: 100%;
   height: 100%; /* GridContainer의 동적 크기를 따라가도록 변경 */
-  //   min-height: 500px; /* 최소 높이 유지 (fallback) */
-  //   max-height: calc(100vh - 280px); /* FHD 해상도에서 더 많은 공간 사용 (340px → 280px) */
   overflow: hidden; /* 넘침 방지 */
   background: transparent;
   margin-top: 16px;
-  //   padding-right: 60px; /* PageSidebar 영역을 고려한 우측 여백 확보 */
   display: flex;
   flex-direction: column;
   justify-content: center; /* 상품 카드들을 수직으로 중앙정렬 */
@@ -1121,7 +1118,6 @@ const ProductGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px; /* 공백 감소를 위해 gap 축소 (18px → 12px) */
-  //   padding: 0px 70px 0px 0; /* PageSidebar와의 겹침 방지를 위한 우측 여백 확대 (40px → 70px) */
   max-width: 1450px; /* 그리드 최대 너비 추가 확장 (1400px → 1450px) */
   width: 100%;
   /* height: 100% 제거 - 카드들이 자연스러운 비율을 유지할 수 있도록 함 */
