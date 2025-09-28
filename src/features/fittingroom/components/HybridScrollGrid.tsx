@@ -834,12 +834,10 @@ const HybridScrollGrid = ({
                     >
                       <MemoizedUpperHalf
                         $imageUrl={upperImage}
-                        $isGrayscale={false}
                         $isSelected={isSelected}
                       />
                       <MemoizedLowerHalf
                         $imageUrl={lowerImage}
-                        $isGrayscale={false}
                         $isSelected={isSelected}
                       />
                       {/* 카드 전체를 상하로 나누어 호버 시 흑백 필터 적용 */}
@@ -1223,7 +1221,6 @@ const SplitCoordinationImage = styled.div<{ $isFullCoordination?: boolean }>`
 // 상의 이미지 (상단 절반) - 상의 전체 이미지 표시
 const UpperHalf = styled.div<{
   $imageUrl?: string
-  $isGrayscale?: boolean
   $isSelected?: boolean
 }>`
   width: 100%;
@@ -1253,7 +1250,6 @@ const UpperHalf = styled.div<{
 // 하의 이미지 (하단 절반) - 하의 전체 이미지 표시
 const LowerHalf = styled.div<{
   $imageUrl?: string
-  $isGrayscale?: boolean
   $isSelected?: boolean
 }>`
   width: 100%;
@@ -1791,16 +1787,9 @@ const DetailButton = styled.button`
 // React.memo로 최적화된 UpperHalf 컴포넌트
 const MemoizedUpperHalf = memo<{
   $imageUrl?: string
-  $isGrayscale?: boolean
   $isSelected?: boolean
-}>(({ $imageUrl, $isGrayscale, $isSelected }) => {
-  return (
-    <UpperHalf
-      $imageUrl={$imageUrl}
-      $isGrayscale={$isGrayscale}
-      $isSelected={$isSelected}
-    />
-  )
+}>(({ $imageUrl, $isSelected }) => {
+  return <UpperHalf $imageUrl={$imageUrl} $isSelected={$isSelected} />
 })
 
 MemoizedUpperHalf.displayName = 'MemoizedUpperHalf'
@@ -1808,16 +1797,9 @@ MemoizedUpperHalf.displayName = 'MemoizedUpperHalf'
 // React.memo로 최적화된 LowerHalf 컴포넌트
 const MemoizedLowerHalf = memo<{
   $imageUrl?: string
-  $isGrayscale?: boolean
   $isSelected?: boolean
-}>(({ $imageUrl, $isGrayscale, $isSelected }) => {
-  return (
-    <LowerHalf
-      $imageUrl={$imageUrl}
-      $isGrayscale={$isGrayscale}
-      $isSelected={$isSelected}
-    />
-  )
+}>(({ $imageUrl, $isSelected }) => {
+  return <LowerHalf $imageUrl={$imageUrl} $isSelected={$isSelected} />
 })
 
 MemoizedLowerHalf.displayName = 'MemoizedLowerHalf'
