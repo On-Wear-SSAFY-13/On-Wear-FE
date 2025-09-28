@@ -834,13 +834,20 @@ const HybridScrollGrid = ({
                     >
                       <MemoizedUpperHalf
                         $imageUrl={upperImage}
-                        $isGrayscale={currentHoveredArea === 'try-on'}
+                        $isGrayscale={false}
                         $isSelected={isSelected}
                       />
                       <MemoizedLowerHalf
                         $imageUrl={lowerImage}
-                        $isGrayscale={currentHoveredArea === 'detail'}
+                        $isGrayscale={false}
                         $isSelected={isSelected}
+                      />
+                      {/* 카드 전체를 상하로 나누어 호버 시 흑백 필터 적용 */}
+                      <CardUpperHoverOverlay
+                        $isVisible={currentHoveredArea === 'try-on'}
+                      />
+                      <CardLowerHoverOverlay
+                        $isVisible={currentHoveredArea === 'detail'}
                       />
                     </SplitCoordinationImage>
                   ) : (
@@ -1229,9 +1236,7 @@ const UpperHalf = styled.div<{
   background-position: center top; /* 상의 이미지는 상단 중앙 정렬로 최적화 */
   position: relative;
   filter: ${(props) =>
-    props.$isGrayscale || props.$isSelected
-      ? 'grayscale(100%) brightness(0.15)'
-      : 'none'};
+    props.$isSelected ? 'grayscale(100%) brightness(0.15)' : 'none'};
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
   &::after {
@@ -1260,9 +1265,7 @@ const LowerHalf = styled.div<{
   background-size: contain; /* 이미지 전체가 보이도록 contain 사용 */
   background-position: center bottom; /* 하의 이미지는 하단 중앙 정렬로 최적화 */
   filter: ${(props) =>
-    props.$isGrayscale || props.$isSelected
-      ? 'grayscale(100%) brightness(0.15)'
-      : 'none'};
+    props.$isSelected ? 'grayscale(100%) brightness(0.15)' : 'none'};
   transition: filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 `
 
@@ -1319,6 +1322,44 @@ const SingleProductFilterOverlay = styled.div<{
     `
     bottom: 0;
   `}
+`
+
+// 전체 코디 카드용 상단 호버 오버레이 (카드 상단 50% 전체에 흑백 필터 적용)
+const CardUpperHoverOverlay = styled.div<{
+  $isVisible?: boolean
+}>`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  opacity: ${(props) => (props.$isVisible ? 1 : 0)};
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 15; /* 이미지 위에, 버튼 아래에 위치 */
+  backdrop-filter: grayscale(100%) brightness(0.3);
+  -webkit-backdrop-filter: grayscale(100%) brightness(0.3);
+`
+
+// 전체 코디 카드용 하단 호버 오버레이 (카드 하단 50% 전체에 흑백 필터 적용)
+const CardLowerHoverOverlay = styled.div<{
+  $isVisible?: boolean
+}>`
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 50%;
+  background: rgba(0, 0, 0, 0.7);
+  opacity: ${(props) => (props.$isVisible ? 1 : 0)};
+  transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 15; /* 이미지 위에, 버튼 아래에 위치 */
+  backdrop-filter: grayscale(100%) brightness(0.3);
+  -webkit-backdrop-filter: grayscale(100%) brightness(0.3);
 `
 
 const EmptyState = styled.div`
