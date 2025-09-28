@@ -112,7 +112,7 @@ export default function CodiDetailModal({
     // 로그를 세션 스토리지에 저장
     sessionStorage.setItem('liked_products', JSON.stringify(updatedLogs))
 
-    // 찜한 상품이 5개 이상이면 서버에 저장
+    // 찜한 상품이 1개 이상이면 서버에 저장
     if (updatedLogs.length >= 1) {
       try {
         await sendUserMetrics(updatedLogs)
