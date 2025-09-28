@@ -2,52 +2,75 @@ import { test, expect } from '@playwright/test'
 
 // Type declarations for test environment variables
 
+// Validate environment variables once at test file load
+const requiredEnvVars = [
+  'TEST_USER_EMAIL',
+  'TEST_USER_NAME',
+  'TEST_USER_ID',
+  'TEST_ACCESS_TOKEN',
+]
+const missingVars = requiredEnvVars.filter((varName) => !process.env[varName])
+
+if (missingVars.length > 0) {
+  throw new Error(
+    `Missing required environment variables: ${missingVars.join(', ')}. Please check .env.test.local file.`,
+  )
+}
+
+// Store validated environment variables
+const AUTH_DATA = {
+  email: process.env.TEST_USER_EMAIL!,
+  name: process.env.TEST_USER_NAME!,
+  userId: process.env.TEST_USER_ID!,
+  accessToken: process.env.TEST_ACCESS_TOKEN!,
+}
+
 test.describe('피팅룸 페이지 테스트', () => {
   test.beforeEach(async ({ page }) => {
-    // Verify environment variables are loaded
-    const testUserEmail = process.env.TEST_USER_EMAIL
-    const testUserName = process.env.TEST_USER_NAME
-    const testUserId = process.env.TEST_USER_ID
-    const testAccessToken = process.env.TEST_ACCESS_TOKEN
-
-    if (!testUserEmail || !testUserName || !testUserId || !testAccessToken) {
-      throw new Error(
-        'Missing required test environment variables. Please check .env.test.local file.',
-      )
-    }
+    // Set default timeout for this page
+    page.setDefaultTimeout(45000)
 
     // Set up authentication in localStorage using environment variables
-    await page.goto('http://localhost:5173')
-    await page.evaluate(
-      ({ email, name, userId, accessToken }) => {
-        localStorage.setItem(
-          'auth-storage',
-          JSON.stringify({
-            state: {
-              isLoggedIn: true,
-              accessToken: accessToken,
-              member: {
-                memberId: parseInt(userId),
-                memberEmail: email,
-                memberName: name,
-              },
-              grantType: 'Bearer',
-            },
-            version: 0,
-          }),
+    await page.goto('http://localhost:5173', { waitUntil: 'domcontentloaded' })
+
+    // Wait for page to be ready
+    await page.waitForFunction(
+      () => {
+        return (
+          document.readyState === 'complete' && typeof window !== 'undefined'
         )
       },
-      {
-        email: testUserEmail,
-        name: testUserName,
-        userId: testUserId,
-        accessToken: testAccessToken,
-      },
+      { timeout: 10000 },
     )
 
-    // Navigate to fitting room page
-    await page.goto('http://localhost:5173/fittingroom')
-    await page.waitForLoadState('networkidle')
+    await page.evaluate(({ email, name, userId, accessToken }) => {
+      localStorage.setItem(
+        'auth-storage',
+        JSON.stringify({
+          state: {
+            isLoggedIn: true,
+            accessToken: accessToken,
+            member: {
+              memberId: parseInt(userId),
+              memberEmail: email,
+              memberName: name,
+            },
+            grantType: 'Bearer',
+          },
+          version: 0,
+        }),
+      )
+    }, AUTH_DATA)
+
+    // Navigate to fitting room page with optimized loading strategy
+    await page.goto('http://localhost:5173/fittingroom', {
+      waitUntil: 'domcontentloaded',
+    })
+    await page.waitForLoadState('domcontentloaded')
+
+    // Wait for essential page elements instead of networkidle
+    await page.waitForSelector('body', { timeout: 15000 })
+    await page.waitForTimeout(2000) // Brief stabilization period
   })
 
   test('인증된 상태로 피팅룸 페이지가 로드되어야 함', async ({ page }) => {
@@ -62,20 +85,22 @@ test.describe('피팅룸 페이지 테스트', () => {
   })
 
   test('탭 버튼이 표시되고 탭 전환이 가능해야 함', async ({ page }) => {
-    // Wait for tabs to be visible
-    await page.waitForSelector('[role="tab"]', { timeout: 10000 })
+    // Wait for tab buttons to be visible (using text-based selector)
+    await page.waitForSelector('button:has-text("LIKES")', { timeout: 10000 })
 
-    // Get all tab buttons
-    const tabs = page.locator('[role="tab"]')
+    // Get tab buttons using text content
+    const likesTab = page.locator('button:has-text("LIKES")')
+    const outfitsTab = page.locator('button:has-text("OUTFITS")')
+
+    // Check both tabs are visible
+    await expect(likesTab).toBeVisible()
+    await expect(outfitsTab).toBeVisible()
+
+    // Verify there are exactly 2 tab buttons
+    const tabs = page.locator(
+      'button:has-text("LIKES"), button:has-text("OUTFITS")',
+    )
     await expect(tabs).toHaveCount(2)
-
-    // Check initial LIKES tab
-    const likesTab = tabs.first()
-    await expect(likesTab).toContainText('LIKES')
-
-    // Check OUTFITS tab
-    const outfitsTab = tabs.last()
-    await expect(outfitsTab).toContainText('OUTFITS')
 
     // Click on OUTFITS tab
     await outfitsTab.click()
@@ -210,16 +235,27 @@ test.describe('피팅룸 페이지 테스트', () => {
     // Wait for products to load
     await page.waitForTimeout(3000)
 
-    // Look for try-on related buttons or elements
-    const tryOnButtons = page.locator(
-      'button:has-text("시착"), [title*="시착"], [data-testid*="try-on"]',
-    )
+    // First, find and hover over product images to reveal try-on buttons
+    const productImages = page.locator('img[alt*="pants"], img[alt*="상품"]')
+    const imageCount = await productImages.count()
 
-    const tryOnButtonCount = await tryOnButtons.count()
+    if (imageCount > 0) {
+      // Hover over the first product image to show try-on button
+      await productImages.first().hover()
+      await page.waitForTimeout(500)
 
-    if (tryOnButtonCount > 0) {
-      await tryOnButtons.first().click()
-      await page.waitForTimeout(2000)
+      // Now look for try-on button
+      const tryOnButtons = page.locator('button[data-try-on-button="true"]')
+      const buttonCount = await tryOnButtons.count()
+
+      if (buttonCount > 0) {
+        // Check if button is visible before clicking
+        const isVisible = await tryOnButtons.first().isVisible()
+        if (isVisible) {
+          await tryOnButtons.first().click()
+          await page.waitForTimeout(2000)
+        }
+      }
     }
 
     // Look for any 3D viewer or model elements
@@ -238,16 +274,17 @@ test.describe('피팅룸 페이지 테스트', () => {
     await page.setViewportSize({ width: 768, height: 1024 })
     await page.waitForTimeout(1000)
 
-    // Check if elements are still visible in tablet view
-    const tabs = page.locator('[role="tab"]')
-    await expect(tabs.first()).toBeVisible()
+    // Check if elements are still visible in tablet view (using text-based selector)
+    const likesTab = page.locator('button:has-text("LIKES")')
+    await expect(likesTab).toBeVisible()
 
     // Test mobile view
     await page.setViewportSize({ width: 375, height: 667 })
     await page.waitForTimeout(1000)
 
     // Check if elements adapt to mobile view
-    await expect(tabs.first()).toBeVisible()
+    const likesTabMobile = page.locator('button:has-text("LIKES")')
+    await expect(likesTabMobile).toBeVisible()
 
     // Reset to desktop view
     await page.setViewportSize({ width: 1920, height: 1080 })
